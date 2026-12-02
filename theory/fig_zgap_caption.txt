@@ -1,0 +1,37 @@
+fig_zgap: tau_int(chi) [sweep-equivalent units] vs xi_2nd, log-log.  Generated 2026-08-13 18:52:05 by theory/fig_zgap.py.
+Weighted log-log fits (slope = z) use 1/sigma^2 weights with sigma_lnTau = dtau/tau; xi error bars are shown but not used in the fit; slope errors are inflated by sqrt(chi2/dof) when chi2/dof > 1.  Series with fewer than three points are drawn without a fit.
+Cross-checks against the agents' own fits: su2/out5/scan_summary.json quotes Wolff z = -0.0031 +- 0.2775 (out5 point selection); su3/out/zfit_hb_or.json quotes z = 1.684 +- 0.026 for the hb+or series.
+
+SERIES SU(2) Wolff: 5 points, fit z = -0.1807 +- 0.2805 (chi2/dof = 130.20/3)
+  point L=32   beta=1.620  xi_2nd=  2.9625(0.0526) tau_int(chi)=   0.3571(0.0168) n_meas=24000   <- su2\out\su2_wolff_L32_b1.62.json
+  point L=32   beta=1.800  xi_2nd=  4.6778(0.0334) tau_int(chi)=   0.5192(0.0214) n_meas=24000   <- su2\out\su2_wolff_L32_b1.80.json
+  point L=64   beta=2.000  xi_2nd=  7.9369(0.0811) tau_int(chi)=   0.3006(0.0151) n_meas=2500    <- su2\out5\su2_wolff_L64_b2.00.json
+  point L=64   beta=2.100  xi_2nd= 10.3086(0.0865) tau_int(chi)=   0.4527(0.0221) n_meas=2500    <- su2\out5\su2_wolff_L64_b2.10.json
+  point L=128  beta=2.200  xi_2nd= 13.6206(0.2683) tau_int(chi)=   0.2265(0.0158) n_meas=2000    <- su2\out5\su2_wolff_L128_b2.20.json
+SERIES SU(2) local Metropolis: 4 points, fit z = +1.3353 +- 0.1662 (chi2/dof = 6.42/2)
+  point L=32   beta=1.620  xi_2nd=  3.0889(0.0630) tau_int(chi)=  62.1844(4.0836) n_meas=30000   <- su2\out\su2_local_L32_b1.62.json
+  point L=32   beta=1.800  xi_2nd=  4.7536(0.0524) tau_int(chi)= 122.6044(10.9117) n_meas=30000   <- su2\out\su2_local_L32_b1.80.json
+  point L=64   beta=2.000  xi_2nd=  7.8455(0.2836) tau_int(chi)= 270.1895(29.4100) n_meas=7000    <- su2\out6\su2_local_L64_b2.00.json
+  point L=64   beta=2.100  xi_2nd= 10.5292(0.3882) tau_int(chi)= 277.9260(30.6372) n_meas=7000    <- su2\out6\su2_local_L64_b2.10.json
+SERIES SU(3) CM heat bath: 1 point(s), no fit (need >= 3)
+  point L=32   beta=5.100  xi_2nd=  6.9330(0.0359) tau_int(chi)=  46.8222(2.8370) n_meas=4500    <- su3\out\scan_L32_b5.100_or0.json
+SERIES SU(3) CM heat bath + 1 OR: 5 points, fit z = +1.6653 +- 0.0459 (chi2/dof = 9.89/3)
+  point L=24   beta=4.050  xi_2nd=  1.8577(0.0066) tau_int(chi)=   2.0695(0.0346) n_meas=3500    <- su3\out\scan_L24_b4.050_or1.json
+  point L=30   beta=4.500  xi_2nd=  3.0089(0.0129) tau_int(chi)=   4.5277(0.1065) n_meas=3500    <- su3\out\scan_L30_b4.500_or1.json
+  point L=32   beta=4.800  xi_2nd=  4.4198(0.0164) tau_int(chi)=   9.4175(0.3108) n_meas=3500    <- su3\out\scan_L32_b4.800_or1.json
+  point L=32   beta=4.950  xi_2nd=  5.5292(0.0197) tau_int(chi)=  13.1036(0.5004) n_meas=3500    <- su3\out\scan_L32_b4.950_or1.json
+  point L=32   beta=5.100  xi_2nd=  6.8763(0.0244) tau_int(chi)=  16.8284(0.7194) n_meas=3500    <- su3\out\scan_L32_b5.100_or1.json
+
+Superseded duplicates (same L, beta, algorithm; a run with more measurements or newer timestamp was used):
+  su2\out2\su2_wolff_L32_b1.62.json
+  su2\out3\su2_wolff_L32_b1.62.json
+  su2\out4\su2_wolff_L32_b1.62.json
+  su2\out4\su2_wolff_L32_b1.80.json
+  su2\out5\su2_wolff_L32_b1.62.json
+  su2\out5\su2_wolff_L32_b1.80.json
+  su2\out2\su2_local_L32_b1.62.json
+  su2\out3\su2_local_L32_b1.62.json
+  su2\out4\su2_local_L32_b1.62.json
+  su2\out4\su2_local_L32_b1.80.json
+  su3\out\scan_L32_b4.950_or1_replB_cal.json
+  su3\out\scan_L32_b5.100_or1_replB_cal.json

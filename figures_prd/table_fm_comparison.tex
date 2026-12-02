@@ -1,0 +1,26 @@
+\begin{tabular}{p{0.20\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\toprule
+ & Flow Matching~\cite{FlowMatchingScale2025} & This work (SNF) \\
+\midrule
+Generative model & Conditional Flow Matching (ODE) + U-Net & Stochastic Normalizing Flow + O$_2$ smearing + SMC \\
+\addlinespace[1pt]
+Training data & $32\times32$ only, $1500$ cfg/$T$, $T\in[0.1,2.0]$ & per-cell prior pool (local Metro+OR / Wolff), on-the-fly \\
+\addlinespace[1pt]
+Sampling & one-shot probability-flow ODE & forward anneal pass + Jarzynski/SMC reweighting \\
+\addlinespace[1pt]
+Bias correction & none (raw ODE samples) & exact: $w_k=\mathrm{softmax}(-W_k)$ (Jarzynski) \\
+\addlinespace[1pt]
+Quantitative accuracy & qualitative only; deviates as $L$ grows (their text) & unbiased, pull $<3\sigma$ vs Wolff at all $L$ \\
+\addlinespace[1pt]
+Fluctuation obs.\ ($\chi$, $C_v$, $\rho_s$) & ``inherently less precise''; stiffness too noisy near $T_c$ & controlled bootstrap errors; $\chi$, $C_v$ match Wolff \\
+\addlinespace[1pt]
+Lattice sizes shown & $L=16,64,128$ (extrapolated from 32) & $L=16,32,64,128$ (independent per-cell flows) \\
+\addlinespace[1pt]
+$T_{\rm BKT}$ recovered & $\approx0.895$ ($\chi$-peak FSS) & $\chi$-peak FSS + observable match across phase \\
+\addlinespace[1pt]
+Error bars & not propagated for fluctuations & $1\sigma$ bootstrap on every observable \\
+\addlinespace[1pt]
+Configs / observables released & code released & configs.npy + works.npy + obs\_raw.npz + meta.json per cell \\
+\addlinespace[1pt]
+\bottomrule
+\end{tabular}

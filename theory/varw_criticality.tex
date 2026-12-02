@@ -1,0 +1,809 @@
+% ==========================================================================
+% varw_criticality.tex
+%
+% Origin of the super-extensive generalized-work variance at the BKT
+% endpoint: derivation, quantitative confrontation with the stored data,
+% and falsifiable predictions.
+%
+% Self-contained section intended to be \input into the revtex4-2
+% manuscript (main.tex).  Requirements: amsmath (already loaded by the
+% manuscript).  Theorem-like environments are defined with guarded,
+% private counters so the file cannot clash with the host preamble.
+% All numerical statements below are reproduced by the CPU-only scripts in
+% theory/gap_checks/ (toy_ou_crossover.py, toy_two_channel.py,
+% xy_cpu_small.py, decompose_production.py); provenance of every input
+% number is given in the text.
+%
+% NEW REFERENCES used here and not yet in the manuscript bibliography;
+% all verified to exist (journal, volume, page) on 2026-08-13:
+%
+% \bibitem{Kosterlitz1974}
+% J. M. Kosterlitz, ``The critical properties of the two-dimensional
+% xy-model,'' J. Phys. C 7, 1046 (1974).
+%
+% \bibitem{AmitGoldschmidtGrinstein1980}
+% D. J. Amit, Y. Y. Goldschmidt, and G. Grinstein, ``Renormalisation
+% group analysis of the phase transition in the 2D Coulomb gas,
+% sine-Gordon theory and XY-model,'' J. Phys. A 13, 585 (1980).
+%
+% \bibitem{TobochnikChester1979}
+% J. Tobochnik and G. V. Chester, ``Monte Carlo study of the planar spin
+% model,'' Phys. Rev. B 20, 3761 (1979).
+%
+% \bibitem{KennaIrving1997}
+% R. Kenna and A. C. Irving, ``The Kosterlitz-Thouless universality
+% class,'' Nucl. Phys. B 485, 583 (1997).
+%
+% \bibitem{AHNS1980}
+% V. Ambegaokar, B. I. Halperin, D. R. Nelson, and E. D. Siggia,
+% ``Dynamics of superfluid films,'' Phys. Rev. B 21, 1806 (1980).
+%
+% \bibitem{YurkePargellisKovacsHuse1993}
+% B. Yurke, A. N. Pargellis, T. Kovacs, and D. A. Huse, ``Coarsening
+% dynamics of the XY model,'' Phys. Rev. E 47, 1525 (1993).
+%
+% \bibitem{BrayBriantJervis2000}
+% A. J. Bray, A. J. Briant, and D. K. Jervis, ``Breakdown of scaling in
+% the nonequilibrium critical dynamics of the two-dimensional XY model,''
+% Phys. Rev. Lett. 84, 1503 (2000).
+%
+% \bibitem{JelicCugliandolo2011}
+% A. Jelic and L. F. Cugliandolo, ``Quench dynamics of the 2d XY model,''
+% J. Stat. Mech. (2011) P02032.
+%
+% \bibitem{GuptaBaillie1992}
+% R. Gupta and C. F. Baillie, ``Critical behavior of the two-dimensional
+% XY model,'' Phys. Rev. B 45, 2883 (1992).
+%
+% \bibitem{SpeckSeifert2004}
+% T. Speck and U. Seifert, ``Distribution of work in isothermal
+% nonequilibrium processes,'' Phys. Rev. E 70, 066112 (2004).
+%
+% \bibitem{Neal2001AIS}
+% R. M. Neal, ``Annealed importance sampling,'' Stat. Comput. 11, 125
+% (2001).
+%
+% Already in the manuscript bibliography and used here:
+% Jarzynski1997, Crooks1999, VaikuntanathanJarzynski2008, Hasenbusch2005XY,
+% WuKohlerNoe2020SNF, Caselle2022NE, Wolff2004Gamma, KosterlitzThouless1973,
+% Berezinskii1971.
+%
+% Note on a reference that could NOT be verified: no publication by
+% ``Bhattacharjee et al.'' on BKT critical dynamics of the XY model was
+% found in a literature search (2026-08-13); the canonical local-dynamics
+% BKT references are AHNS1980, YurkePargellisKovacsHuse1993,
+% BrayBriantJervis2000 and JelicCugliandolo2011, which are used instead.
+% ==========================================================================
+
+\makeatletter
+\@ifundefined{c@varwprop}{\newtheorem{varwprop}{Proposition}}{}
+\@ifundefined{c@varwassm}{\newtheorem{varwassm}{Assumption}}{}
+\@ifundefined{c@varwpred}{\newtheorem{varwpred}{Prediction}}{}
+\makeatother
+\providecommand{\Varw}{\operatorname{var}}
+\providecommand{\Covw}{\operatorname{cov}}
+
+\section{Origin of the super-extensive work variance at the BKT endpoint}
+\label{sec:varw-theory}
+
+This section derives the volume scaling of the generalized-work variance
+reported in Eq.~(\ref{eq:varw-exponents}) from nonequilibrium
+work-fluctuation theory~\cite{Jarzynski1997,Crooks1999,%
+VaikuntanathanJarzynski2008,Caselle2022NE} combined with the known
+dynamics of the Berezinskii--Kosterlitz--Thouless (BKT)
+transition~\cite{Berezinskii1971,KosterlitzThouless1973}.  The logic is:
+(i)~a static (quasi-equilibrium) mechanism is excluded exactly;
+(ii)~the standard dynamical mechanism---stationary critical slowing down
+of the energy autocorrelation---is calibrated parameter-free off
+criticality and is then \emph{quantitatively excluded in its
+single-timescale form} at the transition by the project's own
+autocorrelation data, which instead force a spectral gap; (iii)~the measured growth is
+explained by a rate-limited freeze-out (Kibble--Zurek type) of the slow
+vortex channel along the driven path, which also explains why the
+$\beta\colon0.85\to1.25$ crossing series stays extensive; (iv)~the same
+decomposition explains quantitatively why
+$\alpha_{\rm SNF}>\alpha_{\rm NE}$; (v)~the mechanism makes four
+falsifiable numerical predictions.  Throughout, every input number is
+taken from a stored production file, and every derived number is
+reproduced by the CPU scripts in \texttt{theory/gap\_checks/}.
+
+\subsection{Protocol, notation, and the exact starting identity}
+\label{sec:varw-setup}
+
+The protocol analyzed here is exactly the production protocol.  The
+action is $S_\beta(x)=\beta E(x)$ with
+$E(x)=-\sum_{x,\mu}\cos(\theta_x-\theta_{x+\hat\mu})$ on a periodic
+$L\times L$ lattice, $V=L^2$.  The schedule is linear,
+\begin{equation}
+  \beta_l=\beta_0+l\,\delta,\qquad
+  \delta=\frac{\Delta\beta}{n},\qquad l=1,\dots,n,
+  \label{eq:varw-schedule}
+\end{equation}
+with $\Delta\beta=0.10$, $n\equiv n_{\rm step}=64$, $\beta_0=1.02$,
+$\beta_n=\beta_{\rm tar}=1.12$ for the critical cells; the convention
+$\beta_{\rm BKT}=1.1199$ is the high-precision transition
+coupling~\cite{Hasenbusch2005XY}, so the path terminates at the
+transition to better than $10^{-3}$ in $\beta$.  One annealing step
+applies $m$ compound sweeps of the local kernel; in production $m=1$
+compound sweep $=$ one checkerboard Metropolis sweep (proposal width
+$\delta_\theta=\min(\pi,2/\beta)$) followed by $n_{\rm or}=2$
+microcanonical overrelaxation sweeps.  The initial state
+$x_0\sim\pi_{\beta_0}$ is drawn from a thermalized pool.
+
+For NE-MCMC the deterministic maps are the identity, and the incremental
+work of Eq.~(\ref{eq:incremental-work}) telescopes to
+\begin{equation}
+  W=\sum_{l=1}^{n}\bigl[S_{\beta_l}(x_{l-1})-S_{\beta_{l-1}}(x_{l-1})\bigr]
+   =\delta\sum_{l=0}^{n-1}E(x_l),
+  \label{eq:varw-Wne}
+\end{equation}
+where $x_l$ is the state after $l$ kernel applications: the work is a
+uniformly weighted time average of the internal energy along the driven
+trajectory.  Consequently, \emph{exactly},
+\begin{equation}
+  \Varw W=\delta^2\sum_{l,l'=0}^{n-1}\Covw\bigl(E(x_l),E(x_{l'})\bigr).
+  \label{eq:varw-exact}
+\end{equation}
+Equation~(\ref{eq:varw-exact}) is the starting point of everything below:
+the volume scaling of $\Varw W$ is the volume scaling of the two-time
+energy covariance of the \emph{driven} chain, summed over the path.  For
+the SNF the increment carries two additional terms per step (the smearing
+action change and the log-Jacobian, Sec.~\ref{sec:varw-snf}); the NE-MCMC
+case is analyzed first.
+
+\subsection{Static baseline: no super-extensivity from equilibrium
+fluctuations}
+\label{sec:varw-static}
+
+\begin{varwprop}[static baseline]
+\label{prop:varw-static}
+If each $x_l$ were an exact equilibrium sample at $\beta_l$ and the $x_l$
+were mutually independent, then
+\begin{equation}
+  \Varw W\Big|_{\rm static}
+  =\delta^{2}\sum_{l=0}^{n-1}\Varw_{\beta_l}(E)
+  =\frac{(\Delta\beta)^{2}}{n}\,V\,\bar c_E
+  \Bigl[1+O\bigl(n^{-1}\bigr)\Bigr],
+  \label{eq:varw-static}
+\end{equation}
+with $\bar c_E=(1/\Delta\beta)\int_{\beta_0}^{\beta_n}\!c_E(\beta)\,
+d\beta$ and $c_E(\beta)=\Varw_\beta(E)/V=C_v(\beta)/\beta^{2}$
+($k_B=1$).  At $\beta_{\rm tar}=\beta_{\rm BKT}$ the coefficient
+$\bar c_E$ is finite and $L$-independent up to corrections that vanish
+as $L\to\infty$; hence the static mechanism gives
+$\Varw W\propto V/n$ exactly, i.e.\ $\alpha=1$.
+\end{varwprop}
+
+\emph{Derivation.}  Independence kills all $l\neq l'$ terms in
+Eq.~(\ref{eq:varw-exact}); equilibrium gives
+$\Covw(E,E)=\Varw_{\beta_l}(E)$, and the Riemann sum over the schedule
+(\ref{eq:varw-schedule}) gives the path average $\bar c_E$.  The one
+nontrivial claim is the finiteness of $c_E$ \emph{at} the transition.
+Write $\Varw_\beta(E)=V\sum_{r}G_E(r)$ with
+$G_E(r)=\langle\varepsilon(0)\varepsilon(r)\rangle_c$ the connected
+correlator of the energy density $\varepsilon$.  The variance is
+extensive if and only if $\sum_r G_E(r)$ converges, i.e.\ if
+$G_E(r)\sim r^{-2x_\varepsilon}$ with $2x_\varepsilon>d=2$.  At the BKT
+fixed point the energy density couples to the marginal singlet
+direction: in the Coulomb-gas/sine-Gordon representation the
+temperature-like and fugacity-like couplings are both marginal, the
+charge-one vortex operator $\cos\phi$ acquiring scaling dimension
+exactly $2$ at the transition point
+$\beta_{\rm SG}^{2}=8\pi$~\cite{Kosterlitz1974,AmitGoldschmidtGrinstein1980}.
+Hence $x_\varepsilon=2$,
+$G_E(r)\sim r^{-4}\times({\rm powers~of~}\ln r)$, and
+$\int^L\!d^2r\,r^{-4}(\ln r)^{p}$ converges at large $r$ for every
+$p$: the marginality can produce at most additive corrections that
+vanish as $L\to\infty$, never a divergence.  Equivalently, the singular
+part of the free energy is $f_s\sim\xi^{-2}$, so the specific heat has
+only an essential singularity at $\beta_{\rm BKT}$: $C_v$ and all its
+derivatives are finite there~\cite{Kosterlitz1974,KennaIrving1997}, and
+the well-known smooth maximum of $C_v$ sits \emph{above} the transition,
+at $T\simeq1.02\,J/k_B\simeq1.15\,T_{\rm BKT}$, i.e.\ at
+$\beta\simeq0.98<\beta_0$~\cite{TobochnikChester1979}.
+
+The stored reference data confirm this directly: the measured
+$C_v(\beta{=}1.12;L)=0.956,\,0.933,\,1.024,\,0.980$ for
+$L=16,32,64,128$ (\texttt{their\_mc\_L16\_64.json},
+\texttt{their\_mc\_L128\_fair.json}) is flat in $L$ within its
+$\sim4\%$ scatter.  A static mechanism therefore cannot produce
+$\alpha>1$: the measured $\alpha_{\rm NE}=1.183(6)$ must be dynamical.
+For later use we record the path average computed from the same grids,
+$\bar c_E(L)=0.90$--$1.06$ (rising weakly with $L$ because the specific-heat
+maximum near $\beta\simeq1$ sharpens with $L$); this $\lesssim15\%$
+drift is included in the quantitative decomposition below and is far too
+small to matter for a factor-$2.1$ effect.  Finally, for slow driving
+the work distribution is Gaussian~\cite{SpeckSeifert2004}, and indeed
+the production $W$ arrays are bounded-variance statistics whose variance
+converges at every volume; $\Varw W$ is the correct object to analyze,
+and it controls the sampling efficiency through
+$\mathrm{ESS}\simeq e^{-\Varw W}$ for Gaussian
+$W$~\cite{Neal2001AIS,WuKohlerNoe2020SNF}.
+
+\subsection{Stationary linear response: the crossover formula}
+\label{sec:varw-lr}
+
+The chain is \emph{not} re-equilibrated between steps: each step applies
+a fixed, $V$-independent number $m$ of compound sweeps.  The minimal
+dynamical model treats the driven chain as locally stationary:
+
+\begin{varwassm}[local stationarity]
+\label{assm:varw-ls}
+$\Covw(E(x_l),E(x_{l'}))\simeq V\,c_E(\bar\beta)\,
+\rho_E\bigl(m|l-l'|;\bar\beta\bigr)$, where $\rho_E(t)$ is the
+equilibrium energy autocorrelation function of the kernel (in compound
+sweeps) at a coupling $\bar\beta$ on the path.
+\end{varwassm}
+
+\begin{varwprop}[crossover formula]
+\label{prop:varw-sigma}
+Under Assumption~\ref{assm:varw-ls},
+\begin{equation}
+  \Varw W=\frac{(\Delta\beta)^{2}}{n}\,V\,\bar c_E\,\Sigma_n,
+  \qquad
+  \Sigma_n=1+\frac{2}{n}\sum_{k=1}^{n-1}(n-k)\,\rho_E(mk).
+  \label{eq:varw-sigma}
+\end{equation}
+For $\rho_E(t)=e^{-t/\tau_E}$ the three regimes are
+\begin{align}
+  \Sigma_n&\xrightarrow[\ \tau_E\lesssim m\ ]{}
+  \coth\!\Bigl(\frac{m}{2\tau_E}\Bigr)
+  =1+2e^{-m/\tau_E}+\dots,
+  \label{eq:varw-regime1}\\
+  \Sigma_n&\simeq\frac{2\tau_E}{m}
+  \qquad\qquad (m\ll\tau_E\ll nm),
+  \label{eq:varw-regime2}\\
+  \Sigma_n&=n\Bigl[1-\frac{(n-1)m}{3\tau_E}+\dots\Bigr]
+  \qquad (\tau_E\gg nm).
+  \label{eq:varw-regime3}
+\end{align}
+\end{varwprop}
+
+\emph{Derivation.}  Insert Assumption~\ref{assm:varw-ls} into
+Eq.~(\ref{eq:varw-exact}) and collect equal time lags: there are $n$
+diagonal terms and $2(n-k)$ terms at lag $k$.  For the geometric sum
+with $\phi=e^{-m/\tau_E}$,
+$\Sigma_n=1+\tfrac{2}{n}[\,n\phi(1-\phi)^{-1}
+-\phi(1-\phi^{n})(1-\phi)^{-2}]$, whose limits give
+Eqs.~(\ref{eq:varw-regime1})--(\ref{eq:varw-regime3}); the intermediate
+regime follows from $1-\phi\simeq m/\tau_E$ and $\phi^{n}\ll1$, the
+frozen regime from expanding $\phi^{k}\simeq1-km/\tau_E$.  The formula
+and all three regimes are verified to Monte Carlo accuracy by an exactly
+solvable Ornstein--Uhlenbeck chain
+(\texttt{gap\_checks/toy\_ou\_crossover.py}: agreement within
+statistical errors for $\tau_E/m$ from $0.5$ to $10^{4}$, including the
+$1/m$ scaling at fixed $\tau_E$).
+
+Three consequences frame everything that follows.
+(C1)~If $\tau_E$ grows at the transition as
+$\tau_E\sim\min(\xi,L)^{z_E}$, the intermediate regime
+(\ref{eq:varw-regime2}) turns Eq.~(\ref{eq:varw-sigma}) into
+$\Varw W\sim V^{1+z_E/2}$ (up to logarithms) once $\xi\gtrsim L$: this
+is the naive route to a super-extensive exponent, and matching
+$\alpha_{\rm NE}=1.183(6)$ would require
+\begin{equation}
+  z_E=2(\alpha_{\rm NE}-1)=0.366(12).
+  \label{eq:varw-zE-needed}
+\end{equation}
+(C2)~In regimes (\ref{eq:varw-regime1})--(\ref{eq:varw-regime2}),
+$\Varw W\propto1/n$ at fixed $m$, while in the frozen regime
+(\ref{eq:varw-regime3}) $\Varw W$ becomes $n$-independent:
+$\Varw W\to(\Delta\beta)^2 V\bar c_E\,a$, where $a$ is the variance
+fraction that fails to relax within the whole budget.  (C3)~$\Sigma_n$
+is bounded by the true correlation content of the chain: no stationary
+$\rho_E$ that is small beyond a window $t_{\rm win}$ can make
+$\Sigma_n$ exceed $\simeq1+2\sum_{t\le t_{\rm win}}\rho_E(t)$.
+
+\subsection{Parameter-free calibration off criticality}
+\label{sec:varw-offcrit}
+
+The kernel autocorrelation data stored with the production runs
+(\texttt{matrix\_kscale\_L64\_local.json},
+\texttt{matrix\_kscale\_L128\_local.json},
+\texttt{tau\_int\_chains.json}; automatic-window
+estimators~\cite{Wolff2004Gamma}, $64$ chains, $2000$--$3000$
+sweeps) give, in compound sweeps,
+\begin{center}
+\begin{tabular}{lcccc}
+$\tau_{{\rm int},E}$ & $L=16$ & $L=32$ & $L=64$ & $L=128$\\
+$\beta=1.12$ & $3.59(10)$ & $3.77(10)$ & $4.11(12)$ & $4.20(12)$\\
+$\beta=1.25$ & -- & -- & $3.09$ & $3.10$\\
+$\beta=1.40$ & -- & -- & $2.93$ & $2.79$
+\end{tabular}
+\end{center}
+With these inputs Eq.~(\ref{eq:varw-sigma}) is parameter-free.  At
+$\beta_{\rm tar}=1.25$, $\Delta\beta=0.10$, $L=128$ it predicts
+$\Varw W_{\rm NE}=8.98$ against the measured $9.18$
+(\texttt{matrix\_o2\_L128.json}), a $2\%$ agreement; the measured
+combination $\Varw(W)\,n/V$ is volume-independent there, as
+Eq.~(\ref{eq:varw-sigma}) requires with the $L$-flat $\tau_E$ and
+$c_E$.  The same formula reproduces the direct CPU re-simulation of the
+production protocol at $L=16$, $\beta\colon1.02\to1.12$
+(\texttt{gap\_checks/xy\_cpu\_small.py}, a faithful \texttt{numpy} port
+of the production kernel), and the measured equilibrium
+$\rho_E$-window sum $\Sigma_{64}$ there.  Away from the BKT endpoint the
+stationary linear-response description of the drive is thus verified at
+the percent level with no adjustable constants.
+
+\subsection{At the BKT endpoint the stationary mechanism is excluded}
+\label{sec:varw-exclusion}
+
+Now confront (C1) with the same data at $\beta_{\rm tar}=1.12$.  Define
+from the production work table (\texttt{table\_varw\_scaling\_20260813.tex})
+the dimensionless
+\begin{equation}
+  \Sigma(L)\equiv\frac{\Varw W\;n}{V\,(\Delta\beta)^{2}\,\bar c_E(L)},
+  \label{eq:varw-sigmadef}
+\end{equation}
+i.e.\ the empirical value that $\Sigma_n$ would need to take.  With the
+measured $\bar c_E(L)$ path averages this gives (NE column; script
+\texttt{decompose\_production.py})
+\begin{center}
+\begin{tabular}{lcccccc}
+$L$ & 16 & 32 & 48 & 64 & 96 & 128\\
+$\Sigma(L)$ & $8.5$ & $9.9$ & $11.6$ & $12.6$ & $14.0$ & $15.4$\\
+$\Sigma_n(\tau_E(L))$ & $6.8$ & $7.2$ & $7.5$ & $7.7$ & $7.8$ & $7.9$
+\end{tabular}
+\end{center}
+The stationary prediction is flat and falls short by a factor that
+grows to $\simeq2$ at $L=128$.  Two independent arguments show that no
+reading of the equilibrium autocorrelation data can repair this:
+
+\emph{(a) Exponents.}  The windowed $\tau_{{\rm int},E}$ grows from
+$3.59(10)$ to $4.20(12)$ over $L=16\to128$, an effective
+$z_E^{\rm eq}=\ln(4.20/3.59)/\ln8=0.075(45)$---five to ten times smaller
+than the required Eq.~(\ref{eq:varw-zE-needed}).  For contrast, the
+order-parameter channel of the same kernel does slow down
+($\tau_{{\rm int},|m|}=2.15\to23.8$, effective exponent $\simeq1.2$,
+consistent with the expected local-dynamics $z\simeq2$ at
+BKT~\cite{BrayBriantJervis2000} being approached from below with
+overrelaxation acceleration at small $L$): the kernel is critical, but
+its \emph{energy} channel, as seen by windowed estimators, is not.
+
+\emph{(b) Timescale dissection.}  If the growth came from a single
+relaxation time in the crossover regime~(\ref{eq:varw-regime2}), the
+required values would be $\tau_E(L)\simeq\Sigma(L)/2=4.2\to7.7$ over
+$L=16\to128$.  Times of that size sit \emph{inside} the estimator
+windows ($\sim25$--$45$ sweeps) and would have been measured directly;
+$\tau_E(128)=7.7$ versus the measured $4.20(12)$ is excluded at more
+than $20$ standard deviations.  Suppose instead a two-channel
+$\rho_E(t)=(1-a)e^{-t/\tau_f}+a\,e^{-t/\tau_s}$ with a slow tail.
+Re-running the \emph{exact} production estimator (Sokal window $c=6$,
+$(T,B)=(3000,64)$ chain geometry, per-chain mean subtraction) on
+synthetic two-channel data (\texttt{gap\_checks/toy\_two\_channel.py})
+gives: for $\tau_s\le400$ sweeps, the weight needed at $L=128$
+($a\simeq0.13$) would push the windowed estimate to
+$\tau_{{\rm int},E}\gtrsim6$--$7$, excluded at $\gg5$ standard
+deviations; for $\tau_s\gtrsim2\times10^{3}$ sweeps, however, the
+production pipeline is structurally blind---finite $3000$-sweep chains
+with per-chain mean subtraction absorb the tail, and the estimator
+returns $4.4(2)$ even at $a=0.10$, indistinguishable from the measured
+value.  The data therefore \emph{force a spectral gap}: a fast channel
+with $\tau_f\simeq3.5$--$4$ sweeps carrying $\simeq87\%$ of
+$\Varw(E)$, plus a slow channel with $\tau_s\gg nm=64$ sweeps (indeed
+$\tau_s\gtrsim10^{3}$) carrying a weight that grows with $L$ up to
+$a\simeq0.13$ at $L=128$.
+
+\begin{varwprop}[required spectral gap]
+\label{prop:varw-exclusion}
+Under Assumption~\ref{assm:varw-ls}, no energy autocorrelation whose
+weight is concentrated at relaxation times within the measured windows
+($\tau\lesssim4\times10^{2}$ sweeps) is consistent with both the
+windowed $\tau_{{\rm int},E}$ data and the measured $\Sigma(L)$.  In
+particular the naive critical-slowing-down route fails honestly:
+$z_E^{\rm eq}=0.075(45)$ from the windowed data versus
+$z_E^{\rm needed}=0.366(12)$ from Eq.~(\ref{eq:varw-zE-needed}).  Any
+consistent $\rho_E$ must contain a component with $\tau_s\gg nm$, which
+on the protocol timescale acts as \emph{frozen}: it does not relax
+during the entire drive, and its contribution to $\Varw W$ is the
+coherent one computed in Sec.~\ref{sec:varw-freeze}, independently of
+whether its weight is interpreted as an equilibrium tail at
+$\beta_{\rm BKT}$ or as driven inheritance from $\beta_0$.
+\end{varwprop}
+
+(The equilibrium-tail versus driven-inheritance question is physically
+meaningful but does not affect $\Varw W$ at fixed weight; the two
+proposed measurements at the end of Sec.~\ref{sec:varw-predictions}
+discriminate it.  The equilibrium autocorrelation at
+$\beta\in[1.02,1.12]$ beyond lag $\sim10^{2}$ sweeps has never been
+measured; the mechanism below predicts what a long-window run will
+find.)
+
+\subsection{Rate-limited freeze-out of the vortex channel}
+\label{sec:varw-freeze}
+
+The physical origin of non-stationarity at this endpoint is fixed by
+BKT dynamics.  Under local (model-A-like) dynamics the spin-wave sector
+relaxes diffusively, but the slow channel is vortex motion: the
+annihilation time of a vortex--antivortex pair of separation $\ell$
+scales as $\tau(\ell)\sim A_v\,\ell^{2}$ up to a logarithmic mobility
+correction, $\tau(\ell)\propto\ell^{2}\ln\ell$, and coarsening lengths
+grow as $\ell(t)\sim(t/\ln t)^{1/2}$
+~\cite{AHNS1980,YurkePargellisKovacsHuse1993,BrayBriantJervis2000,%
+JelicCugliandolo2011}.  Along the drive the total time budget is
+$t_w=nm=64$ compound sweeps.  Vortex-pair structure at scales
+\begin{equation}
+  \ell>\ell_f(t_w)\simeq\bigl(t_w/A_v\bigr)^{1/2}
+  \label{eq:varw-freezescale}
+\end{equation}
+can neither equilibrate nor anneal during the whole protocol: each
+chain carries its initial ($\beta_0$-sampled) large-scale vortex
+content through the path essentially unchanged.  Because
+$\xi(\beta_0{=}1.02)\approx50$--$100$ (Kosterlitz--Thouless fit
+$\xi\simeq\xi_0\,e^{b/\sqrt{\beta_c-\beta}}$ with
+$b=1.776(4)$~\cite{Hasenbusch2005XY}, and directly
+$\xi\simeq70$ at $T=0.98$, i.e.\ $\beta\simeq1.02$~\cite{GuptaBaillie1992}),
+the entire path is inside the finite-size critical window for the
+production volumes: the frozen scales run from $\ell_f$ up to $L$
+itself.
+
+Split the energy into fast and frozen components,
+$E=E_{\rm fast}+E_{\rm slow}$, where $E_{\rm slow}$ is the projection
+of $E$ onto kernel modes with relaxation time $>t_w$.  For the frozen
+part $E_{\rm slow}(x_l)\simeq E_{\rm slow}(x_0)$ for all $l$, so it
+contributes \emph{coherently} to Eq.~(\ref{eq:varw-Wne}):
+\begin{equation}
+  \Varw W\supset\delta^{2}n^{2}\,
+  \Varw_{\pi_0}\!\bigl(E_{\rm slow}\bigr)
+  =(\Delta\beta)^{2}\,a(L,t_w)\,V\,\bar c_E ,
+  \label{eq:varw-frozen}
+\end{equation}
+where $a(L,t_w)\equiv\Varw_{\pi_0}(E_{\rm slow})/\Varw(E)$ is the
+frozen variance fraction.  Combining with the fast channel
+(Proposition~\ref{prop:varw-sigma}),
+\begin{equation}
+  \boxed{\;
+  \frac{\Varw W\,n}{V}
+  =(\Delta\beta)^{2}\bar c_E
+  \Bigl[(1-a)\,\Sigma_n^{\rm fast}+a\,n\Bigr],\;
+  a=a(L,t_w).}
+  \label{eq:varw-master}
+\end{equation}
+The empirical excess in Eq.~(\ref{eq:varw-sigmadef}) measures
+$a(n-\Sigma_n^{\rm fast})\simeq a\,(n-1)$; the extracted weights are
+\begin{center}
+\begin{tabular}{lcccccc}
+$L$ & 16 & 32 & 48 & 64 & 96 & 128\\
+$a_L$ & $0.026$ & $0.044$ & $0.065$ & $0.077$ & $0.098$ & $0.119$
+\end{tabular}
+\end{center}
+and are described, with rms residual $0.005$, by
+\begin{equation}
+  a(L,t_w)=\kappa\,\ln\!\frac{L}{\ell_f(t_w)},\qquad
+  \kappa=0.044(5),\quad \ell_f(64\ {\rm sweeps})=10(2),
+  \label{eq:varw-afit}
+\end{equation}
+which via Eq.~(\ref{eq:varw-freezescale}) corresponds to
+$A_v\simeq0.6$ (or $\tau(\ell)\simeq0.26\,\ell^{2}\ln\ell$), i.e.\ a
+vortex-channel relaxation time $\tau(L{=}128)\sim10^{4}$ sweeps---far
+beyond every estimator window, which is precisely the spectral gap that
+Proposition~\ref{prop:varw-exclusion} requires, and far beyond the
+protocol budget, which is why the drive freezes it.  The logarithmic form of
+Eq.~(\ref{eq:varw-afit}) is what BKT marginality suggests: at the
+transition each octave of pair scales carries comparable (only
+logarithmically suppressed) weight, so the frozen fraction grows like
+the number of frozen octaves, $\ln(L/\ell_f)$.  We do not claim a
+first-principles derivation of $\kappa$; it is the one genuinely fitted
+number in this analysis (see the status list in
+Sec.~\ref{sec:varw-status}).
+
+Three independent checks support Eq.~(\ref{eq:varw-master}):
+
+\emph{(1) Absolute reconstruction.}  With $\kappa,\ell_f$ from
+Eq.~(\ref{eq:varw-afit}) and the measured $\tau_E(L)$, $\bar c_E(L)$,
+Eq.~(\ref{eq:varw-master}) reproduces the six measured variances with a
+global least-squares slope $\alpha_{\rm eff}=1.187$ against the
+measured $1.183(6)$, and $\Varw W(128)=40.3$ against $41.53(14)$.  The
+adjacent-pair slope drift $1.15$--$1.24$ is reproduced as the slow
+crossover of a log-plus-extensive form.  Note that
+Eq.~(\ref{eq:varw-master}) is \emph{not} the pure two-parameter
+$V(c_0+c_1\ln V)$ alternative disfavored by the fit comparison of
+Sec.~\ref{sec:varw-scaling}: the product
+$\bar c_E(L)\,[(1-a)\Sigma_n^{\rm fast}(L)+a(L)\,n]$ carries three
+independent sources of slow $L$-drift and is convex in $\ln$--$\ln$
+over this range, statistically indistinguishable from the effective
+power law; the power-law exponents of Eq.~(\ref{eq:varw-exponents})
+are effective, and the mechanism predicts they bend downward once
+$a(L)\,n$ dominates.
+
+\emph{(2) Path-resolved variance.}  The stored work-evolution profiles
+(\texttt{matrix\_kscale\_L128\_local.json}, field \texttt{work\_evo})
+give the accumulated $\mathrm{std}(W)$ at $16$ checkpoints along the
+path.  For independent increments the local slope
+$d\ln\Varw W_{\rm partial}/d\ln l$ is $1$; frozen (coherent) increments
+give $2$.  Measured over the last half of the path: $1.32$ at
+$\beta_{\rm tar}=1.12$, but $0.87$ at $1.25$ and $0.93$ at $1.40$:
+coherent accumulation persists to the endpoint only when the endpoint
+is the transition.
+
+\emph{(3) Vortex budget.}  The measured vortex density at
+$\beta=1.12$ is $\rho_v=0.0092$ (\texttt{their\_mc\_L128\_fair.json}),
+i.e.\ $N_v\simeq150$ vortices at $L=128$ but only $N_v\simeq2.4$ at
+$L=16$: the frozen channel has essentially no carriers at the smallest
+volume, consistent with $a_{16}\simeq0.03$ being dominated by the
+window edge $\ell_f\simeq L/1.6$.  Quantitatively, the frozen variance
+$a\,\bar c_E\,V\simeq2.1\times10^{3}$ at $L=128$ corresponds to
+$\sim30$ frozen pairs of core energy $2\mu\simeq7.5$
+($\mu\simeq3.77$~\cite{JelicCugliandolo2011}) with logarithmic tails,
+i.e.\ a fifth of the pairs present---an entirely plausible large-scale
+tail of the pair-size distribution at $\beta_c$ plus the hot-side
+surplus inherited from $\beta_0$ ($\rho_v(1.02)\simeq0.02$).
+
+\subsection{Why the $\beta\colon0.85\to1.25$ crossing series stays
+extensive}
+\label{sec:varw-crossing}
+
+The same master formula must not produce super-extensivity for the
+independent NE series $\beta\colon0.85\to1.25$ ($\Delta\beta=0.4$,
+$n=64,128,256$, $L\le256$), which crosses $\beta_{\rm BKT}$ yet shows
+$\Varw(W)\,n/V$ constant to $\pm13\%$ over a factor $256$ in volume and
+to $\pm10\%$ under $n\colon64\to256$.  It does not, for two reasons
+that the user of Eq.~(\ref{eq:varw-master}) must keep separate:
+
+\emph{(i) The frozen scale is set by the rate, not by $L$.}  On the hot
+side the path is critical only inside the window
+$|\beta-\beta_{\rm BKT}|\lesssim(b/\ln(L/\xi_0))^{2}$ where
+$\xi(\beta)\gtrsim L$; crossing it at rate $\delta$ per sweep the
+vortex sector falls out of equilibrium with a Kibble--Zurek frozen
+length set by the sweep rate,
+$\hat\ell\sim(\tau_Q/\ln\tau_Q)^{1/2}$ with $\tau_Q=nm/\Delta\beta$
+sweeps per unit coupling, and the surviving free-vortex density obeys
+$\rho_{\rm KZ}\simeq[\tau_Q/\ln\tau_Q]^{-1}$~\cite{JelicCugliandolo2011}.
+Both are \emph{volume-independent}: the frozen variance is
+$\propto\rho_{\rm KZ}V$, extensive by construction.  This is the sharp
+difference from the $1.02\to1.12$ cells, whose endpoint sits at the
+transition so that the frozen scale is cut off by $L$ itself
+(Eq.~(\ref{eq:varw-afit})), not by the rate.
+
+\emph{(ii) In the ordered phase the energy channel is fast.}  For
+$\beta>\beta_{\rm BKT}$ the equilibrium excitations are spin waves plus
+bound pairs; the energy density is a local gradient functional whose
+variance is carried by ultraviolet modes (each Gaussian mode contributes
+equally to $\Varw(E)$, and mode $k$ relaxes in $\sim k^{-2}$ local
+sweeps, so $\tau_{{\rm int},E}$ is dominated by the fast end of the
+spectrum and is $L$-independent up to $\ln L$ corrections).  The data
+confirm this: $\tau_{{\rm int},E}(1.25)=3.09,3.10$ and
+$\tau_{{\rm int},E}(1.40)=2.93,2.79$ at $L=64,128$, and residual free
+vortices annihilate at the accelerated ordered-phase rate,
+$\xi(t)\sim(t/\ln t)^{1/2}$ with free vortices
+present~\cite{BrayBriantJervis2000}.  So ``criticality'' of the
+low-temperature phase (power-law spin correlations, $\eta\le1/4$) is
+\emph{not} the discriminator: the slow, work-coupled channel is the
+vortex-unbinding neighborhood of the endpoint, and only paths that
+\emph{terminate} there inherit an $L$-cutoff frozen scale.
+
+Quantitatively (\texttt{decompose\_production.py}): the stationary
+part of Eq.~(\ref{eq:varw-master}), integrated along
+$0.85\to1.25$ with the measured $c_E(\beta)$ and $\tau_E(\beta)$,
+gives $\Varw(W)\,n/V\simeq1.2$; the measured values are
+$2.2$--$2.7$.  The remainder is the extensive KZ term: with
+$\rho_{\rm KZ}\simeq0.016$ at $\tau_Q=160$ and pair energy squared
+$\sim(2\mu)^{2}$, it contributes $\simeq1.1$, closing the budget within
+the quoted scatter.  Its predicted $n$-dependence in the combination
+$\Varw(W)\,n/V$ is the mild $\ln\tau_Q$ growth of
+$n\rho_{\rm KZ}$: $+13\%$ for $n\colon64\to256$ at $L=128$, against the
+measured $+9\%$.  A mechanism tuned only to the critical cells would
+have failed here; this one accounts for both series with the same
+constants.
+
+\subsection{Why $\alpha_{\rm SNF}>\alpha_{\rm NE}$}
+\label{sec:varw-snf}
+
+For the SNF path the increment adds, per step, the smearing action
+change and the log-Jacobian [Eq.~(\ref{eq:incremental-work})].  Define
+for both methods the same normalized variance
+$\Sigma_X(L)$, Eq.~(\ref{eq:varw-sigmadef}).  The production table then
+decomposes as (script \texttt{decompose\_production.py}; excess defined
+with respect to each method's own $L=16$ baseline):
+\begin{center}
+\begin{tabular}{lcccccc}
+$L$ & 16 & 32 & 48 & 64 & 96 & 128\\
+$\Sigma_{\rm NE}$  & $8.5$ & $9.9$ & $11.6$ & $12.6$ & $14.0$ & $15.4$\\
+$\Sigma_{\rm SNF}$ & $2.2$ & $3.1$ & $4.2$  & $5.5$  & $7.5$  & $8.5$\\
+excess$_{\rm NE}$  & $1.7$ & $2.8$ & $4.1$  & $4.8$  & $6.2$  & $7.5$\\
+excess$_{\rm SNF}$ & $1.7$ & $2.5$ & $3.7$  & $5.0$  & $7.0$  & $8.0$
+\end{tabular}
+\end{center}
+Two facts follow.  First, the transport compresses the \emph{fast}
+component by an order of magnitude ($6.8\to0.5$ in $\Sigma$ units,
+i.e.\ $92\%$ of the extensive work noise removed: the trained
+force-like drift performs most of each step's free-energy shift
+deterministically).  Second, the \emph{critical excess passes through
+the transport unreduced}: excess$_{\rm SNF}$/excess$_{\rm NE}$
+$=1.00,0.90,0.90,1.02,1.13,1.06$ across the six volumes.  The measured
+exponent difference is then a tautology of the decomposition: the same
+absolute excess sits on a $7\times$ smaller baseline, so the log-slope
+is larger,
+\begin{equation}
+  \alpha_{\rm SNF}-\alpha_{\rm NE}
+  \simeq\frac{d}{d\ln V}
+  \ln\frac{\Sigma^{\rm SNF}_{\rm fast}+a\,n}
+           {\Sigma^{\rm NE}_{\rm fast}+a\,n}\Big|_{\rm range}>0 ,
+  \label{eq:varw-alphagap}
+\end{equation}
+and it must \emph{shrink} as $a\,n$ dominates both numerator and
+denominator: the variance ratio decays toward $1$
+($3.885(24)\to1.811(7)$ measured, ratio of the two rows above) and the
+local slope difference collapses ($0.05(3)$ for the last adjacent
+pair).  Asymptotically $\alpha_{\rm SNF}=\alpha_{\rm NE}$ with a common
+super-extensive envelope; the transport's advantage is a constant
+factor on the extensive part, not a change of exponent.
+
+Ranking of the three candidate explanations:
+
+\emph{(ii) --- confirmed as the phenomenology.}  The transport reduces
+the effective fluctuation scale at small $L$ but cannot touch the slow
+channel, so the SNF curve interpolates between a reduced-variance
+regime and the NE critical envelope.  This is exactly the excess table
+above, and it correctly predicted the ratio saturation and the
+last-pair slope convergence \emph{before} looking at them.
+
+\emph{(i) --- the cause of (ii), refined.}  Per step, the learned map
+has receptive field of a few lattice spacings (shells NN1 and NN4,
+$|r|\le\sqrt5$, two smearing passes) and a hard transport budget
+$|Z_x|\le0.24$: a perturbative, smooth, O(2)-equivariant drift.  Such a
+map can track the spin-wave (Gaussian, small-displacement) component of
+the step-to-step distribution shift, which is why it removes $92\%$ of
+the fast noise, but it cannot perform the topological rearrangements
+(pair creation, annihilation, transport of vortices over distances
+$\sim\xi$) that the frozen channel would require; no local smooth
+deformation with $|Z|<1$ changes winding numbers.  ``The receptive
+field cannot track $\xi\sim L$ correlations'' is thus correct, but the
+sharper statement is representational: the obstruction is topological
+as much as it is metric, so \emph{enlarging} the receptive field at
+fixed budget should not reduce the critical excess
+(Prediction~\ref{pred:varw-rf}).
+
+\emph{(iii) --- excluded as the driver.}  The log-Jacobian is a sum of
+strictly local, bounded terms: per site
+$|\log J_x|\le|\ln(1-\rho_{\max})|\simeq0.27$ at
+$\rho_{\max}=0.24$, and, by exact global O(2) equivariance of the maps,
+$\log J$ is invariant under uniform rotations, so its density couples
+only to the singlet sector, whose leading operator at the transition is
+the marginal $x_\varepsilon=2$ energy direction
+(Sec.~\ref{sec:varw-static}).  Bounded local terms with integrable
+($r^{-4}$, up to logs) correlations give
+$\Varw(\log J)\propto V$ up to logarithmic factors: the Jacobian term
+cannot carry a super-extensive variance of its own.  The data agree:
+if it did, the SNF excess would exceed the NE excess (which contains no
+Jacobian at all), whereas they are equal within $13\%$.
+
+\emph{Decomposition test.}  The three candidates can be discriminated
+directly because \texttt{Flow.\_\_call\_\_} already returns, per
+trajectory, $w$, $S_{\rm tar}(x_n)$, $Q$, and $\log J$; the production
+\texttt{collect\_W} stores only the total $w$ (the \texttt{.npz} dumps
+contain \texttt{W} plus aggregated work-evolution summaries, and the
+transient \texttt{int\_obs} per-checkpoint $Q$ and $\log J$ are not
+persisted).  A re-run of \texttt{collect\_W} from the stored
+checkpoints that additionally saves the per-sample pair
+$(A,\log J)$ with $A\equiv S_{\rm tar}-S_0-Q$ costs sampling time only
+(no training; order $10^2$~s per volume on the production GPU) and
+yields $\Varw A$, $\Varw\log J$, $\Covw(A,\log J)$ versus $V$.
+Predictions: $\Varw\log J\sim V^{1.0\text{--}1.05}$;
+the critical excess lives entirely in $\Varw A$; the negative
+cross-covariance carries the trained cancellation and saturates.
+
+\subsection{Predictions}
+\label{sec:varw-predictions}
+
+All predictions below are computed from Eq.~(\ref{eq:varw-master}) with
+the fitted $(\kappa,\ell_f)$ of Eq.~(\ref{eq:varw-afit}) and the
+measured $\tau_E$, $\bar c_E$; the quoted uncertainties propagate
+$\kappa=0.044(5)$ and the $\tau_E$ errors.  Numerical values:
+\texttt{gap\_checks/decompose\_production.py}.
+
+\begin{varwpred}[sweeps per step; cheap test]
+\label{pred:varw-m}
+Doubling $m\colon1\to2$ at fixed $n=64$ (i)~lowers $\Varw W$ at every
+volume, by a factor $0.48$ at $L=16$ rising to $0.68$ at $L=128$, but
+(ii)~\emph{raises} the fitted exponent to
+$\alpha_{\rm NE}\simeq1.27(3)$, because the extensive fast part halves
+while the frozen part only shrinks through
+$\ell_f\propto\sqrt{m}$ ($a\to\kappa\ln(L/\ell_f\sqrt2)$).
+A naive stationary-crossover mechanism predicts the opposite drift of
+$\alpha$ (toward $1$).  This is the cleanest discriminator and needs
+only a rerun of the $\beta_{\rm tar}=1.12$ column with
+\texttt{nupdates=2}.
+\end{varwpred}
+
+\begin{varwpred}[budget scaling; the staged experiment]
+\label{pred:varw-n}
+Increasing $n\colon64\to256$ at fixed $m=1$: off criticality
+$\Varw W\to\Varw W/4$ exactly (verified already at $\pm10\%$ by the
+crossing series); at $\beta_{\rm tar}=1.12$, $L=128$ the reduction is
+only $\Varw W\to0.48(6)\,\Varw W$, i.e.\
+$\Varw(W)\,n/V$ \emph{rises} by a factor $\simeq1.9$, and the fitted
+exponent over $L=16$--$128$ rises to $\alpha_{\rm NE}\simeq1.38(5)$.
+The extensive $1/n$ law at $L=128$ is restored only once
+$nm\gtrsim A_v L^{2}\simeq10^{4}$ sweeps: the budget must grow like
+$L^{2}=V$, i.e.\ linear-in-$V$ budget scaling absorbs \emph{both} the
+fixed-budget factor and (up to $\ln L$) the critical excess.
+\end{varwpred}
+
+\begin{varwpred}[receptive field; the running experiment]
+\label{pred:varw-rf}
+At fixed transport budget ($|Z|\le0.24$; variants \texttt{base}
+NN1+NN4 versus \texttt{sh4} NN1+NN4+NN5+NN6 and \texttt{pass4}, as in
+\texttt{receptive\_field\_scaling.json}) the critical excess is
+untouched: $\alpha_{\rm SNF}(\texttt{sh4})=\alpha_{\rm SNF}(\texttt{base})$
+within $\pm0.03$, and $\Varw W(\texttt{sh4})/\Varw W(\texttt{base})\to1$
+at $L\ge64$.  Any residual gain is confined to the fast baseline at
+small $L$---which, by the mechanism of Eq.~(\ref{eq:varw-alphagap}),
+would \emph{raise} the fitted $\alpha_{\rm SNF}$, not lower it.  A
+measured significant reduction of the $L\ge96$ variance by \texttt{sh4}
+at fixed budget would falsify the topological-obstruction reading of
+(i) and revive the pure receptive-field reading.
+\end{varwpred}
+
+\begin{varwpred}[halved gap]
+\label{pred:varw-gap}
+For $\beta\colon1.07\to1.12$ ($\Delta\beta=0.05$) at $n=64$, $m=1$:
+$\Varw W$ scales by $(\Delta\beta)^2$ times the path-average ratio
+$\bar c_E(1.07\!\to\!1.12)/\bar c_E(1.02\!\to\!1.12)=0.86$, i.e.\
+$\Varw W\to0.22(1)\times$ its $\Delta\beta=0.10$ value at every $L$,
+with $\alpha$ \emph{unchanged} within $\pm0.02$: the frozen weight
+$a(L,t_w)$ depends on $(L,t_w)$, not on the gap, as long as the whole
+path stays inside the finite-size critical window
+($\xi(1.07)>\xi(1.02)\approx50$--$100\gtrsim L$; at $L=128$ this is
+marginal and a small upward drift of the $L=128$ point is the expected
+correction).  A strong gap-dependence of $\alpha$ would falsify the
+freeze-out picture in favor of window-fraction mechanisms.
+\end{varwpred}
+
+Two further measurements would pin the mechanism directly rather than
+through $\Varw W$: (1)~the two-time energy covariance along the driven
+path, $C(l,l')$, whose normalized large-separation plateau equals
+$a(L)$ and should grow as $\kappa\ln L$---obtainable from a production
+batch by storing $E(x_l)$ per step (the \texttt{int\_obs} machinery
+already computes it at $16$ checkpoints); and (2)~the equilibrium
+$\rho_E(t)$ at $\beta_0=1.02$, $L=128$ out to $t\sim2\times10^{4}$
+sweeps, where Eq.~(\ref{eq:varw-afit}) predicts a slow tail of weight
+$\simeq0.1$ and time constant $\sim10^{3\text{--}4}$ sweeps that all
+present windowed estimates necessarily truncate.
+
+\subsection{Assumptions and status}
+\label{sec:varw-status}
+
+\emph{Derived and verified:} the exact identity
+(\ref{eq:varw-exact}); the static extensivity
+(Proposition~\ref{prop:varw-static}, with $x_\varepsilon=2$ at the BKT
+point~\cite{Kosterlitz1974,AmitGoldschmidtGrinstein1980} and the
+finite, smooth specific heat~\cite{KennaIrving1997,TobochnikChester1979},
+plus the repo's flat $C_v(1.12;L)$); the crossover formula
+(Proposition~\ref{prop:varw-sigma}, verified on an exactly solvable
+chain and against a CPU re-simulation of the production protocol at
+$L=16$); the parameter-free off-critical calibration ($2\%$ at
+$\beta_{\rm tar}=1.25$, $L=128$); the spectral-gap requirement at the
+endpoint, and with it the failure of the naive
+critical-slowing-down exponent (Proposition~\ref{prop:varw-exclusion},
+using the production estimator re-run on synthetic data).
+
+\emph{Modeled and data-constrained:} the two-channel split
+(\ref{eq:varw-master}) with a frozen fraction $a(L,t_w)$; the extracted
+$a_L$ values and the fit (\ref{eq:varw-afit}); the identification of
+the frozen channel with large-scale vortex structure, supported by the
+diffusive-annihilation timescale
+$\tau(\ell)\simeq A_v\ell^2(\times\ln\ell)$
+~\cite{AHNS1980,YurkePargellisKovacsHuse1993,JelicCugliandolo2011}
+with $A_v\simeq0.6$ consistent with $\ell_f\simeq10$, by the vortex
+budget ($\rho_v$ data), and by the path-resolved coherent variance
+accumulation (\texttt{work\_evo}).
+
+\emph{Conjectured (honestly open):} the log-uniform slow spectral
+weight, i.e.\ the constancy of $\kappa$ in Eq.~(\ref{eq:varw-afit})
+beyond the fitted range $L\in[16,128]$ (its BKT-marginality motivation
+is stated in Sec.~\ref{sec:varw-freeze}; a first-principles computation
+of $\kappa$ from the critical pair-size distribution is not attempted);
+the quantitative split, within the crossing-series budget, between the
+critical-window linear-response enhancement and the KZ term
+(order-of-magnitude consistent, $\pm30\%$); the value
+$\xi(1.02)\approx50$--$100$ entering only the conditionality of
+Prediction~\ref{pred:varw-gap}.  If the staged $n$-scan or the $m$-test
+contradicts Predictions~\ref{pred:varw-m}--\ref{pred:varw-n}, the
+freeze-out mechanism is falsified as stated; no parameter of
+Eq.~(\ref{eq:varw-afit}) can be adjusted to accommodate, e.g., an
+$\alpha$ that \emph{decreases} with $m$.
+
+% ==========================================================================
+% end varw_criticality.tex
+% ==========================================================================

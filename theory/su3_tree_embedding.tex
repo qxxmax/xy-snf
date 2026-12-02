@@ -1,0 +1,304 @@
+% ======================================================================
+% su3_tree_embedding.tex
+%
+% 4d SU(3) Wilson: Z3 center-PRCM as an exact baseline, and the
+% gauge-covariant tree-transported finite-order embeddings (non-center
+% D2 and D3) whose usefulness is decided by a 8- or 27-state
+% least-freezing program on the gauge quotient.
+%
+% Status: the implemented kernel in algo_bench/gauge34d is 4d SU(2)
+% center only.  SU(3) Z3 center is proved exact below and is not yet
+% code.  The non-center embeddings are specified and gated by
+% su3_tree_embed/; no lattice cluster MCMC is claimed.
+%
+% ASCII, intended to be \input into su2_note.tex.
+% ======================================================================
+
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\providecommand{\SU}[1]{\mathrm{SU}(#1)}
+\providecommand{\im}{\operatorname{im}}
+\makeatletter
+\@ifundefined{c@proposition}{%
+  \newtheorem{proposition}{Proposition}%
+  \newtheorem{lemma}[proposition]{Lemma}%
+  \newtheorem{corollary}[proposition]{Corollary}%
+  \newtheorem{theorem}[proposition]{Theorem}%
+  \newtheorem{definition}[proposition]{Definition}%
+  \newtheorem{remark}[proposition]{Remark}%
+}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}[1][Proof]{\par\noindent\emph{#1.}\ \ignorespaces}%
+  {\hspace*{\fill}$\square$\par}%
+}{}
+\makeatother
+
+\section{Tree-transported finite-order embeddings for Wilson
+  \texorpdfstring{$\SU3$}{SU(3)}}
+\label{app:su3-tree}
+
+This appendix records two constructions for four-dimensional Wilson
+$\SU3$, and the experiment that decides whether either one is worth
+promoting to a lattice kernel.
+
+The first construction is a $\mathbb{Z}_3$ center-orbit plaquette
+kernel.  Its exactness is elementary.  At weak coupling its residual
+space is \(H^1(T^4,\mathbb{Z}_3)\), so it is a baseline for Polyakov
+center tunneling and is not a candidate for continuum topological
+freezing.  Onofri already proposed a $Z(3)\subset\SU3$ embedding for
+nonlocal Monte Carlo, and stated that the gauge case produces a
+random-coupling $Z(3)$ lattice gauge theory \cite{Onofri1992}.  The
+center idea is therefore a stepping stone, not a novelty claim.
+
+The second construction is a non-central, finite-order inner
+automorphism, parallel-transported along a spanning tree.  Tree links
+are inert.  The four signs around a plaquette have an exact diagonal
+$\mathbb{Z}_q$ symmetry, so the local weight lives on $q^4/q$ orbits
+($8$ for $q=2$, $27$ for $q=3$).  Exact positive decompositions exist
+(Dirac freeze of each orbit).  The only question is whether a
+least-freezing graphical decomposition leaves a nonzero physical rank
+on the chord space \(E-(V-1)\).  That question is local: it is a
+linear program on each plaquette, plus a rank computation after the
+tree quotient.  It does not require a four-dimensional cluster Markov
+chain.
+
+Code status at the time of writing: four-dimensional $\SU2$ center
+is implemented and tested (\texttt{su2\_center.py}).  Four-dimensional
+$\SU3$ center is the $\mathbb{F}_3$ analogue proved in
+Sec.~\ref{app:su3-center} and is not implemented.  The transported
+embeddings and the least-freezing scan live in
+\texttt{algo\_bench/su3\_tree\_embed/}.
+
+\subsection{\texorpdfstring{$\mathbb{Z}_3$}{Z3} center-plaquette kernel}
+\label{app:su3-center}
+
+Let \(\omega=e^{2\pi i/3}\) and \(z_\ell=\omega^{k_\ell}\),
+\(k\in C^1(X,\mathbb{Z}_3)\).  The center move
+\(U'_\ell=z_\ell U_\ell\) multiplies every plaquette matrix by
+\(z_p=\omega^{(\delta k)_p}\).  With the Wilson normalization
+\(S=\beta\sum_p\bigl(1-\tfrac13\Retr U_p\bigr)\), the center orbit
+through a fixed \(U\) has weights
+\begin{equation}
+  w_p(a)
+  =\exp\Bigl[\tfrac{\beta}{3}\operatorname{Re}\bigl(\omega^a\Tr U_p\bigr)\Bigr],
+  \qquad a\in\{0,1,2\}.
+  \label{eq:su3c-w}
+\end{equation}
+Set \(m_p=\min_a w_p(a)\).  Then
+\begin{equation}
+  w_p(k_p)
+  = m_p+\sum_{a=0}^2\bigl(w_p(a)-m_p\bigr)\,\mathbf{1}_{k_p=a},
+  \label{eq:su3c-pos}
+\end{equation}
+and every coefficient is nonnegative.  An auxiliary plaquette is
+either unconstrained or occupied with the affine condition
+\((\delta k)_p=a\pmod{3}\).  The occupied system is affine linear
+algebra over \(\mathbb{F}_3\).  Sampling a uniform solution and
+applying \(U\leftarrow z\cdot U\) is reversible on the center fiber
+by the same Edwards--Sokal argument as in
+Appendix~\ref{app:center-kernel}, with \(\mathbb{F}_2\) replaced by
+\(\mathbb{F}_3\).
+
+\begin{theorem}[$\SU3$ center residual]
+\label{thm:su3c-residual}
+If every plaquette is occupied with \(a=0\), the residual after
+center gauge is \(H^1(T^4,\mathbb{Z}_3)\cong(\mathbb{Z}_3)^4\).
+Every plaquette matrix is invariant, and so is every local
+topological density built from plaquettes.
+\end{theorem}
+
+\begin{proof}
+Occupied \(a=0\) is \(\delta k=0\).  Then \(k\in Z^1(X,\mathbb{Z}_3)\)
+and \(Z^1/B^1=H^1\).  The torus gives dimension \(4\).  Invariance of
+\(U_p\) is \(z_p=1\).
+\end{proof}
+
+At weak coupling \(\Tr U_p\simeq 3\), so
+\(w(0)\simeq e^\beta\) and \(w(1)=w(2)\simeq e^{-\beta/2}\).  The
+unoccupied mass is \(m/w(0)\simeq e^{-3\beta/2}\).  In the Wilson
+scaling window this factor is negligible, the constraints collapse
+to \(\delta k=0\), and Theorem~\ref{thm:su3c-residual} applies.
+The kernel can move the four global center Polyakov sectors.  It
+has no structural reason to change \(Q_{\mathrm{top}}\).
+
+This is the same mechanism as \(\dim\ker\delta=(V-1)+4\) for
+\(\SU2\) center, with \(\mathbb{Z}_2\) replaced by \(\mathbb{Z}_3\).
+
+Onofri's embedding uses a section of the bundle
+\(Z(3)\to\SU3\to\SU3/Z(3)\) and obtains a \(Z(3)\) spin model with
+random pair couplings; he states explicitly that the gauge case
+yields a random-coupling \(Z(3)\) lattice gauge theory
+\cite{Onofri1992}.  His numerics are for the two-dimensional spin
+model.  Plaquette random-cluster updates of four-dimensional
+\(\mathbb{Z}_q\) gauge theory were later shown to be efficient
+\cite{Pizzimenti2025}.  Those facts license the center kernel as a
+baseline.  They do not license a claim that ``embedding \(Z_3\) in
+\(\SU3\)'' is new.
+
+\subsection{Non-central finite-order elements}
+\label{app:su3-D}
+
+Let
+\begin{equation}
+  D_2=\mathrm{diag}(-1,-1,1),\qquad
+  D_3=\mathrm{diag}(1,\omega,\omega^2).
+  \label{eq:su3-D}
+\end{equation}
+Both lie in \(\SU3\), \(D_2^2=1\), \(D_3^3=1\), and neither is
+central.  The centralizer of \(D_2\) is \(S(U(2)\times U(1))\), of
+dimension \(4\), so \(\mathrm{Ad}_{D_2}\) acts on \(8-4=4\) adjoint
+directions.  The centralizer of \(D_3\) is the maximal torus
+\(U(1)^2\), of dimension \(2\), so \(\mathrm{Ad}_{D_3}\) acts on
+\(8-2=6\) adjoint directions.  Draw \(V\) from Haar measure and set
+\(H_{x_*}=V D_q V^\dagger\) at a root site.
+
+\subsection{Spanning-tree parallel transport}
+\label{app:su3-tree-map}
+
+Fix a spanning tree \(\mathcal{T}\) of the \(1\)-skeleton.  Transport
+\begin{equation}
+  H_y=U_{xy}^\dagger H_x U_{xy}
+  \qquad\text{along every tree edge }(xy)\in\mathcal{T}.
+  \label{eq:su3-transport}
+\end{equation}
+Then \(H_x^q=1\) at every site.  For a link \(\ell=(x,y)\) and
+\(s\in\mathbb{Z}_q\) define
+\begin{equation}
+  R_\ell^s(U_\ell)=H_x^s\,U_\ell\,H_y^{-s}.
+  \label{eq:su3-R}
+\end{equation}
+
+\begin{lemma}[tree links are inert]
+\label{lem:su3-tree-inert}
+If \((xy)\in\mathcal{T}\) then \(R_{xy}^s(U_{xy})=U_{xy}\) for every
+\(s\).
+\end{lemma}
+
+\begin{proof}
+Equation~\eqref{eq:su3-transport} gives
+\(H_y^s=U_{xy}^\dagger H_x^s U_{xy}\), hence
+\(H_x^s U_{xy} H_y^{-s}=U_{xy}\).
+\end{proof}
+
+The move therefore acts only on the
+\(E-(V-1)=3V+1\) chords.  In that precise sense the embedding lives
+on the gauge quotient from the start.
+
+\begin{lemma}[diagonal shift]
+\label{lem:su3-shift}
+Let \(U_p(s)\) be the plaquette built from
+\(U_i(s_i)=H_{x_i}^{s_i}U_i H_{x_{i+1}}^{-s_i}\), \(s\in\mathbb{Z}_q^4\).
+Then \(U_p(s+\mathbf{1})=H_x U_p(s) H_x^{-1}\) at the base corner
+\(x\), so \(\Tr U_p(s+\mathbf{1})=\Tr U_p(s)\).  Consequently
+\begin{equation}
+  W_p(s)
+  =\exp\bigl[\tfrac{\beta}{3}\Retr U_p(s)\bigr]
+  \label{eq:su3-Wp}
+\end{equation}
+is constant on diagonal orbits.  There are \(q^4/q\) independent
+orbit weights: \(8\) for \(q=2\) and \(27\) for \(q=3\).
+\end{lemma}
+
+\begin{proof}
+Write the four oriented links of \(p\) as
+\(U_\mu(x)\), \(U_\nu(x+\hat\mu)\), \(U_\mu(x+\hat\nu)\),
+\(U_\nu(x)\).  Substituting \eqref{eq:su3-R} and incrementing every
+\(s_i\) by one produces a telescoping conjugation by \(H_x\).
+\end{proof}
+
+A common shift of an entire connected component,
+\(s_\ell\mapsto s_\ell+a_C\), applied to all links, is a gauge
+transformation whenever the component is the whole lattice:
+\(U_{xy}\mapsto H_x U_{xy} H_y^{-1}\).  A cluster that is huge in
+link count and has vanishing physical rank is therefore invisible
+to Wilson loops and to \(Q\).
+
+\subsection{Graphical cone and least freezing}
+\label{app:su3-lp}
+
+\begin{definition}[least-freezing program]
+\label{def:su3-lp}
+Let \(\{W(O)\}\) be the orbit weights of one plaquette.  A
+graphical breakup \(g\) is a \(\mathbb{Z}_q\)-affine constraint on
+the four signs (vacuum; a signed pair \(s_i-s_j=a\); a perfect
+matching; a triple constraint; or a Dirac freeze of one orbit).
+Let \(\mathcal{F}(g)\) be the number of independent relative signs
+the breakup freezes (\(\mathcal{F}=0,1,2,3\) on a plaquette, since
+the diagonal has already been quotiented).  The program
+\begin{equation}
+  \min_{c\ge0}\sum_g c_g\,\mathcal{F}(g)
+  \qquad\text{subject to}\qquad
+  W=\sum_g c_g\Delta_g
+  \label{eq:su3-lp}
+\end{equation}
+is always feasible: Dirac freeze of every orbit reproduces \(W\).
+The current-orbit masses of vacuum, pair, matching and freeze
+atoms are \(f_{\mathrm{delete}}\), \(f_{\mathrm{pair}}\),
+\(f_{\mathrm{match}}\) and \(f_{\mathrm{full}}\).
+\end{definition}
+
+After drawing one breakup per plaquette, the lattice constraints
+are a system \(As=b\pmod q\) on the chord variables.  Write
+\(|C|_{\mathrm{phys}}\) for the rank of the solution space modulo
+coboundaries \(s_{xy}=\lambda_x-\lambda_y\) (those coboundaries are
+gauge).  The physical fraction is
+\begin{equation}
+  f_{\mathrm{phys}}
+  =\frac{\#\{\text{affected independent chords}\}}{E-V+1}.
+  \label{eq:su3-fphys}
+\end{equation}
+A configuration with \(|C|\) of order \(E\) and
+\(|C|_{\mathrm{phys}}=0\) is a fake giant cluster:
+\(\Delta P=\Delta W(R,T)=\Delta Q=0\).
+
+The non-center move does not forbid \(\Delta Q\neq0\).  On a
+cluster boundary, \(U_p'\neq U_p\) in general.  That is the
+structural difference from Theorem~\ref{thm:su3c-residual}.  It
+does not imply that \(\tau_{\mathrm{int}}(Q)\) falls; that is a
+later measurement, and only if the linear program leaves a
+nonzero \(f_{\mathrm{phys}}\) at Wilson couplings.
+
+\subsection{Novelty and the gate}
+\label{app:su3-novelty}
+
+Caracciolo, Edwards, Pelissetto and Sokal showed that a Wolff-type
+embedding of a nonlinear sigma model needs a codimension-one
+fixed manifold to have a useful Fortuin--Kasteleyn structure
+\cite{CEPS1993}.  A full-field reflection of \(\SU3\) fails that
+test.  The present construction does not claim to evade that
+theorem by embedding \(Z_3\) into \(\SU3\): that embedding is
+Onofri's.  The object that is actually new, if it works, is the
+combination of
+(i) a gauge-covariant tree-transported finite-order inner
+automorphism,
+(ii) a Wilson-plaquette graphical decomposition on the diagonal
+orbits, and
+(iii) least-freezing optimization after the tree quotient, scored
+by \(|C|_{\mathrm{phys}}\) rather than by raw cluster size.
+
+The first gate used a \(96\)-plaquette subsample
+(\texttt{su3\_tree\_embed/scan\_plaquette\_lp.py}) and could not
+score \(|C|_{\mathrm{phys}}\).  The diagnostic that is actually
+decisive is \texttt{scan\_full\_phys.py}: every plaquette on an
+ordinary Cabibbo--Marinari configuration, the constraint rank on
+the \(E-V+1\) chords, the largest unpinned cluster of the sampled
+breakup, and the changes \(\Delta P\), \(\Delta W(2,2)\),
+\(\Delta P_{\mathrm{Polyakov}}\) and clover \(\Delta Q\) after
+flipping that cluster by one unit.  It does not build a cluster
+chain.  If the programs return almost all mass on full freeze, or
+if the largest free cluster is empty, or if
+\(\Delta P=\Delta W=\Delta Q=0\), the next exact representation is
+a Hubbard--Stratonovich decoupling of the same four-link weight.
+A four-dimensional benchmark against heat bath plus overrelaxation
+is opened only if that gate succeeds.
+The \(4^4\) all-plaquette run gave constraint fractions
+\(0.88\)--\(0.96\), free clusters of size at most one, a nonzero
+but \(O(10^{-3})\) clover \(\Delta Q\) only for some \(D_2\)
+single-chord flips, and \(\Delta=0\) for every \(D_3\) breakup.
+
+Priority: \(\mathbb{Z}_3\) center-PRCM is the exact baseline
+(Polyakov / deconfinement).  Non-center \(D_2\) is the cheaper
+local program (\(8\) orbits, four adjoint directions).  Non-center
+\(D_3\) moves six adjoint directions and is the more interesting
+of the two embeddings.  Neither is obtained by rewriting the
+existing \(\SU2\) center code over \(\mathbb{F}_3\).

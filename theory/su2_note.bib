@@ -1,0 +1,775 @@
+% ======================================================================
+% su2_note.bib -- merged bibliography for the archive note su2_note.tex.
+% Assembled 2026-08-13 (TeX integration round).  Sources, in order:
+%
+%   [A] cluster_obstruction_notes.md, Sec. 4 (agent A's verified BibTeX
+%       block, 25 entries; identical keys to the inline thebibliography
+%       inside cluster_obstruction.tex, which the wrapper discards).
+%   [E] transport_sun_refs.bib (agent E, 20 entries, verified 2026-08-12).
+%   [C] commented BibTeX block at the end of transport_su2.tex (agent C).
+%   [H] commented BibTeX block at the end of gap_closure.tex (agent H,
+%       5 new entries, verified 2026-08-13).
+%   [M] main.tex inline thebibliography (companion manuscript), for the
+%       five keys transport_su2.tex cites that exist only there:
+%       Albergo2019FlowMCMC, Crooks1999, Luescher2010,
+%       JarzynskiTargeted2002, VaikuntanathanJarzynski2008.
+%
+% Deduplication (checked by DOI / arXiv id / journal-volume-page; every
+% key below is unique and names exactly one work):
+%   CabibboMarinari1982   [A]=[E]=[C]  -> kept [A] (has DOI)
+%   KennedyPendleton1985  [A]=[E]=[C]  -> kept [A] (has DOI; published
+%                          title spells "heatbath", as in [A]/[C])
+%   CEPS1993              [A]=[H bibitem] -> kept [A] (DOI + eprint)
+%   Kabsch1976            [E]=[H bibitem] -> kept [E]
+%   Umeyama1991           [E]=[H bibitem] -> kept [E]
+%   Boyda2021SUN          [E]=[C]      -> [E] + DOI from [C]
+%   Rezende2020ToriSpheres[E]=[C]      -> kept [E]
+%   Durkan2019NSF         [E]=[C]      -> kept [E]
+%   Creutz1980            [E]=[C]      -> [E] + DOI from [C]
+%   MorningstarPeardon2004[E]=[C]      -> [E] + DOI from [C]
+% No same-work-different-key pair was found (nearest misses checked:
+% Wolff1989 vs WolffNPB1989 are different papers; Kobayashi1972 vs
+% KobayashiNomizu1969 are different books).
+%
+% EFGS1992 is additionally provided for the Appendix-H fill-in material
+% (theory/appendixH_pending_fill.tex); it is not yet cited inside the
+% archive note itself.  Identification: su2/pcm.py lines 25-30 name the
+% "EFGS" reference set as Edwards, Ferreira, Goodman, Sokal, Nucl. Phys.
+% B380 (1992) 621 [hep-lat/9112002]; record verified against arXiv and
+% the publisher DOI on 2026-08-13.
+%
+% Encoding: pure ASCII.
+% ======================================================================
+
+% ---------------------------------------------------------------- [A] --
+
+@article{Wolff1989,
+  author  = {Wolff, Ulli},
+  title   = {Collective {M}onte {C}arlo updating for spin systems},
+  journal = {Phys. Rev. Lett.},
+  volume  = {62},
+  pages   = {361--364},
+  year    = {1989},
+  doi     = {10.1103/PhysRevLett.62.361}
+}
+
+@article{WolffNPB1989,
+  author  = {Wolff, Ulli},
+  title   = {Asymptotic freedom and mass generation in the {O}(3) nonlinear sigma-model},
+  journal = {Nucl. Phys. B},
+  volume  = {322},
+  pages   = {759--774},
+  year    = {1989}
+}
+
+@article{SwendsenWang1987,
+  author  = {Swendsen, Robert H. and Wang, Jian-Sheng},
+  title   = {Nonuniversal critical dynamics in {M}onte {C}arlo simulations},
+  journal = {Phys. Rev. Lett.},
+  volume  = {58},
+  pages   = {86--88},
+  year    = {1987},
+  doi     = {10.1103/PhysRevLett.58.86}
+}
+
+@article{FortuinKasteleyn1972,
+  author  = {Fortuin, C. M. and Kasteleyn, P. W.},
+  title   = {On the random-cluster model. {I}. {I}ntroduction and relation to other models},
+  journal = {Physica},
+  volume  = {57},
+  pages   = {536--564},
+  year    = {1972},
+  doi     = {10.1016/0031-8914(72)90045-6}
+}
+
+@article{EdwardsSokal1988,
+  author  = {Edwards, Robert G. and Sokal, Alan D.},
+  title   = {Generalization of the {F}ortuin--{K}asteleyn--{S}wendsen--{W}ang representation and {M}onte {C}arlo algorithm},
+  journal = {Phys. Rev. D},
+  volume  = {38},
+  pages   = {2009--2012},
+  year    = {1988},
+  doi     = {10.1103/PhysRevD.38.2009}
+}
+
+@article{BrowerTamayo1989,
+  author  = {Brower, Richard C. and Tamayo, Pablo},
+  title   = {Embedded dynamics for $\varphi^4$ theory},
+  journal = {Phys. Rev. Lett.},
+  volume  = {62},
+  pages   = {1087--1090},
+  year    = {1989},
+  doi     = {10.1103/PhysRevLett.62.1087}
+}
+
+@article{CEPS1993,
+  author  = {Caracciolo, Sergio and Edwards, Robert G. and Pelissetto, Andrea and Sokal, Alan D.},
+  title   = {Wolff-type embedding algorithms for general nonlinear $\sigma$-models},
+  journal = {Nucl. Phys. B},
+  volume  = {403},
+  pages   = {475--541},
+  year    = {1993},
+  eprint  = {hep-lat/9205005},
+  archivePrefix = {arXiv},
+  doi     = {10.1016/0550-3213(93)90044-P}
+}
+
+@article{JansenWiese1992,
+  author  = {Jansen, Karl and Wiese, Uwe-Jens},
+  title   = {Cluster algorithms and scaling in {CP}(3) and {CP}(4) models},
+  journal = {Nucl. Phys. B},
+  volume  = {370},
+  pages   = {762--772},
+  year    = {1992},
+  doi     = {10.1016/0550-3213(92)90430-J}
+}
+
+@article{CabibboMarinari1982,
+  author  = {Cabibbo, Nicola and Marinari, Enzo},
+  title   = {A new method for updating {SU(N)} matrices in computer simulations of gauge theories},
+  journal = {Phys. Lett. B},
+  volume  = {119},
+  pages   = {387--390},
+  year    = {1982},
+  doi     = {10.1016/0370-2693(82)90696-7}
+}
+
+@article{KennedyPendleton1985,
+  author  = {Kennedy, A. D. and Pendleton, B. J.},
+  title   = {Improved heatbath method for {M}onte {C}arlo calculations in lattice gauge theories},
+  journal = {Phys. Lett. B},
+  volume  = {156},
+  pages   = {393--399},
+  year    = {1985},
+  doi     = {10.1016/0370-2693(85)91632-6}
+}
+
+@article{GrossWitten1980,
+  author  = {Gross, David J. and Witten, Edward},
+  title   = {Possible third-order phase transition in the large-{N} lattice gauge theory},
+  journal = {Phys. Rev. D},
+  volume  = {21},
+  pages   = {446--453},
+  year    = {1980},
+  doi     = {10.1103/PhysRevD.21.446}
+}
+
+@article{BietenholzPochinskyWiese1995,
+  author  = {Bietenholz, Wolfgang and Pochinsky, Andrew and Wiese, Uwe-Jens},
+  title   = {Meron-cluster simulation of the $\theta$ vacuum in the 2{D} {O}(3) model},
+  journal = {Phys. Rev. Lett.},
+  volume  = {75},
+  pages   = {4524--4527},
+  year    = {1995},
+  doi     = {10.1103/PhysRevLett.75.4524}
+}
+
+@article{ChandrasekharanWiese1997,
+  author  = {Chandrasekharan, Shailesh and Wiese, Uwe-Jens},
+  title   = {Quantum link models: A discrete approach to gauge theories},
+  journal = {Nucl. Phys. B},
+  volume  = {492},
+  pages   = {455--471},
+  year    = {1997},
+  eprint  = {hep-lat/9609042},
+  archivePrefix = {arXiv}
+}
+
+@article{BrowerChandrasekharanWiese1999,
+  author  = {Brower, Richard C. and Chandrasekharan, Shailesh and Wiese, Uwe-Jens},
+  title   = {{QCD} as a quantum link model},
+  journal = {Phys. Rev. D},
+  volume  = {60},
+  pages   = {094502},
+  year    = {1999},
+  doi     = {10.1103/PhysRevD.60.094502}
+}
+
+@article{ChandrasekharanWiese1999,
+  author  = {Chandrasekharan, Shailesh and Wiese, Uwe-Jens},
+  title   = {Meron-cluster solution of fermion sign problems},
+  journal = {Phys. Rev. Lett.},
+  volume  = {83},
+  pages   = {3116--3119},
+  year    = {1999},
+  eprint  = {cond-mat/9902128},
+  archivePrefix = {arXiv},
+  doi     = {10.1103/PhysRevLett.83.3116}
+}
+
+@article{BeardPepeRiedererWiese2005,
+  author  = {Beard, B. B. and Pepe, M. and Riederer, S. and Wiese, U.-J.},
+  title   = {Study of {CP}({N}-1) $\theta$-vacua by cluster simulation of {SU}({N}) quantum spin ladders},
+  journal = {Phys. Rev. Lett.},
+  volume  = {94},
+  pages   = {010603},
+  year    = {2005},
+  doi     = {10.1103/PhysRevLett.94.010603}
+}
+
+@article{Marcus1959,
+  author  = {Marcus, Marvin},
+  title   = {All linear operators leaving the unitary group invariant},
+  journal = {Duke Math. J.},
+  volume  = {26},
+  pages   = {155--163},
+  year    = {1959},
+  doi     = {10.1215/S0012-7094-59-02615-8}
+}
+
+@article{Harary1953,
+  author  = {Harary, Frank},
+  title   = {On the notion of balance of a signed graph},
+  journal = {Michigan Math. J.},
+  volume  = {2},
+  pages   = {143--146},
+  year    = {1953}
+}
+
+@book{Kobayashi1972,
+  author    = {Kobayashi, Shoshichi},
+  title     = {Transformation Groups in Differential Geometry},
+  publisher = {Springer},
+  address   = {Berlin},
+  year      = {1972},
+  note      = {Theorem II.5.1}
+}
+
+@article{ChenNagano1978,
+  author  = {Chen, Bang-yen and Nagano, Tadashi},
+  title   = {Totally geodesic submanifolds of symmetric spaces, {II}},
+  journal = {Duke Math. J.},
+  volume  = {45},
+  pages   = {405--425},
+  year    = {1978},
+  doi     = {10.1215/S0012-7094-78-04521-0}
+}
+
+@article{Tsukada1996,
+  author  = {Tsukada, Kazumi},
+  title   = {Totally geodesic hypersurfaces of naturally reductive homogeneous spaces},
+  journal = {Osaka J. Math.},
+  volume  = {33},
+  pages   = {697--707},
+  year    = {1996}
+}
+
+@incollection{Iwahori1966,
+  author    = {Iwahori, Nagayoshi},
+  booktitle = {Proceedings of the United States--Japan Seminar on Differential Geometry (Kyoto, 1965)},
+  publisher = {Nippon Hyoronsha},
+  address   = {Tokyo},
+  pages     = {57--62},
+  year      = {1966}
+}
+
+@article{Leung1974,
+  author  = {Leung, Dominic S. P.},
+  title   = {On the classification of reflective submanifolds of {R}iemannian symmetric spaces},
+  journal = {Indiana Univ. Math. J.},
+  volume  = {24},
+  pages   = {327--339},
+  year    = {1974},
+  note    = {Erratum: ibid. 24 (1975) 1199}
+}
+
+@article{Milnor1976,
+  author  = {Milnor, John},
+  title   = {Curvatures of left invariant metrics on {L}ie groups},
+  journal = {Adv. Math.},
+  volume  = {21},
+  pages   = {293--329},
+  year    = {1976}
+}
+
+@book{Helgason1978,
+  author    = {Helgason, Sigurdur},
+  title     = {Differential Geometry, Lie Groups, and Symmetric Spaces},
+  publisher = {Academic Press},
+  address   = {New York},
+  year      = {1978}
+}
+
+% ---------------------------------------------------------------- [E] --
+
+@article{Jarzynski1997,
+  author  = {Jarzynski, C.},
+  title   = {Nonequilibrium equality for free energy differences},
+  journal = {Phys. Rev. Lett.},
+  volume  = {78},
+  pages   = {2690},
+  year    = {1997}
+}
+
+@inproceedings{WuKohlerNoe2020SNF,
+  author    = {Wu, Hao and K{\"o}hler, Jonas and No{\'e}, Frank},
+  title     = {Stochastic normalizing flows},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {33},
+  year      = {2020},
+  eprint    = {2002.06707},
+  archivePrefix = {arXiv}
+}
+
+@article{Caselle2022NE,
+  author  = {Caselle, Michele and Cellini, Elia and Nada, Alessandro and Panero, Marco},
+  title   = {Stochastic normalizing flows as non-equilibrium transformations},
+  journal = {JHEP},
+  volume  = {07},
+  pages   = {015},
+  year    = {2022},
+  eprint  = {2201.08862},
+  archivePrefix = {arXiv}
+}
+
+@article{BulgarelliCelliniNada2025,
+  author  = {Bulgarelli, Andrea and Cellini, Elia and Nada, Alessandro},
+  title   = {Scaling of stochastic normalizing flows in {SU(3)} lattice gauge theory},
+  journal = {Phys. Rev. D},
+  volume  = {111},
+  pages   = {074517},
+  year    = {2025},
+  eprint  = {2412.00200},
+  archivePrefix = {arXiv}
+}
+
+@article{Kanwar2020Equivariant,
+  author  = {Kanwar, Gurtej and Albergo, Michael S. and Boyda, Denis and Cranmer, Kyle and Hackett, Daniel C. and Racani{\`e}re, S{\'e}bastien and Rezende, Danilo Jimenez and Shanahan, Phiala E.},
+  title   = {Equivariant flow-based sampling for lattice gauge theory},
+  journal = {Phys. Rev. Lett.},
+  volume  = {125},
+  pages   = {121601},
+  year    = {2020},
+  eprint  = {2003.06413},
+  archivePrefix = {arXiv}
+}
+
+@article{Boyda2021SUN,
+  author  = {Boyda, Denis and Kanwar, Gurtej and Racani{\`e}re, S{\'e}bastien and Rezende, Danilo Jimenez and Albergo, Michael S. and Cranmer, Kyle and Hackett, Daniel C. and Shanahan, Phiala E.},
+  title   = {Sampling using {SU(N)} gauge equivariant flows},
+  journal = {Phys. Rev. D},
+  volume  = {103},
+  pages   = {074504},
+  year    = {2021},
+  doi     = {10.1103/PhysRevD.103.074504},
+  eprint  = {2008.05456},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{Rezende2020ToriSpheres,
+  author    = {Rezende, Danilo Jimenez and Papamakarios, George and Racani{\`e}re, S{\'e}bastien and Albergo, Michael S. and Kanwar, Gurtej and Shanahan, Phiala E. and Cranmer, Kyle},
+  title     = {Normalizing flows on tori and spheres},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning},
+  series    = {PMLR},
+  volume    = {119},
+  pages     = {8083--8092},
+  year      = {2020},
+  eprint    = {2002.02428},
+  archivePrefix = {arXiv}
+}
+
+% Entry type adapted from [E]'s "article" to "misc": the work is
+% arXiv-only (no journal), and apsrev4-2.bst raises hard errors for
+% journal-less article entries.  Bibliographic content unchanged.
+% (NB: bib comments must never contain the at-sign - BibTeX scans for it
+% even inside what looks like a comment.)
+@misc{Abbott2023ArbitraryDim,
+  author  = {Abbott, Ryan and Albergo, Michael S. and Botev, Aleksandar and Boyda, Denis and Cranmer, Kyle and Hackett, Daniel C. and Kanwar, Gurtej and Matthews, Alexander G. D. G. and Racani{\`e}re, S{\'e}bastien and Razavi, Ali and Rezende, Danilo J. and Romero-L{\'o}pez, Fernando and Shanahan, Phiala E. and Urban, Julian M.},
+  title   = {Normalizing flows for lattice gauge theory in arbitrary space-time dimension},
+  year    = {2023},
+  eprint  = {2305.02402},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{Falorsi2019Lie,
+  author    = {Falorsi, Luca and de Haan, Pim and Davidson, Tim R. and Forr{\'e}, Patrick},
+  title     = {Reparameterizing distributions on {L}ie groups},
+  booktitle = {Proceedings of the 22nd International Conference on Artificial Intelligence and Statistics},
+  series    = {PMLR},
+  volume    = {89},
+  pages     = {3244--3253},
+  year      = {2019},
+  eprint    = {1903.02958},
+  archivePrefix = {arXiv}
+}
+
+@inproceedings{Durkan2019NSF,
+  author    = {Durkan, Conor and Bekasov, Artur and Murray, Iain and Papamakarios, George},
+  title     = {Neural spline flows},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {32},
+  pages     = {7511--7522},
+  year      = {2019},
+  eprint    = {1906.04032},
+  archivePrefix = {arXiv}
+}
+
+@article{Crittenden1962,
+  author  = {Crittenden, Richard},
+  title   = {Minimum and conjugate points in symmetric spaces},
+  journal = {Canad. J. Math.},
+  volume  = {14},
+  pages   = {320--328},
+  year    = {1962}
+}
+
+@book{CheegerEbin1975,
+  author    = {Cheeger, Jeff and Ebin, David G.},
+  title     = {Comparison Theorems in Riemannian Geometry},
+  publisher = {North-Holland, Amsterdam},
+  year      = {1975}
+}
+
+@article{BirteaCasuComanescu2022,
+  author  = {Birtea, Petre and Ca{\c s}u, Ioan and Com{\u a}nescu, Dan},
+  title   = {Constraint optimization and {SU(N)} quantum control landscapes},
+  journal = {J. Phys. A: Math. Theor.},
+  volume  = {55},
+  pages   = {115301},
+  year    = {2022},
+  eprint  = {2103.11132},
+  archivePrefix = {arXiv}
+}
+
+@article{HasenfratzKnechtli2001,
+  author  = {Hasenfratz, Anna and Knechtli, Francesco},
+  title   = {Flavor symmetry and the static potential with hypercubic blocking},
+  journal = {Phys. Rev. D},
+  volume  = {64},
+  pages   = {034504},
+  year    = {2001},
+  eprint  = {hep-lat/0103029},
+  archivePrefix = {arXiv}
+}
+
+@article{MorningstarPeardon2004,
+  author  = {Morningstar, Colin and Peardon, Mike},
+  title   = {Analytic smearing of {SU(3)} link variables in lattice {QCD}},
+  journal = {Phys. Rev. D},
+  volume  = {69},
+  pages   = {054501},
+  year    = {2004},
+  doi     = {10.1103/PhysRevD.69.054501},
+  eprint  = {hep-lat/0311018},
+  archivePrefix = {arXiv}
+}
+
+@article{Creutz1980,
+  author  = {Creutz, Michael},
+  title   = {Monte {C}arlo study of quantized {SU(2)} gauge theory},
+  journal = {Phys. Rev. D},
+  volume  = {21},
+  pages   = {2308--2315},
+  year    = {1980},
+  doi     = {10.1103/PhysRevD.21.2308}
+}
+
+@article{Kabsch1976,
+  author  = {Kabsch, Wolfgang},
+  title   = {A solution for the best rotation to relate two sets of vectors},
+  journal = {Acta Crystallogr. A},
+  volume  = {32},
+  pages   = {922},
+  year    = {1976}
+}
+
+@article{Umeyama1991,
+  author  = {Umeyama, Shinji},
+  title   = {Least-squares estimation of transformation parameters between two point patterns},
+  journal = {IEEE Trans. Pattern Anal. Mach. Intell.},
+  volume  = {13},
+  pages   = {376--380},
+  year    = {1991}
+}
+
+% ---------------------------------------------------------------- [C] --
+
+@inproceedings{Chamness2024TrivializingO3,
+  author    = {Chamness, C. and Orginos, K. and Kovner, D.},
+  title     = {Trivializing flow in {2D} {O(3)} sigma model},
+  booktitle = {Proceedings of Science (LATTICE2023)},
+  pages     = {008},
+  year      = {2023},
+  eprint    = {2401.06860},
+  archivePrefix = {arXiv}
+}
+
+% ---------------------------------------------------------------- [H] --
+
+@book{EvansGariepy2015,
+  author    = {Evans, Lawrence C. and Gariepy, Ronald F.},
+  title     = {Measure Theory and Fine Properties of Functions},
+  edition   = {Revised},
+  publisher = {CRC Press},
+  address   = {Boca Raton},
+  year      = {2015},
+  isbn      = {978-1-4822-4238-6}
+}
+
+@book{MeynTweedie2009,
+  author    = {Meyn, Sean and Tweedie, Richard L.},
+  title     = {Markov Chains and Stochastic Stability},
+  edition   = {2},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  year      = {2009},
+  isbn      = {978-0-521-73182-9}
+}
+
+@book{KobayashiNomizu1969,
+  author    = {Kobayashi, Shoshichi and Nomizu, Katsumi},
+  title     = {Foundations of Differential Geometry, Vol. II},
+  publisher = {Interscience Publishers, John Wiley \& Sons},
+  address   = {New York},
+  year      = {1969}
+}
+
+@article{Hurwitz1898,
+  author  = {Hurwitz, Adolf},
+  title   = {{\"U}ber die {C}omposition der quadratischen {F}ormen von beliebig vielen {V}ariabeln},
+  journal = {Nachr. Ges. Wiss. G{\"o}ttingen, Math.-Phys. Kl.},
+  pages   = {309--316},
+  year    = {1898}
+}
+
+@article{Baez2002,
+  author  = {Baez, John C.},
+  title   = {The octonions},
+  journal = {Bull. Am. Math. Soc.},
+  volume  = {39},
+  pages   = {145--205},
+  year    = {2002},
+  doi     = {10.1090/S0273-0979-01-00934-X}
+}
+
+% ---------------------------------------------------------------- [M] --
+
+@article{Albergo2019FlowMCMC,
+  author  = {Albergo, M. S. and Kanwar, G. and Shanahan, P. E.},
+  title   = {Flow-based generative models for {M}arkov chain {M}onte {C}arlo in lattice field theory},
+  journal = {Phys. Rev. D},
+  volume  = {100},
+  pages   = {034515},
+  year    = {2019},
+  eprint  = {1904.12072},
+  archivePrefix = {arXiv}
+}
+
+@article{Crooks1999,
+  author  = {Crooks, Gavin E.},
+  title   = {Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences},
+  journal = {Phys. Rev. E},
+  volume  = {60},
+  pages   = {2721},
+  year    = {1999}
+}
+
+@article{Luescher2010,
+  author  = {L{\"u}scher, M.},
+  title   = {Trivializing maps, the {W}ilson flow and the {HMC} algorithm},
+  journal = {Commun. Math. Phys.},
+  volume  = {293},
+  pages   = {899},
+  year    = {2010},
+  eprint  = {0907.5491},
+  archivePrefix = {arXiv}
+}
+
+@article{JarzynskiTargeted2002,
+  author  = {Jarzynski, C.},
+  title   = {Targeted free energy perturbation},
+  journal = {Phys. Rev. E},
+  volume  = {65},
+  pages   = {046122},
+  year    = {2002}
+}
+
+@article{VaikuntanathanJarzynski2008,
+  author  = {Vaikuntanathan, Suriyanarayanan and Jarzynski, Christopher},
+  title   = {Escorted free energy simulations: Improving convergence by reducing dissipation},
+  journal = {Phys. Rev. Lett.},
+  volume  = {100},
+  pages   = {190601},
+  year    = {2008},
+  eprint  = {0804.3055},
+  archivePrefix = {arXiv}
+}
+
+% ------------------------------------------- Appendix-H fill support --
+
+@article{EFGS1992,
+  author  = {Edwards, Robert G. and Ferreira, Sabino Jos{\'e} and Goodman, Jonathan and Sokal, Alan D.},
+  title   = {Multi-grid {M}onte {C}arlo ({III}). {T}wo-dimensional {O}(4)-symmetric non-linear $\sigma$-model},
+  journal = {Nucl. Phys. B},
+  volume  = {380},
+  pages   = {621--664},
+  year    = {1992},
+  eprint  = {hep-lat/9112002},
+  archivePrefix = {arXiv},
+  doi     = {10.1016/0550-3213(92)90262-A}
+}
+
+% ---- entries required by varw_criticality.tex and sector_tail.tex, added
+%      when those two files were attached to the wrapper (2026-08-13).
+%      Transcribed verbatim from the verified \bibitem block in the header of
+%      varw_criticality.tex, whose author recorded the journal/volume/page
+%      checks as performed on 2026-08-13.  Wolff2004Gamma is taken from the
+%      companion manuscript's own bibliography, where it was already in use.
+
+@article{AHNS1980,
+  author  = {Ambegaokar, Vinay and Halperin, B. I. and Nelson, David R. and Siggia, Eric D.},
+  title   = {Dynamics of superfluid films},
+  journal = {Phys. Rev. B},
+  volume  = {21},
+  pages   = {1806},
+  year    = {1980}
+}
+
+@article{YurkePargellisKovacsHuse1993,
+  author  = {Yurke, B. and Pargellis, A. N. and Kovacs, T. and Huse, D. A.},
+  title   = {Coarsening dynamics of the {XY} model},
+  journal = {Phys. Rev. E},
+  volume  = {47},
+  pages   = {1525},
+  year    = {1993}
+}
+
+@article{BrayBriantJervis2000,
+  author  = {Bray, A. J. and Briant, A. J. and Jervis, D. K.},
+  title   = {Breakdown of scaling in the nonequilibrium critical dynamics of the two-dimensional {XY} model},
+  journal = {Phys. Rev. Lett.},
+  volume  = {84},
+  pages   = {1503},
+  year    = {2000}
+}
+
+@article{JelicCugliandolo2011,
+  author  = {Jeli{\'c}, Asja and Cugliandolo, Leticia F.},
+  title   = {Quench dynamics of the 2d {XY} model},
+  journal = {J. Stat. Mech.},
+  pages   = {P02032},
+  year    = {2011}
+}
+
+@article{GuptaBaillie1992,
+  author  = {Gupta, Rajan and Baillie, Clive F.},
+  title   = {Critical behavior of the two-dimensional {XY} model},
+  journal = {Phys. Rev. B},
+  volume  = {45},
+  pages   = {2883},
+  year    = {1992}
+}
+
+@article{SpeckSeifert2004,
+  author  = {Speck, Thomas and Seifert, Udo},
+  title   = {Distribution of work in isothermal nonequilibrium processes},
+  journal = {Phys. Rev. E},
+  volume  = {70},
+  pages   = {066112},
+  year    = {2004}
+}
+
+@article{Neal2001AIS,
+  author  = {Neal, Radford M.},
+  title   = {Annealed importance sampling},
+  journal = {Stat. Comput.},
+  volume  = {11},
+  pages   = {125--139},
+  year    = {2001}
+}
+
+% The next five are transcribed from the companion manuscript's own
+% bibliography (main.tex), where they were already in use and verified.
+
+@article{Berezinskii1971,
+  author  = {Berezinskii, V. L.},
+  title   = {Destruction of long-range order in one-dimensional and two-dimensional systems having a continuous symmetry group. {I}. {C}lassical systems},
+  journal = {Sov. Phys. JETP},
+  volume  = {32},
+  pages   = {493},
+  year    = {1971}
+}
+
+@article{KosterlitzThouless1973,
+  author  = {Kosterlitz, J. M. and Thouless, D. J.},
+  title   = {Ordering, metastability and phase transitions in two-dimensional systems},
+  journal = {J. Phys. C},
+  volume  = {6},
+  pages   = {1181},
+  year    = {1973}
+}
+
+@article{Kosterlitz1974,
+  author  = {Kosterlitz, J. M.},
+  title   = {The critical properties of the two-dimensional xy model},
+  journal = {J. Phys. C},
+  volume  = {7},
+  pages   = {1046},
+  year    = {1974}
+}
+
+@article{Hasenbusch2005XY,
+  author  = {Hasenbusch, Martin},
+  title   = {The two dimensional {XY} model at the transition temperature: a high precision {M}onte {C}arlo study},
+  journal = {J. Phys. A},
+  volume  = {38},
+  pages   = {5869},
+  year    = {2005},
+  eprint  = {cond-mat/0502556},
+  archivePrefix = {arXiv}
+}
+
+@article{AmitGoldschmidtGrinstein1980,
+  author  = {Amit, D. J. and Goldschmidt, Y. Y. and Grinstein, G.},
+  title   = {Renormalisation group analysis of the phase transition in the {2D} {C}oulomb gas, sine-{G}ordon theory and {XY}-model},
+  journal = {J. Phys. A},
+  volume  = {13},
+  pages   = {585},
+  year    = {1980}
+}
+
+@article{KennaIrving1997,
+  author  = {Kenna, R. and Irving, A. C.},
+  title   = {The {K}osterlitz--{T}houless universality class},
+  journal = {Nucl. Phys. B},
+  volume  = {485},
+  pages   = {583},
+  year    = {1997}
+}
+
+@article{TobochnikChester1979,
+  author  = {Tobochnik, J. and Chester, G. V.},
+  title   = {Monte {C}arlo study of the planar spin model},
+  journal = {Phys. Rev. B},
+  volume  = {20},
+  pages   = {3761},
+  year    = {1979}
+}
+
+@article{Wolff2004Gamma,
+  author  = {Wolff, Ulli},
+  title   = {Monte {C}arlo errors with less errors},
+  journal = {Comput. Phys. Commun.},
+  volume  = {156},
+  pages   = {143},
+  year    = {2004},
+  eprint  = {hep-lat/0306017},
+  archivePrefix = {arXiv}
+}
+
+@unpublished{Onofri1992,
+  author  = {Onofri, Enrico},
+  title   = {Embedding {$Z(3)$} in {$SU(3)$}},
+  year    = {1992},
+  note    = {{FERMILAB-PUB-92/226-T}},
+  eprint  = {hep-lat/9208016},
+  archivePrefix = {arXiv}
+}
+
+@unpublished{Pizzimenti2025,
+  author  = {Pizzimenti, Anthony E. and Duncan, Paul and Schweinhart, Benjamin},
+  title   = {Generalized cluster algorithms for {Potts} lattice gauge theory},
+  year    = {2025},
+  eprint  = {2507.13503},
+  archivePrefix = {arXiv}
+}

@@ -1,0 +1,601 @@
+% ======================================================================
+% center_kernel.tex
+%
+% Exact SU(2) Wilson center-orbit cluster kernel: joint measure, twisted
+% plaquette random-cluster marginal, H^2 frustration, H^1 gauge quotient,
+% reversibility, and the weak-coupling limitation.  The identity
+% dim ker delta = (V-1)+d on T^d (19 = 15+4 at L=2, d=4) is a theorem,
+% checked by the existing 2^4 diagnostic.
+%
+% Second half: spanning-tree transported involution, Walsh analysis of
+% the 16 local weights W_p(s), and the least-freezing linear program
+% that gates any attempt to promote the involution to a lattice kernel.
+%
+% Self-contained appendix, ASCII, intended to be \input into su2_note.tex.
+% Encoding: pure ASCII (valid UTF-8, no null bytes).
+% ======================================================================
+
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\providecommand{\SU}[1]{\mathrm{SU}(#1)}
+\providecommand{\im}{\operatorname{im}}
+\providecommand{\rk}{\operatorname{rank}}
+\makeatletter
+\@ifundefined{c@proposition}{%
+  \newtheorem{proposition}{Proposition}%
+  \newtheorem{lemma}[proposition]{Lemma}%
+  \newtheorem{corollary}[proposition]{Corollary}%
+  \newtheorem{theorem}[proposition]{Theorem}%
+  \newtheorem{definition}[proposition]{Definition}%
+  \newtheorem{remark}[proposition]{Remark}%
+}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}[1][Proof]{\par\noindent\emph{#1.}\ \ignorespaces}%
+  {\hspace*{\fill}$\square$\par}%
+}{}
+\makeatother
+
+\section{Center-orbit cluster kernel for Wilson \texorpdfstring{$\SU2$}{SU(2)}}
+\label{app:center-kernel}
+
+This appendix records the exact kernel implemented in
+\texttt{su2\_center.py}: a Fortuin--Kasteleyn (FK) resample of the
+$\mathbb{Z}_2$ center fiber of a Wilson $\SU2$ gauge field, mixed with
+an ordinary heat bath on the continuous coset.  The statements below
+apply to the periodic hypercubic lattice of side $L$ in $d$ dimensions;
+the case of interest is $d=4$.  Throughout, cohomology is with
+coefficients in the field $\mathbb{F}_2$.
+
+The construction does not embed the full group $\SU2$ into an Ising
+model.  It freezes the continuous coset and updates only the center
+coordinates \(z_\ell\in\{\pm1\}\).  In particular it does not contradict
+the embedding no-go of Appendix~\ref{app:cluster-obstruction}: that
+no-go concerns Fortuin--Kasteleyn representability of a reflection
+acting on the whole target manifold.
+
+\subsection{Cochain complex and Wilson center orbit}
+\label{app:ck-complex}
+
+Let \(X\) be the cell complex of the torus \(T^d_L=(\mathbb{Z}/L\mathbb{Z})^d\),
+with \(V=L^d\) sites.  Write \(X^0,X^1,X^2\) for sites, links and
+plaquettes, so
+\begin{equation}
+  |X^0|=V,\qquad |X^1|=dV,\qquad |X^2|=\binom{d}{2}V.
+  \label{eq:ck-counts}
+\end{equation}
+Let \(C^k(X,\mathbb{F}_2)\) be the \(\mathbb{F}_2\)-valued \(k\)-cochains
+and \(\delta:C^k\to C^{k+1}\) the cellular coboundary.  The cohomology
+of the torus is
+\begin{equation}
+  H^k(T^d,\mathbb{F}_2)\;\cong\;\mathbb{F}_2^{\binom{d}{k}},
+  \label{eq:ck-cohomology}
+\end{equation}
+in particular \(\dim H^0=1\) and \(\dim H^1=d\).  Multiplicative
+\(\mathbb{Z}_2=\{\pm1\}\) is identified with additive \(\mathbb{F}_2\) by
+\(z=(-1)^a\).
+
+A Wilson configuration is a map \(U:X^1\to\SU2\).  The center
+\(\{\pm1\}\subset\SU2\) acts on links by
+\((z\cdot U)_\ell=z_\ell U_\ell\).  The oriented plaquette at
+\((x,\mu<\nu)\) is
+\begin{equation}
+  U_p
+  = U_\mu(x)\,U_\nu(x+\hat\mu)\,
+    U_\mu(x+\hat\nu)^\dagger\,U_\nu(x)^\dagger,
+  \label{eq:ck-plaq}
+\end{equation}
+and the same formula applied to \(z\cdot U\) yields
+\begin{equation}
+  (z\cdot U)_p = z_p\,U_p,
+  \qquad
+  z_p=\prod_{\ell\in\partial p}z_\ell=(-1)^{(\delta a)_p}.
+  \label{eq:ck-twist}
+\end{equation}
+Thus a center move multiplies every plaquette matrix by the coboundary
+of \(a\).  The Wilson weight of a single plaquette is
+\(\exp(\tfrac12\beta\Tr U_p)\).  Writing
+\(K_p=\tfrac12\beta\Tr U_p\), the center orbit through a fixed \(U\)
+has discrete weight
+\begin{equation}
+  \pi(z\mid U)
+  \;\propto\;
+  \prod_{p\in X^2}\exp(K_p z_p).
+  \label{eq:ck-orbit}
+\end{equation}
+The Haar measure on \(\SU2\) is invariant under \(U_\ell\mapsto -U_\ell\),
+so \eqref{eq:ck-orbit} is exactly the conditional law of the Wilson
+measure on the center fiber through \(U\).
+
+The implementation stores the current representative so that the active
+center field is identically \(+1\).  A newly sampled \(z\) is applied
+by quaternion negation and then absorbed into \(U\).
+
+\subsection{Joint measure and the twisted plaquette random-cluster marginal}
+\label{app:ck-joint}
+
+\begin{lemma}[single-plaquette FK identity]
+\label{lem:ck-fk}
+For every \(K\in\mathbb{R}\) and \(z\in\{\pm1\}\),
+\begin{equation}
+  e^{Kz}
+  = e^{|K|}\bigl[(1-p)+p\,\mathbf{1}(z=\operatorname{sign} K)\bigr],
+  \qquad
+  p=1-e^{-2|K|},
+  \label{eq:ck-fk}
+\end{equation}
+with the convention \(\operatorname{sign} 0=+1\) and \(p=0\) when \(K=0\).
+\end{lemma}
+
+\begin{proof}
+If \(K\ge 0\) then \(e^{Kz}=e^K e^{K(z-1)}\).  The second factor equals
+\(1\) for \(z=+1\) and \(e^{-2K}\) for \(z=-1\), which is
+\((1-p)+p\,\mathbf{1}(z=+1)\).  If \(K<0\), replace \(K\) by \(|K|\) and
+\(z\) by \(-z\).
+\end{proof}
+
+Introduce auxiliary occupation variables \(n_p\in\{0,1\}\) and write
+\(P=\{p:n_p=1\}\subseteq X^2\).  Substituting \eqref{eq:ck-fk} into
+\eqref{eq:ck-orbit} produces the Edwards--Sokal joint measure
+\cite{FortuinKasteleyn1972,EdwardsSokal1988}
+\begin{equation}
+  \pi(z,P\mid U)
+  \;\propto\;
+  \Biggl(\prod_{p\in P}p_p\prod_{p\notin P}(1-p_p)\Biggr)
+  \mathbf{1}\bigl(\delta a=\sigma\text{ on }P\bigr),
+  \label{eq:ck-joint}
+\end{equation}
+where \(p_p=1-e^{-2|K_p|}\) and the twist \(\sigma\in C^2(X,\mathbb{F}_2)\)
+is \(\sigma_p=1\) iff \(\operatorname{sign} K_p=-1\).  The indicator
+enforces \(z_p=\operatorname{sign} K_p\) on every occupied plaquette.
+
+\begin{definition}[twisted plaquette random-cluster measure]
+\label{def:ck-prcm}
+The \(P\)-marginal of \eqref{eq:ck-joint} is the
+\emph{twisted plaquette random-cluster measure}
+\begin{equation}
+  \mathbb{P}(P\mid U)
+  \;\propto\;
+  \Biggl(\prod_{p\in P}\bigl(e^{2|K_p|}-1\bigr)\Biggr)
+  \bigl|\{z:\delta z=\operatorname{sign} K\text{ on }P\}\bigr|.
+  \label{eq:ck-prcm}
+\end{equation}
+The second factor is \(2^{\dim\ker\delta_P}\) when the affine system is
+solvable and \(0\) otherwise.  The twist is the \(2\)-cochain
+\(\operatorname{sign} K\); when that cochain vanishes the measure
+reduces to an ordinary plaquette random-cluster model on \(X\).
+\end{definition}
+
+The implemented kernel occupies a plaquette only when \(K_p>0\), in
+which case the constraint is \(z_p=+1\).  Relative to the current
+representative \(z\equiv+1\) this is the homogeneous system
+\(\delta a=0\) on \(P\).  Occupying a negative plaquette would impose
+the inhomogeneous equation \(z_p=-1\).  At weak coupling
+\(K_p>0\) holds for almost every plaquette, so the two conventions
+agree on a set of Wilson measure tending to one.
+
+\subsection{\texorpdfstring{$H^2$}{H2} frustration}
+\label{app:ck-h2}
+
+Write \(\delta_P:C^1(X,\mathbb{F}_2)\to C^2(P,\mathbb{F}_2)\) for the
+coboundary followed by restriction to an occupied set \(P\).
+
+\begin{proposition}[solvability]
+\label{prop:ck-solv}
+The constraint \(\delta a=\sigma\) on \(P\) has a solution if and only
+if \(\sigma|_P\) lies in \(\im\delta_P\).  When \(P=X^2\) this is the
+single cohomology condition
+\begin{equation}
+  [\sigma]=0\in H^2(T^d,\mathbb{F}_2).
+  \label{eq:ck-h2}
+\end{equation}
+On \(T^4\) one has \(\dim H^2=6\): the six coordinate \(2\)-tori are a
+basis of unsolvable twists.
+\end{proposition}
+
+\begin{proof}
+The first sentence is the definition of \(\im\delta_P\).  For
+\(P=X^2\), \(\im\delta=B^2\) and \(H^2=Z^2/B^2\), so solvability is
+vanishing of the class of \(\sigma\).  The dimension count is
+\eqref{eq:ck-cohomology}.
+\end{proof}
+
+In the implemented chart \(\sigma=0\) on every occupied plaquette, so
+Proposition~\ref{prop:ck-solv} is automatic: the current configuration
+is always feasible.  Frustration appears only if one occupies
+anti-aligned plaquettes and the resulting twist is a nontrivial
+\(2\)-class.  That is the plaquette-level form of the obstruction that
+stopped the \(N_\tau>1\) embedding of Kerler and Metz: the occupied
+set can be empty of solutions.
+
+\subsection{\texorpdfstring{$H^1$}{H1} gauge quotient}
+\label{app:ck-h1}
+
+Center gauge transformations act by \(a\mapsto a+\delta\lambda\) for
+\(\lambda\in C^0(X,\mathbb{F}_2)\).  These are the coboundaries \(B^1\).
+They leave every \(z_p\) and every Wilson observable invariant.
+
+\begin{lemma}[coboundary dimension]
+\label{lem:ck-b1}
+If the lattice is connected then
+\(\dim B^1=V-\dim H^0=V-1\).
+\end{lemma}
+
+\begin{proof}
+\(\delta:C^0\to C^1\) has kernel the constant cochains, of dimension
+\(\dim H^0=1\).
+\end{proof}
+
+\begin{theorem}[residual center space]
+\label{thm:ck-residual}
+Let \(P\subseteq X^2\) be occupied and assume \(\sigma|_P\in\im\delta_P\).
+The solution set is an affine space of dimension
+\(\dim\ker\delta_P=|X^1|-\rk\delta_P\).  After quotienting by center
+gauge one is left with
+\begin{equation}
+  \ker\delta_P\big/\,(B^1\cap\ker\delta_P).
+  \label{eq:ck-quotient}
+\end{equation}
+When \(P=X^2\) and \(\sigma=0\),
+\begin{equation}
+  \ker\delta=Z^1,
+  \qquad
+  Z^1/B^1=H^1(T^d,\mathbb{F}_2)\cong\mathbb{F}_2^d,
+  \label{eq:ck-h1}
+\end{equation}
+and therefore
+\begin{equation}
+  \dim\ker\delta
+  =\dim B^1+\dim H^1
+  =(V-1)+d.
+  \label{eq:ck-dimker}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Rank-nullity on \(\delta_P\) gives the affine dimension.  Center gauge
+preserves the constraint set because \(\delta\circ\delta=0\), and the
+stabilizer of a given solution inside \(B^1\) is \(B^1\cap\ker\delta_P\).
+For \(P=X^2\) and \(\sigma=0\) the constraint is \(\delta a=0\), i.e.\
+\(a\in Z^1\).  The first isomorphism theorem yields \(Z^1/B^1=H^1\).
+Equation~\eqref{eq:ck-cohomology} supplies \(\dim H^1=d\); add
+Lemma~\ref{lem:ck-b1}.
+\end{proof}
+
+\begin{corollary}[\(2^4\) count]
+\label{cor:ck-19}
+On \(T^4\) with \(L=2\) one has \(V=16\), hence
+\(\dim\ker\delta=(16-1)+4=19\).
+The same count on \(T^2\) with \(L=2\) is \((4-1)+2=5\).
+\end{corollary}
+
+The value \(19\) recorded by the \(2^4\) heat-bath-plus-center run at
+occupation fraction \(0.93\) is the instance
+\(P\approx X^2\) of \eqref{eq:ck-dimker}.  A direct linear-algebra
+check with \(P=X^2\) (every plaquette occupied) returns free dimension
+exactly \(19\) on \(2^4\) and exactly \(259\) on \(4^4\)
+(\(V=256\), \((256-1)+4=259\)).
+
+If the occupied plaquettes already span \(B^2\) as linear constraints,
+then \(\ker\delta_P=Z^1\) even when \(P\neq X^2\).  That is why a
+missing fraction of plaquettes at occupation \(0.93\) did not increase
+the free dimension above \(19\).
+
+\subsection{Reversibility}
+\label{app:ck-rev}
+
+\begin{theorem}[center kernel]
+\label{thm:ck-kernel}
+Fix \(U\).  The update that (i) occupies each plaquette with
+\(K_p>0\) independently at probability \(1-e^{-2K_p}\) and
+(ii) draws \(z\) uniformly from \(\{z:\delta z=+1\text{ on }P\}\)
+is reversible with respect to \(\pi(z\mid U)\) in
+\eqref{eq:ck-orbit}.  Applying \(z\) by \(U\leftarrow z\cdot U\)
+and absorbing \(z\) into the representative yields a kernel
+\(K_{\mathrm{center}}\) on configurations that preserves the Wilson
+measure on each center fiber.  If \(K_{\mathrm{HB}}\) is any kernel
+reversible with respect to the full Wilson measure (heat bath, with
+or without overrelaxation), the composition
+\(K_{\mathrm{HB}}\circ K_{\mathrm{center}}\) is reversible with
+respect to the Wilson measure on \((\SU2)^{X^1}\).
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:ck-fk} and the product structure give the joint law
+\eqref{eq:ck-joint} with \(\sigma=0\) on occupied plaquettes.  Step (i)
+is the exact \(P\mid z\) conditional of that joint (the current
+\(z\equiv+1\) is feasible, so every aligned occupation is allowed).
+Step (ii) is the exact \(z\mid P\) conditional: the joint is uniform
+on the solution affine space once \(P\) is fixed.  The two conditionals
+of an Edwards--Sokal coupling are reversible for the respective
+marginals \cite{EdwardsSokal1988}.  The map \(U\mapsto z\cdot U\) is
+an involution of Haar measure, and \(\pi_{\mathrm{Wilson}}(z\cdot U)
+/\pi_{\mathrm{Wilson}}(U)=\pi(z\mid U)/\pi(1\mid U)\), so pushing
+the discrete kernel forward produces a reversible kernel on each
+fiber.  A convex combination, or a composition, of kernels reversible
+for the same measure remains reversible.  Heat bath refreshes a single
+link from its exact staple conditional and is therefore a Gibbs
+sampler for the Wilson measure \cite{KennedyPendleton1985,Creutz1980}.
+\end{proof}
+
+Ergodicity on the full configuration space is not claimed for
+\(K_{\mathrm{center}}\) alone.  The heat-bath factor supplies it:
+already a single-link refresh has a strictly positive density on
+\(\SU2\) with respect to Haar measure.
+
+\subsection{Weak-coupling limitation}
+\label{app:ck-weak}
+
+\begin{theorem}[occupied torus]
+\label{thm:ck-weak}
+Suppose \(P=X^2\) and \(\sigma=0\).  Then:
+\begin{enumerate}
+\item The residual space after center-gauge quotient is exactly
+  \(H^1(T^d,\mathbb{F}_2)\cong\mathbb{F}_2^d\).
+\item Every solution \(z\) satisfies \(z_p=+1\) for all plaquettes, hence
+  \((z\cdot U)_p=U_p\) as elements of \(\SU2\).
+\item The Wilson action, every contractible Wilson loop, and every
+  lattice topological density built from the plaquette field
+  (clover or geometric) are invariant.
+\item The only gauge-invariant coordinates that can change are the
+  \(d\) non-contractible Polyakov lines, which transform by the
+  \(d\) components of \([z]\in H^1(T^d,\mathbb{F}_2)\).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) is Theorem~\ref{thm:ck-residual}.  (2) is the cocycle condition
+\(\delta a=0\).  For (3): a contractible loop is a product of
+plaquettes on a spanning surface, so its holonomy is invariant once
+every plaquette matrix is.  Any local topological density is a
+function of the plaquette field (or of a clover assembled from the
+same plaquettes) and is therefore invariant.  For (4): a Polyakov
+line in direction \(\mu\) is a non-contractible \(1\)-cycle; pairing
+against \([z]\) returns the \(\mu\)-component of the cohomology class.
+A coboundary pairs to zero, so only the class in \(H^1\) is visible.
+\end{proof}
+
+\begin{corollary}[weak-coupling collapse]
+\label{cor:ck-collapse}
+As \(\beta\to\infty\), \(K_p\to\beta>0\) in Wilson probability and
+\(p_p\to 1\).  Hence \(P=X^2\) with probability tending to one, and
+\(K_{\mathrm{center}}\) reduces to a uniform draw on the four
+global center sectors of \(T^4\).  Plaquettes and the topological
+charge do not move.
+\end{corollary}
+
+This is the precise usefulness bound.  The kernel is exact at every
+coupling.  At the couplings used for continuum \(\SU2\) it is a
+sampler of \(H^1(T^4,\mathbb{Z}_2)\), i.e.\ of Polyakov center
+sectors, mixed with a local update of the coset.  It is the same
+sector that the \(N_\tau=1\) algorithm of Ben-Av, Evertz, Marcu and
+Solomon already updates, now written for a generic Wilson
+configuration rather than for a single time slice.
+
+The identity \(19=15+4\) is the \(L=2\) case of
+\eqref{eq:ck-dimker}.
+
+\section{Spanning-tree transported involution}
+\label{app:ck-transport}
+
+Theorem~\ref{thm:ck-weak} shows that a pure center flip cannot move a
+plaquette once \(P=X^2\).  A candidate that could do more is a
+Wolff reflection acting in a tree gauge, with the transporters frozen
+for the duration of the update (the same status as the reflection
+axis in the original Wolff algorithm \cite{Wolff1989}).  This section
+defines that involution and reduces the question of whether it is
+worth implementing on the lattice to a finite linear program on each
+plaquette.
+
+\subsection{Tree gauge and the transported reflection}
+\label{app:ck-tree}
+
+Fix a root \(x_*\in X^0\) and a spanning tree \(\mathcal{T}\) of the
+\(1\)-skeleton.  (The implementation takes the lexicographic tree that
+walks each site down its first positive coordinate, using only
+non-wrapping edges of the finite grid.)  Let \(T_x\in\SU2\) be the
+product of the current link variables along the unique
+\(\mathcal{T}\)-path from \(x_*\) to \(x\), with \(T_{x_*}=1\).  The
+tree-gauge representative of a link \(\ell=(x\to x+\hat\mu)\) is
+\begin{equation}
+  \widetilde U_\ell = T_x U_\ell T_{x+\hat\mu}^\dagger.
+  \label{eq:ck-treegauge}
+\end{equation}
+Tree links satisfy \(\widetilde U_\ell=1\): the path product obeys
+\(T_{x+\hat\mu}=T_x U_\ell\) on \(\mathcal{T}\), so
+\(\widetilde U_\ell=T_x U_\ell(T_x U_\ell)^\dagger=1\).  The map
+\(U\mapsto\widetilde U\) is the standard complete gauge fix along
+\(\mathcal{T}\).
+
+Let \(R\in\SU2\) be drawn from Haar measure, with quaternion
+coordinate \(r\in S^3\).  The principal-chiral involution used for
+the \(\SU2\) principal chiral model in Appendix~\ref{app:cluster-obstruction}
+is
+\begin{equation}
+  W_R(U)=-R U^\dagger R,
+  \label{eq:ck-WR}
+\end{equation}
+i.e.\ the Euclidean hyperplane reflection \(u\mapsto u-2(r\cdot u)r\)
+on \(\mathbb{H}\cong\mathbb{R}^4\).  The \emph{transported involution}
+on link \(\ell\), with transporters held fixed, is
+\begin{equation}
+  U_\ell(s_\ell)
+  = T_x^\dagger\,\widetilde U_\ell(s_\ell)\,T_{x+\hat\mu},
+  \qquad
+  \widetilde U_\ell(+1)=\widetilde U_\ell,\quad
+  \widetilde U_\ell(-1)=W_R(\widetilde U_\ell).
+  \label{eq:ck-invol}
+\end{equation}
+This is an involution of Haar measure on that link.  On a tree link
+one has \(W_R(1)=-1\), a pure center flip.
+
+Because the transporters are frozen, the four links of a single
+plaquette \(p\) may be signed independently.  The local Boltzmann
+factor is the function of \(s\in\{\pm1\}^4\) given by
+\begin{equation}
+  W_p(s)
+  =\exp\bigl(\tfrac12\beta\Tr U_p(s)\bigr)
+  =\exp\bigl(\tfrac12\beta\Tr \widetilde U_p(s)\bigr),
+  \label{eq:ck-Wp}
+\end{equation}
+the second equality by gauge invariance of the trace.  There are
+exactly sixteen values per plaquette.  The current configuration
+corresponds to \(s=(+1,+1,+1,+1)\).
+
+On the identity configuration every tree-gauge link is \(1\), so
+\(W_R(1)=-1\) for every \(R\) and \eqref{eq:ck-Wp} collapses to the
+center weight \(\exp(\beta\prod_i s_i)\).  The two constructions
+differ only when the tree-gauge links are nontrivial, i.e.\ on
+typical Wilson configurations at finite \(\beta\).
+
+\subsection{Walsh coefficients}
+\label{app:ck-walsh}
+
+Identify functions on \(\{\pm1\}^4\) with their Walsh expansion.  For
+\(A\subseteq\{1,2,3,4\}\) set \(\chi_A(s)=\prod_{i\in A}s_i\) and
+\begin{equation}
+  \widehat W_p(A)
+  = 2^{-4}\sum_{s\in\{\pm1\}^4} W_p(s)\,\chi_A(s),
+  \qquad
+  W_p(s)=\sum_A\widehat W_p(A)\,\chi_A(s).
+  \label{eq:ck-walsh}
+\end{equation}
+The pair couplings and the four-body coupling are
+\begin{equation}
+  J_{ij}=\widehat W_p(\{i,j\}),
+  \qquad
+  K_4=\widehat W_p(\{1,2,3,4\}).
+  \label{eq:ck-JK}
+\end{equation}
+For a pure center weight \(W(s)=\exp(K\prod_i s_i)\) one has
+\(\widehat W(\emptyset)=\cosh K\), \(K_4=\sinh K\), and every
+\(J_{ij}=0\), together with vanishing odd coefficients.  Nonzero
+\(J_{ij}\) or odd Walsh coefficients are the signature that the
+transported involution has escaped the center fiber.
+
+\subsection{Graphical breakups and the least-freezing program}
+\label{app:ck-lp}
+
+A \emph{graphical breakup} of a plaquette is a nonnegative combination
+of constraint atoms on the four signs.  The atoms used here are:
+the vacuum \(\mathbf{1}\); the twelve signed pair indicators
+\(\mathbf{1}(s_i=\sigma s_j)\); the twelve signed perfect-matchings
+\(\mathbf{1}(s_i=\sigma s_j)\,\mathbf{1}(s_k=\tau s_l)\); the two
+four-body indicators \(\mathbf{1}(\prod_i s_i=\sigma)\); and the
+sixteen Dirac freeze atoms \(\mathbf{1}(s=t)\).  Pair and matching
+atoms generate edges of a bond graph on links.  Dirac atoms lock the
+four signs and do not grow a cluster.  The vacuum and the four-body
+atoms are the FK unoccupied and center-occupied terms of
+Lemma~\ref{lem:ck-fk}.
+
+\begin{definition}[least-freezing program]
+\label{def:ck-lp}
+Given \(W_p\), the least-freezing linear program is
+\begin{equation}
+  \begin{aligned}
+    \mathrm{minimize}\quad
+    &\sum_{t\in\{\pm1\}^4} c_t^{\mathrm{fr}}\\
+    \mathrm{subject\ to}\quad
+    &\sum_\alpha c_\alpha\,\phi_\alpha(s)=W_p(s)
+    \quad\text{for all }s,\\
+    &c_\alpha\ge 0.
+  \end{aligned}
+  \label{eq:ck-lp}
+\end{equation}
+The program is always feasible (put \(c_s^{\mathrm{fr}}=W_p(s)\) and
+the rest to zero).  Write \(W_+\) for the weight at
+\(s=(+1,+1,+1,+1)\).  The freeze fraction, pairing fraction and
+four-body fraction at the current sign are
+\begin{equation}
+  \begin{aligned}
+    f_{\mathrm{fr}}
+    &= c_{+}^{\mathrm{fr}}/W_+,\\
+    f_{\mathrm{pair}}
+    &= W_+^{-1}\sum_{\alpha\in\mathrm{pair}\cup\mathrm{match}}
+      c_\alpha\phi_\alpha(+),\\
+    f_{4}
+    &= W_+^{-1}\sum_{\alpha\in\mathrm{four}}c_\alpha\phi_\alpha(+).
+  \end{aligned}
+  \label{eq:ck-fracs}
+\end{equation}
+\end{definition}
+
+The signed matching decomposition of the center weight
+(Remark~on signed gluings in Appendix~\ref{app:cluster-obstruction})
+realizes \(f_{\mathrm{fr}}=0\) with \(f_{\mathrm{pair}}+f_4+f_{\mathrm{vac}}=1\).
+A transported weight with large odd Walsh mass cannot lie in the
+even graphical cone, and the minimizer is then forced to spend
+freeze mass on the current sign.
+
+Given a breakup drawn from \(c_\alpha\phi_\alpha(+)/W_+\), each
+occupied pair or matching contributes an edge (two edges, for a
+matching) on the four links of \(p\).  The resulting random graph
+on the \(|X^1|\) links has a well-defined mean cluster size
+\begin{equation}
+  \chi_{\mathrm{cl}}
+  =\frac{1}{|X^1|}\sum_{\text{clusters }C}|C|^2.
+  \label{eq:ck-chi}
+\end{equation}
+This is the predicted Wolff cluster size of the transported
+involution, computed without ever writing a lattice cluster kernel.
+
+\subsection{Gate}
+\label{app:ck-gate}
+
+The transported involution is worth promoting to a lattice kernel
+only if, on equilibrium Wilson configurations at the couplings of
+interest, the least-freezing program returns a small freeze fraction
+and a cluster size that is a finite fraction of the lattice.  The
+numerical scan of Sec.~\ref{app:ck-scan} evaluates exactly those two
+numbers at \(\beta\in\{2.2,2.3,2.4,2.5,2.6\}\) on \(4^4\), together
+with the Walsh diagnostics \(J_{ij}\) and \(K_4\).  If the gate
+fails, the next exact representation is a Hubbard--Stratonovich
+decoupling of the same four-link weight, not a larger lattice run.
+The even graphical scan on \(4^4\) at
+\(\beta\in\{2.2,2.3,2.4,2.5,2.6\}\) returned freeze fractions
+\(0.39\)--\(0.53\) and a growing odd Walsh mass, so that gate failed
+and the HS program below is the one that is actually run.
+A four-dimensional benchmark of heat bath plus overrelaxation
+against cluster plus heat bath -- plaquette, Wilson loops, Polyakov
+line, then \(Q\), \(\chi_t\) and \(\tau_{\mathrm{int}}(Q)\) -- is
+opened only if the gate succeeds.
+
+The center kernel of Theorem~\ref{thm:ck-kernel} is already exact and
+is not waiting on this gate.  The gate decides whether a
+\emph{non}-center embedding, built from \(W_R\) in tree gauge, can
+move plaquettes at weak coupling.
+
+\section{Numerical checks of the residual-dimension identity}
+\label{app:ck-scan}
+
+The incidence matrix of all plaquettes on \(T^d_L\) is the matrix of
+\(\delta:C^1\to C^2\).  Row reduction over \(\mathbb{F}_2\) returns
+\(\rk\delta=|X^1|-(V-1)-d\), hence free dimension \((V-1)+d\), which
+is Corollary~\ref{cor:ck-19} and the \(L=4\) companion \(259\).
+Those ranks are configuration-independent.  The Walsh and
+least-freezing numbers are configuration-dependent and are reported
+from the scan in \texttt{walsh\_lp\_scan.py}.
+
+\subsection{Hubbard--Stratonovich cone}
+\label{app:ck-hs}
+
+The even graphical cone cannot absorb an odd Walsh component without
+Dirac mass.  A free auxiliary \(\tau\) with only indicator atoms
+has a flat \(s\)-marginal, so it cannot represent a field.  The
+discrete HS that does is a frozen ghost \(g=+1\): the extra atoms
+are the eight signed singles \(\mathbf{1}(s_i=\sigma)\) (bonds to
+the ghost) and the eight triples \(\mathbf{1}(s_is_js_k=\sigma)\).
+The least-freezing HS program is \eqref{eq:ck-lp} on this larger
+cone, still minimizing Dirac mass at the current sign.  A pure
+field \(W(s)=e^{h s_1}\) has vanishing Dirac mass and unit pin
+mass, which the even cone cannot do.  The identity remains exact:
+\(W=\sum c_\alpha\phi_\alpha\) with \(c_\alpha\ge0\).
+
+Singles pin a link and do not grow a cluster.  Pair and matching
+atoms still contribute edges on \(X^1\).  The predicted cluster
+size is \eqref{eq:ck-chi}.  The same numerical gate as in
+Sec.~\ref{app:ck-gate} is applied to the HS Dirac fraction and
+cluster size by \texttt{hs\_scan.py}.  On \(4^4\) Wilson
+configurations the Dirac fraction falls from \(0.39\)--\(0.53\)
+(even cone) to \(0.18\)--\(0.34\), with pin mass \(0.23\)--\(0.27\);
+the gate still fails at \(\beta\ge 2.4\).  A lattice kernel is
+written only if that gate succeeds.

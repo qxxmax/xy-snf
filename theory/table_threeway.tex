@@ -1,0 +1,66 @@
+% ======================================================================
+% table_threeway.tex -- F2: the three-way failure table, SU(2) vs SU(N>=3).
+%
+% booktabs style; \input-able either into main.tex (Appendix H, "Scope of
+% Wolff-type embedded-cluster algorithms") or into the archive note
+% su2_note.tex.  Requires \usepackage{booktabs} (loaded by both).
+%
+% Notation matches Appendix H of main.tex: admissible involution, ambient
+% eigenspace count k, effective count k_eff, FK structure, the CEPS
+% classification; the staple polar data Sigma = rho * Omega is defined in
+% the caption because main.tex does not use Sigma elsewhere.  All \cite
+% keys below exist both in main.tex's thebibliography and in su2_note.bib.
+%
+% Created 2026-08-13 (TeX integration round).  New file; edits nothing.
+% ======================================================================
+\begin{table*}[t]
+  \caption{Three mechanisms that coexist for $SU(2)$ and fail together for
+  $SU(N\ge3)$.  The common origin is the real span of the group in
+  $M_N(\mathbb C)$: for $N=2$ it is the quaternion algebra
+  $\mathbb H$, a normed division algebra, so every staple (sum of
+  neighbor group elements) $\Sigma_x=\sum_{y\sim x}U_y$ factorizes as
+  $\Sigma_x=\rho_x\,\Omega_x$ with $\rho_x=\sqrt{\det\Sigma_x}\ge0$ and
+  $\Omega_x\in SU(2)$; for $N\ge3$ the span is all of $M_N(\mathbb C)$ and
+  no such normalization exists.  Complete derivations of every entry are
+  collected in the archive note (cluster-obstruction, transport, and
+  gap-closure appendices).}
+  \label{tab:threeway}
+  \centering
+  \begin{tabular}{@{}p{0.16\linewidth}p{0.39\linewidth}p{0.39\linewidth}@{}}
+    \toprule
+    Mechanism & $SU(2)$ $[=O(4)]$ & $SU(N\ge3)$ \\
+    \midrule
+    Cluster update &
+    exists: the Wolff reflection $u\mapsto u-2(r\cdot u)\,r$ is an
+    admissible involution with $k_{\rm eff}=1$ inside $\mathbb H$, giving
+    the full ferromagnetic FK structure and no critical slowing down
+    \cite{Wolff1989} &
+    impossible for \emph{any} admissible involution of any $k$: no
+    codimension-one totally geodesic reflection hypersurface exists
+    (CEPS--Iwahori classification \cite{CEPS1993,Iwahori1966}), so the
+    induced couplings are unavoidably frustrated and no FK representation
+    exists \\
+    \addlinespace
+    Exact one-shot heat bath &
+    yes: by the quaternion norm the one-site law
+    $\propto\exp[\beta\,\mathrm{Re}\,\mathrm{Tr}(\Sigma_x^{\dagger}U_x)]
+    =\exp[\beta\rho_x\,\mathrm{Re}\,\mathrm{Tr}(\Omega_x^{\dagger}U_x)]$
+    is sampled exactly in one draw \cite{Creutz1980,KennedyPendleton1985} &
+    only blockwise: the action stays linear in the updated link, but no
+    closed-form one-shot sampler exists on the full group;
+    Cabibbo--Marinari sweeps embedded $SU(2)$ subgroups, each block
+    exactly heat-bathed \cite{CabibboMarinari1982} \\
+    \addlinespace
+    Staple direction &
+    free: $\Omega_x=\Sigma_x/\sqrt{\det\Sigma_x}$ needs no decomposition
+    and no branch choice ($\rho_x=0$ only on a measure-zero set), and
+    $(\rho_x,\Omega_x)$ are exactly the radius--frame data the
+    equivariant transport consumes &
+    requires an SVD, plus removal of the residual determinant phase:
+    the exact solution has two stationary branches with at most one
+    obtuse phase, necessarily on the smallest singular value; the naive
+    $\det^{1/N}$ branch is wrong except for $\delta=0$ or equal singular
+    values \\
+    \bottomrule
+  \end{tabular}
+\end{table*}

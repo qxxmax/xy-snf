@@ -1,0 +1,937 @@
+\documentclass[aps,prd,reprint,nofootinbib,floatfix,superscriptaddress,%
+               showpacs,longbibliography]{revtex4-2}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{booktabs}                   % \toprule \midrule \bottomrule
+\usepackage{multirow}                   % \multirow in validation table
+%\usepackage[caption=false]{subfig}     % subfig optional; not used directly
+
+\graphicspath{{./}{../}{../figures_prd/}{../../phi4_snf/figures_prd_phi4/}}
+
+\begin{document}
+
+\title{Note on \texorpdfstring{$O(2)$}{O(2)}-equivariant stochastic normalizing flows
+       for the two-dimensional XY model}
+\author{Moxian Qian}
+\noaffiliation
+\date{\today}
+
+\begin{abstract}
+We study stochastic normalizing flows (SNF)
+for the two-dimensional XY
+model, using $O(2)$-equivariant multi-shell smearing layers as the
+deterministic transport and local Metropolis--overrelaxation updates as the
+stochastic kernel.  The importance-sampling estimates use single-shot
+Jarzynski reweighting of the accumulated work; sequential Monte Carlo
+resampling enters only in the phase-region span diagnostic.
+Single-cluster Wolff updates serve as the
+independent Monte Carlo reference and are also tested as an alternative inner
+kernel.  Training was stable only when the smearing parameters were
+initialised away from saturation and the gradient was detached across the
+Monte Carlo kernel.  Using this setup we train one flow per cell of a
+$5\times3$ grid in the target coupling $\beta_{\rm tar}$ and the annealing
+window $\Delta\beta$, at lattice sizes $L=16,32,64,128$, and evaluate each
+on several hundred to a few thousand reweighted configurations.  The
+equivariant smearing reduces the
+work variance by factors of $1.8$ to $8.5$ and raises the effective sample
+size over plain non-equilibrium MCMC by factors ranging from unity, deep in
+the disordered phase at the largest volumes, to nearly $60$ where the bare
+estimator is weakest.  Reweighted estimates of the energy, magnetisation,
+susceptibility, specific heat and vortex density agree with independent
+Monte Carlo references within $3\sigma$ for $96\%$ of the measured
+observables, with the larger pulls concentrated at $L=128$ and in
+fluctuation-sensitive observables.
+\end{abstract}
+
+\maketitle
+
+% ============================================================================
+\section{Introduction}
+The two-dimensional XY model is the prototypical system with a
+Berezinskii--Kosterlitz--Thouless (BKT) transition~\cite{Berezinskii1971,%
+KosterlitzThouless1973}: a continuous symmetry that, by the Mermin--Wagner
+theorem~\cite{MerminWagner1966}, forbids true long-range order in two
+dimensions, but still supports a low-temperature quasi-ordered phase
+separated from the disordered phase by the unbinding of vortex pairs.  It is
+a stringent and inexpensive testbed for generative samplers of lattice field
+theories, because the observables of interest span both smooth thermodynamic
+quantities and fluctuation-dominated, critically enhanced ones.
+
+Stochastic normalizing flows (SNF)~\cite{WuKohlerNoe2020SNF,Caselle:2022,Caselle:2022Lattice}
+combine a learned deterministic transport with ordinary Monte Carlo kernels
+inside a non-equilibrium annealing process, so that the
+Jarzynski~\cite{Jarzynski1997} and Crooks~\cite{Crooks1999} fluctuation
+relations make the resulting estimator asymptotically exact regardless of how
+well the network is trained in the large-sample limit: an imperfect flow
+reduces overlap and effective sample size, but does not change the target
+measure.
+
+This study also sits within the broader neural lattice-sampler literature.
+Flow-based lattice samplers have been developed as exact proposals, symmetry-aware
+gauge samplers, tutorial implementations, fermionic extensions, multimodal
+training tests, and higher-dimensional gauge constructions~\cite{Albergo2019FlowMCMC,Kanwar2020Equivariant,Albergo2021IntroLFT,Albergo2021Fermionic,Hackett2021Multimodal,Abbott2023ArbitraryDimension}.
+Diffusion-model samplers provide a parallel stochastic-generator route through
+their connection to stochastic quantization~\cite{WangAartsZhou2024DiffusionSQ},
+while recent operator-level diagnostics compare flow-matching velocities,
+diffusion scores, and normalizing-flow residuals in a common spectral
+basis~\cite{Qian2026OperatorSpectroscopy}.  The present XY construction is
+therefore positioned as a compact-angle, O$(2)$-equivariant deterministic layer
+inside the SNF/SMC framework.
+
+In this note we study
+an $O(2)$-equivariant masked
+stout-smearing transport for the XY model.  We keep the deterministic layer
+analytic --- it has a diagonal, closed-form Jacobian and a closed-form
+inverse, and it respects the full $O(2)$ symmetry by construction --- and use
+a local Metropolis--overrelaxation kernel as the stochastic step.  The
+per-cell importance-sampling estimates use single-shot Jarzynski reweighting
+of the accumulated work; sequential Monte Carlo (SMC) resampling enters only
+in the phase-region span diagnostic (Fig.~\ref{fig:span}).
+We first set out the estimator, then the smearing layer, and finally show
+that the trained flow reduces the work variance, keeps the effective sample
+size high, and reproduces the energy, magnetisation, susceptibility, specific
+heat and vortex density of direct Monte Carlo --- cross-checked against an
+independent GPU Monte Carlo code~\cite{ToelUlThermalMCGPU} --- up to and
+including $L=128$.
+
+% ============================================================================
+\section{Non-equilibrium estimator and SNF protocol}\label{sec:method}
+
+\subsection{XY model and annealing path}
+The XY model on an $L\times L$ periodic lattice assigns an angle
+$\theta_x\in[0,2\pi)$ to each site, with action
+\begin{equation}
+  S_\beta(\theta) = -\beta\sum_{\langle xy\rangle}\cos(\theta_x-\theta_y),
+  \qquad p_\beta(\theta)=Z_\beta^{-1}e^{-S_\beta(\theta)},
+\end{equation}
+where $\beta=1/T$ ($J=1$) and the sum runs over nearest-neighbour bonds.  We
+sample the target $p_{\beta_{\rm tar}}$ by annealing from an easily-sampled
+$p_{\beta_0}$ at smaller coupling along a linear path
+$\beta_l=\beta_0+l(\beta_{\rm tar}-\beta_0)/n_{\rm step}$,
+$l=0,\dots,n_{\rm step}$, with window $\Delta\beta=\beta_{\rm tar}-\beta_0$.
+
+\subsection{Jarzynski--Crooks reweighting}
+A trajectory $x_0\to x_1\to\dots\to x_{n_{\rm step}}$ generated by any
+sequence of transition steps carries a generalized non-equilibrium
+work $W$.  By Jarzynski's equality~\cite{Jarzynski1997},
+$\langle e^{-W}\rangle = Z_{\beta_{\rm tar}}/Z_{\beta_0}$.  Assigning each
+trajectory the weight $w_i=e^{-W_i}$, the canonical average of any observable
+at the target coupling, and the effective sample size, are
+\begin{equation}
+  \langle O\rangle_{\beta_{\rm tar}}
+  = \frac{\sum_i w_i\,O(x_i)}{\sum_i w_i},
+  \qquad
+  N_{\rm eff} = \frac{\big(\sum_i w_i\big)^2}{\sum_i w_i^{2}} .
+  \label{eq:reweight}
+\end{equation}
+The ratio estimator is consistent for any annealing schedule; poor overlap
+appears as small $N_{\rm eff}$ and large finite-sample uncertainty.  The Crooks
+relation~\cite{Crooks1999} $P_F(W)/P_R(-W)=e^{\,W-\Delta F}$ provides the
+reversibility diagnostic used below.
+
+\subsection{SNF estimator with stochastic kernels}
+A stochastic normalizing flow~\cite{Caselle:2022} replaces the bare
+annealing proposal by an alternating sequence of (i) a deterministic,
+invertible transport layer $g_l$ with analytic Jacobian and (ii) a Monte
+Carlo kernel $K_l$ that is in detailed balance with $p_{\beta_l}$.  Writing
+$Q$ for the heat exchanged with the kernels and
+$\log J=\sum_l\log|\det\partial g_l|$ for the accumulated Jacobian, the work is
+\begin{equation}
+  W = S_{\beta_{\rm tar}}(x_{\rm out}) - S_{\beta_0}(x_0) - Q - \log J .
+  \label{eq:work}
+\end{equation}
+We take $K_l$ to be a local Metropolis update with overrelaxation, treated as
+a sampler (Sec.~\ref{sec:train}); the single-cluster Wolff
+algorithm~\cite{Wolff1989} is used as the independent reference for the
+physical observables and as an alternative $K_l$ in the kernel test.
+The per-cell grid results below use single-shot reweighting of the full
+accumulated work; only the phase-region span diagnostic (Fig.~\ref{fig:span})
+additionally applies SMC resampling whenever the running $N_{\rm eff}$ falls
+below half the batch, which keeps the sample weights from degenerating across
+the anneal.
+
+% ============================================================================
+\section{\texorpdfstring{$O(2)$}{O(2)}-equivariant masked stout smearing}\label{sec:smearing}
+
+\subsection{Layer definition}
+Represent each spin by the phase $u_x=e^{i\theta_x}$ and split the lattice
+into two checkerboard sublattices.  A layer updates one sublattice while the
+other is held frozen; we combine the frozen neighbours over a set of shells
+$\{{\rm NN}_k\}$, each chosen so that every offset $(dr,dc)$ has $dr+dc$ odd
+and therefore lands on the frozen sublattice,
+\begin{equation}
+  Z_x = \sum_k \rho_k \sum_{y\in{\rm NN}_k(x)} e^{i\theta_y},
+  \qquad
+  \theta'_x=\arg\!\big(e^{i\theta_x}+Z_x\big).
+  \label{eq:smear}
+\end{equation}
+The deterministic layer is a masked stout-type smearing (equivalently
+$u'_x=(e^{i\theta_x}+Z_x)/|e^{i\theta_x}+Z_x|$): the update of $\theta_x$ uses
+its own value and the frozen field $Z_x$ only.  We use the shells ${\rm NN}_1$ and
+${\rm NN}_4$ (a multi-shell combination reaches beyond the nearest
+neighbours), each with its own coupling $\rho_k$, repeated over a few smearing
+sub-steps per layer.  Under a global rotation $\theta\to\theta+\varphi$ both
+$e^{i\theta_x}$ and $Z_x$ pick up $e^{i\varphi}$, so $\theta'_x\to\theta'_x+\varphi$;
+under reflection $\theta\to-\theta$ one has $Z_x\to Z_x^{*}$ and
+$\theta'_x\to-\theta'_x$.  The layer is thus equivariant under the full
+$O(2)$, not merely $SO(2)$.
+
+\subsection{Diagonal Jacobian and closed-form inverse}
+Because every updated site depends only on its own angle and on the frozen
+sublattice, the Jacobian restricted to the active sites is diagonal, and its
+determinant is an explicit product.  Writing $Z_x=R_x e^{i\alpha_x}$,
+\begin{equation}
+  \frac{\partial\theta'_x}{\partial\theta_x}
+  = \frac{1+R_x\cos(\theta_x-\alpha_x)}
+         {1+2R_x\cos(\theta_x-\alpha_x)+R_x^2},
+  \label{eq:jac}
+\end{equation}
+with $\log J=\sum_{x\,\in\,\rm active}\log(\partial\theta'_x/\partial\theta_x)$.
+The map is strictly invertible whenever $R_x<1$, since then
+$|e^{i\theta_x}+Z_x|\ge 1-R_x>0$; the inverse follows from the quadratic for
+$|e^{i\theta_x}+Z_x|$ and is available in closed form.  We enforce the bound
+by parameterising $\rho_k=\rho_k^{\max}\tanh(\text{raw}_k)$ with
+$\sum_k\rho_k^{\max}|{\rm NN}_k|=\rho_{\max}<1$, so that $R_x\le\rho_{\max}$
+over the whole batch.  Unlike a black-box network layer, the transport is
+therefore exactly invertible, has an analytic log-determinant entering
+Eq.~\eqref{eq:work}, and carries the model's $O(2)$ symmetry.
+
+\subsection{Training objective and detached MC kernel}\label{sec:train}
+The flow is trained by minimising the mean work $\langle W\rangle$, the
+reverse-KL/Jarzynski bound on $-\log(Z_{\beta_{\rm tar}}/Z_{\beta_0})$.  The
+Monte Carlo kernels use random accept/reject and overrelaxation moves whose
+gradients are ill-defined and, in practice, explode through the
+$O(n_{\rm step})$ stochastic steps.  We therefore treat each kernel as a pure
+sampler: the configuration is detached before the kernel runs, while the
+pre-kernel action is kept differentiable.  The smearing parameters then
+receive a well-behaved per-block signal --- each layer minimises the action
+at its intermediate coupling, corrected by its Jacobian, block by block ---
+and the gradient norm is finite (we additionally clip it).  In
+the present runs, stable training required initialising the couplings away
+from the $\tanh$ saturation ($\rho_k\sim10^{-3}$) and detaching the gradient
+across the kernel.
+
+% ----------------------------------------------------------------------------
+% Figure 1: SMC span (TWO_COL)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+  \includegraphics{fig_span.pdf}
+  \caption{\label{fig:span}
+    Physical observables across the full BKT crossover obtained from a single
+    annealed \emph{local} sequential Monte Carlo (SMC) pass, for
+    $L=8,16,32,64,128$.  This is a target-family / phase-region diagnostic
+    (it checks that the sampled coupling range covers the expected physics);
+    it is \emph{not} an output of the trained $O(2)$ flow, whose algorithmic
+    gains are quantified by the work-variance and ESS grid below.  Lines and
+    shaded bands are the reweighted means $\pm1\sigma$.  Top row: energy density $E/V$,
+    magnetisation $\langle|m|\rangle$, vortex density $\rho_v$.  Bottom row:
+    susceptibility $\chi=\beta V(\langle m^2\rangle-\langle|m|\rangle^2)$,
+    specific heat $C_v$, and the SMC effective sample fraction.  The dotted
+    vertical line marks $\beta_{\rm BKT}\simeq1.12$~\cite{Hasenbusch2005XY,KomuraOkabe2012}.
+    The single pass shows
+    the BKT-driven growth of the $\chi$ peak with $L$ and the power-law
+    suppression of $\langle|m|\rangle\sim L^{-\eta/2}$ expected from the
+    Mermin--Wagner theorem~\cite{MerminWagner1966} (no true long-range order
+    in two dimensions);
+    the last panel shows the effective sample fraction staying between roughly
+    $0.5$ and $1$ over the entire range.}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% Figure 2: BKT scaling (ONE-and-a-half column?)
+% ----------------------------------------------------------------------------
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{fig_bkt_scaling.pdf}
+  \caption{\label{fig:bkt}
+    (a)~Peak susceptibility $\chi_{\rm peak}(L)$ from the SMC span data of
+    Fig.~\ref{fig:span}; the solid line is a weighted power-law fit, giving
+    $2-\eta=1.75$ and hence $\eta=0.250$, on top of the BKT prediction
+    $\eta=1/4$ (dashed reference)~\cite{Berezinskii1971,KosterlitzThouless1973}.
+    (b)~Pseudo-critical temperature $T^{*}(L)=1/\beta^{*}(L)$ at the
+    susceptibility maximum, plotted versus $1/(\ln L)^{2}$.  The linear
+    extrapolation $T^{*}(L)=T_{\rm BKT}+a/(\ln L)^{2}$ gives
+    $T_{\rm BKT}\approx0.84$; as is well known, the $\chi$-peak estimator
+    undershoots the established $T_{\rm BKT}=0.893$ (shown for reference)~\cite{Hasenbusch2005XY,KomuraOkabe2012}
+    because the omitted multiplicative logarithmic corrections curve the
+    data at the largest $L$.  The exponent $\eta$ is the more robust
+    BKT diagnostic here and is compatible with $1/4$.  We treat these as
+    finite-size BKT-region consistency checks from the local-SMC span, not as
+    a precision determination of $\beta_{\rm BKT}$.}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+% Figure 5: Crooks evolution
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+  \includegraphics{fig_crooks_evolution.pdf}
+  \caption{\label{fig:crooks}
+    Crooks reverse-overlap diagnostic $P_{F}(W)$ vs.\ $P_{R}(-W)$ for three
+    successive SNF training setups.  (a)~Smearing initialised at
+    $\rho=0.01$ with autograd through the Monte Carlo kernel: forward and
+    reverse work distributions are wholly disjoint, $|F-R|\approx 16$, and
+    the variance ratio $\sigma^{2}_{F}/\sigma^{2}_{R}\approx 1.6$ is
+    consistent with severe over-training.  (b)~Initialising at $\rho=10^{-3}$ and detaching
+    gradients across the MC kernel (local Metropolis+OR at $n_{\rm step}=64$,
+    $80$ training eras) reduces $|F-R|$ to $1.78$ with
+    $\sigma^{2}_{F}=2.49$, giving substantial forward--reverse overlap.
+    (c)~Same setup with Wolff single-cluster~\cite{Wolff1989} as the inner
+    MC kernel gives
+    the smallest variances ($\sigma^{2}_{F}=1.77$, $\sigma^{2}_{R}=1.25$)
+    and best reversibility among these tests, showing that cluster kernels can
+    be used when gradients are detached.}
+\end{figure*}
+
+% ----------------------------------------------------------------------------
+% Figure: physical observables vs beta_tar at all L (with err bars)
+% ----------------------------------------------------------------------------
+\begin{figure*}[t]
+  \includegraphics{fig_physics_observables.pdf}
+  \caption{\label{fig:physics}
+    Reweighted physical observables (energy density $E/V$, magnetisation
+    $\langle|m|\rangle$, susceptibility $\chi$, specific heat $C_v$, vortex
+    density $\rho_v$) for the smallest-$\Delta\beta$ cell at each
+    $\beta_{\rm tar}$, plotted against the target coupling.  Solid lines are
+    the independent Monte Carlo reference (Wolff for $L\le32$, annealed local
+    Metropolis--overrelaxation for $L\ge64$); filled symbols are the trained
+    SNF ($n_{\rm step}=64$); open dotted symbols the non-equilibrium MCMC
+    baseline.  A larger black outline marks an SNF point whose pull against the
+    reference exceeds $3\sigma$.  Error bars are $1\sigma$ bootstrap over the
+    reweighted sample.  The
+    dotted vertical line marks the BKT coupling
+    $\beta_{\rm BKT}\simeq1.12$~\cite{Hasenbusch2005XY,KomuraOkabe2012}.
+    Tabulated values and pulls are in
+    Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128}.}
+\end{figure*}
+
+% ============================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Work variance and ESS}
+We trained one flow for each combination of
+$\beta_{\rm tar}\in\{0.80,1.00,1.12,1.25,1.40\}$ and
+$\Delta\beta\in\{0.40,0.20,0.10\}$, at $L=16,32,64,128$, all with
+$n_{\rm step}=64$ and the same hyperparameters; not every combination was run
+at every size, leaving $25$ trained models.  All checkpoints, the raw grid
+output and the per-cell evaluation files are kept with the experiment outputs.
+Appendix Table~\ref{tab:perf} collects, for every cell, the trained effective sample
+fraction, the work variance, and the gain over plain non-equilibrium MCMC.
+
+The $O(2)$ smearing lowers $\mathrm{var}(W)$ in every cell, by between $1.8$
+and $8.5$ with a median of $3.4$.  The corresponding gain in effective sample
+size runs from unity --- at the disordered $L=64$, $\beta_{\rm tar}=1.00$ cell
+where the plain estimator already sits near its $1/N$ floor and there is
+little room for improvement --- up to $58\times$ at $L=32$, $\beta_{\rm tar}=1.00$,
+$\Delta\beta=0.20$, with a grid median of $6.6\times$.  The largest gains
+occur where the plain estimator is weakest, near the transition and on the
+broken side, where the plain estimator loses overlap.  The Crooks overlap of
+$P_F(W)$ and $P_R(-W)$ gives a separate reversibility check
+(Fig.~\ref{fig:crooks}): the non-saturated initialisation and the detached
+kernel bring $|F-R|$ from $\sim16$ down to below $2$.  The per-era
+training curves (Appendix~\ref{sec:training}, Fig.~\ref{fig:kerntrain}) show
+that the detached kernel optimises smoothly, and that a single-cluster Wolff
+inner kernel reaches a slightly higher trained ESS than the local kernel at
+$L=16$, showing that the stochastic inner kernel is part of the SNF path design.
+
+\subsection{Dependence on lattice size and annealing window}
+The trends are those expected of a non-equilibrium estimator.  Narrowing the
+annealing window helps: at fixed $L$ and $\beta_{\rm tar}$, going from
+$\Delta\beta=0.40$ to $0.10$ typically raises the effective sample size by an
+order of magnitude.  Increasing the volume lowers overlap: the work variance grows
+roughly in proportion to $V=L^2$, so at fixed
+$n_{\rm step}$ the effective sample size drops by a comparable factor, and the
+gain over the bare estimator declines towards unity at the largest volumes
+unless $n_{\rm step}$ is scaled with $V$
+(Appendix~\ref{sec:training}, Fig.~\ref{fig:kerntrain-scaling}).
+At $L=16$ the narrow-window cells reach $\mathrm{ESS}_{\rm frac}\simeq0.9$; at
+$L=128$ the best cell on the grid, $\beta_{\rm tar}=1.40$ with
+$\Delta\beta=0.10$, still sits at $\mathrm{ESS}_{\rm frac}\simeq0.33$.  A
+single SMC pass keeps the effective sample fraction between roughly $0.5$ and
+$1$ across the entire BKT crossover for $L=8$ to $128$
+(Fig.~\ref{fig:span}, last panel); from the susceptibility peaks of that pass
+the BKT exponent $\eta$ is compatible with the predicted value $1/4$
+(Fig.~\ref{fig:bkt}).  We stress that these are two distinct effective
+sample sizes: Fig.~\ref{fig:span} reports the \emph{post-resampling} SMC
+particle diversity at each step along the annealing span (resampling resets
+the incremental weights whenever it triggers, so this stays of order one),
+whereas the per-cell values in Table~\ref{tab:perf} and the discussion above
+are the \emph{end-to-end} one-shot importance ESS of the full accumulated work
+$W$ with no intermediate resampling.  The latter is the stricter measure and
+is the one used for all gain and observable estimates.
+
+\subsection{Physical observables}
+We follow the standard intensive conventions: the magnetisation is the
+per-site magnitude of the vector sum and the susceptibility carries the
+explicit volume factor,
+\begin{equation}
+  m = \frac{1}{V}\Big|\sum_x (\cos\theta_x,\sin\theta_x)\Big|,
+  \qquad
+  \chi = \beta V\big(\langle m^2\rangle - \langle |m|\rangle^2\big),
+  \label{eq:obs}
+\end{equation}
+so that near the BKT regime $m$ decreases with $L$ as $m\sim L^{-\eta/2}$
+(Mermin--Wagner: no true long-range order in two dimensions), while $\chi$
+grows with $L$ towards the transition.  Figure~\ref{fig:span} already shows both behaviours across the
+crossover from the single SMC pass; Fig.~\ref{fig:physics} and
+Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128} compare the reweighted energy density,
+magnetisation, susceptibility, specific heat and vortex density,
+cell by cell, with an independent Monte Carlo reference.  For $L\le32$ the
+reference is a single-cluster Wolff chain.  For the large-volume reference
+($L=64,128$) the energy and magnetisation use an annealed local
+Metropolis--overrelaxation chain of $8192$ configurations; for the
+fluctuation-sensitive susceptibility $\chi$, where a single-temperature local
+chain over-estimates the variance at large volume, we instead quote the
+independent parallel-tempered GPU code of
+Ref.~\cite{ToelUlThermalMCGPU} (the ``their MC'' column of
+Table~\ref{tab:threeway}).  Errors on the SNF and non-equilibrium MCMC
+estimates are $1\sigma$ bootstrap over the reweighted sample.
+
+Across all $25$ cells the pull
+$|X_{\rm SNF}-X_{\rm ref}|/\sqrt{\sigma^2_{\rm SNF}+\sigma^2_{\rm ref}}$ has a
+median of $0.7$, and $96\%$ of the five-observable values lie within
+$3\sigma$ on the evaluated grid; this within-$3\sigma$ agreement is a property
+of the well-overlapped cells, with the residual outliers confined to the
+low-ESS, fluctuation-sensitive regime at $L=128$.  Keeping only cells with
+$\mathrm{ESS}_{\rm frac}\ge0.05$ raises
+this to $97\%$ within $3\sigma$ and $91\%$ within $2\sigma$.  The larger pulls
+are concentrated at $L=128$: most occur in very low-ESS cells, and the
+smallest-window $\beta_{\rm tar}=1.25$ cell also shows a visible discrepancy in
+the fluctuation-sensitive susceptibility.  These flagged points are marked in
+Fig.~\ref{fig:physics}; away from them, the SNF estimates track the reference
+within the measured uncertainties.
+
+\subsection{Validation at high effective sample size}\label{sec:validation}
+A useful diagnostic is to take, at each lattice size, the cell where the
+trained O$_2$ flow has the highest effective sample size and compare all five
+observables with the GPU Monte Carlo reference.  Table~\ref{tab:validation}
+shows that at $L=16$ and $32$ the flow reaches
+$\mathrm{ESS}_{\rm frac}\simeq0.89$ and all five observables sit within
+$1$--$2.4\sigma$ of the reference; at $L=64$ ($\mathrm{ESS}_{\rm frac}=0.64$)
+and $L=128$ ($\mathrm{ESS}_{\rm frac}=0.33$) every observable is still within
+$3\sigma$.  Once the flow is trained well enough to keep the effective sample
+size high, the reweighted O$_2$ SNF reproduces the energy, magnetisation,
+susceptibility, specific heat and vortex density of the direct Monte Carlo
+simulation to within their statistical errors.
+
+\begin{table*}[t]
+  \caption{\label{tab:validation}
+    Highest-ESS O$_2$-SNF cell at each $L$: all five observables (SNF
+    reweighted vs.\ GPU Monte Carlo reference, $1\sigma$ bootstrap errors on
+    the last digits) together with the pull in units of $\sigma$.}
+  \input{table_validation.tex}
+\end{table*}
+
+\subsection{Independent GPU Monte Carlo cross-check}\label{sec:gpu-mc}
+As an external check, we ran the independent, publicly available GPU
+checkerboard-Metropolis sampler with parallel tempering of
+Ref.~\cite{ToelUlThermalMCGPU} at the same $(L,T)$ points and compared all
+five observables three ways: the GPU MC, our MC, and our reweighted O$_2$ SNF.
+At the highest-ESS
+cell for each
+$L$ the three agree to within a few percent
+(Table~\ref{tab:threeway}); the first-moment
+quantities $E/V$ and $\langle|m|\rangle$ match to better than $1\%$ at all
+sizes.  Reaching this agreement at $L=64,128$ required giving the
+checkerboard-Metropolis sampler its full $\sim\!15L^2$ thermalisation budget:
+with a shorter cold-start budget its low-temperature configurations
+under-sample the ordered regime, which inflates $\chi$ and depresses
+$\langle|m|\rangle$ -- the same equilibration difficulty at large volume that
+motivates the present approach.  At $L=128$ this is decisive for the
+fluctuation-sensitive $\chi$: the reweighted SNF agrees with the
+parallel-tempered independent code ($\chi=20.4$ vs $20.0$), whereas our own
+single-temperature local Metropolis--overrelaxation chain overestimates it
+($\chi=33.3$).  The independent sampler therefore confirms that the SNF, not
+the local chain, gives the reliable $\chi$ at this volume; accordingly we
+quote the third-party code as the large-volume $\chi$ reference.
+
+\begin{table*}[t]
+  \caption{\label{tab:threeway}
+    Three-way comparison at the highest-ESS cell per $L$: the GPU
+    checkerboard-Metropolis reference of Ref.~\cite{ToelUlThermalMCGPU}
+    (``their MC''), our Monte Carlo reference, and our
+    reweighted O$_2$ SNF.}
+  \input{table_threeway.tex}
+\end{table*}
+
+% ============================================================================
+\clearpage
+\appendix
+
+% ============================================================================
+\section{Training diagnostics}\label{sec:training}
+Training diagnostics are collected in
+Figs.~\ref{fig:kerntrain}--\ref{fig:xy-train-trajectories}.
+Figure~\ref{fig:kerntrain} compares kernel strength and volume scaling through
+per-era ESS.
+Figure~\ref{fig:xy-ess-scaling} shows the late-volume ESS drop of the local
+kernel, with Wolff comparisons available through $L=64$;
+Fig.~\ref{fig:xy-train-trajectories} shows the corresponding work-variance and
+smearing-coupling traces.
+
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_kernel_training.pdf}
+  \caption{\label{fig:kerntrain}
+    SNF training curves at $L=16$, $\beta:0.85\to 1.25$, $n_{\rm step}=64$.
+    Faint dots are the per-batch ESS$_{\rm frac}$; solid lines are the
+    running best.  Single-cluster Wolff~\cite{Wolff1989} (red) gives the
+    highest ESS, followed by local Metropolis+overrelaxation (blue) and
+    weak local Metropolis without overrelaxation (green).  Stronger MC
+    kernels give smaller initial work variance and easier optimisation;
+    the cluster kernel gives the highest final ESS among the three.}
+\end{figure}
+
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_kernel_training_scaling.pdf}
+  \caption{\label{fig:kerntrain-scaling}
+    Training ESS$_{\rm frac}$ versus training era for two lattice sizes.
+    At fixed $n_{\rm step}=64$ the trained ESS drops from $0.35$ ($L=16$,
+    local kernel) to $0.09$ ($L=32$, local kernel), consistent with the
+    $n_{\rm step}\sim V$ scaling of non-equilibrium free-energy
+    estimators.  The Wolff kernel (red) keeps its advantage over the local
+    kernel at $L=16$ (best $0.43$ vs $0.35$).}
+\end{figure}
+
+% --- XY inner-kernel ESS scaling + SNF training trajectories ---
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b112.pdf}\hfill
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b125.pdf}\hfill
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b140.pdf}
+  \caption{\label{fig:xy-ess-scaling}
+    Inner-kernel effective sample fraction versus lattice size at
+    (left) $\beta_{\rm tar}=1.12$, (middle) $1.25$, and (right) $1.40$.
+    Circles denote the local Metropolis--overrelaxation kernel and squares the
+    Wolff single-cluster kernel.  Wolff comparisons are available through
+    $L=64$, while the local-kernel series also includes $L=128$.  The
+    strongest volume drop occurs in the local-kernel $L=128$ points.}
+\end{figure*}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=0.46\textwidth]{fig_xy_train_varw.pdf}\hfill
+  \includegraphics[width=0.46\textwidth]{fig_xy_train_rho.pdf}
+  \caption{\label{fig:xy-train-trajectories}
+    SNF training trajectories for the $\beta_{\rm tar}=1.12$ cell.
+    Left: work variance $\mathrm{var}(W)$ versus training era, showing a rapid
+    early drop followed by volume-dependent plateaus, largest for $L=128$.
+    Right: nearest-neighbour smearing coupling $\rho_{\rm NN1}$ versus
+    training era; after the initial transient, the fitted coefficient remains
+    of order $10^{-4}$ and only weakly depends on $L$ in these runs.}
+\end{figure*}
+
+\clearpage
+\onecolumngrid
+\section{Full grid tables}\label{sec:full-grid-tables}
+The full per-cell observable and performance tables are collected here to keep
+the main text focused on the summary trends.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L16}
+    Reweighted physical observables (with $1\sigma$ bootstrap errors) for
+    the SNF (O$_2$, multi-shell), the non-equilibrium MCMC baseline, and the
+    independent Monte Carlo reference at $L=16$.  The pull row gives
+    $|X_{\rm method}-X_{\rm ref}|/\sqrt{\sigma^2_{\rm method}+\sigma^2_{\rm ref}}$
+    in units of $\sigma$.  Numbers in parentheses are the error on the last
+    digit(s).}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{table_physics_L16.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L32}
+    Reweighted physical observables for the full $L=32$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{table_physics_L32.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L64}
+    Reweighted physical observables for the full $L=64$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{table_physics_L64.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L128}
+    Reweighted physical observables for the full $L=128$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{table_physics_L128.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:perf}
+    Per-cell performance summary: effective sample fraction
+    $\mathrm{ESS}_{\rm frac}$ (single-pass, no error bar), work
+    variance $\mathrm{var}(W)$ and average work $\langle W\rangle$
+    (both with $1\sigma$ bootstrap errors on the same $N\!\geq\!2000$
+    samples used in Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128}),
+    and SNF/NE-MCMC ESS gain.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{table_perf.tex}
+\end{table}
+
+\clearpage
+\section{SNF versus local-MC diagnostics}\label{sec:diagnostics}
+This appendix collects the autocorrelation, cost, and error diagnostics that
+compare the reweighted SNF estimator against the non-equilibrium MCMC (NE)
+baseline and a genuine continuous local Monte Carlo chain, following the
+methodology established for flow-based samplers in
+Refs.~\cite{Albergo2019FlowMCMC,Kanwar2020Equivariant,Caselle:2022}.
+
+\subsection{Execution counts (hardware-independent cost)}
+Wall-clock timing on a shared GPU is contention-dependent and is therefore not a
+reliable cost measure here; we instead report hardware-independent execution
+counts (Table~\ref{tab:stepcount}).  Crucially, SNF sampling uses the
+\emph{same} number of stochastic Monte Carlo sweeps per configuration as the NE
+baseline ($n_{\rm step}=64$ NED kernel updates, each $1+n_{\rm or}=3$
+checkerboard sweeps, i.e.\ $192$ lattice sweeps per configuration); the only
+sampling-time overhead of the SNF is the $n_{\rm step}\times2=128$ deterministic,
+fully parallel O(2) smearing layers, plus a one-time training cost of
+$N_{\rm era}\times N_{\rm epoch}=150$ gradient steps per cell.  The efficiency
+gain therefore originates entirely from the larger effective sample size at equal
+Monte Carlo sweep count, not from cheaper updates.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:stepcount}
+    Hardware-independent execution counts for the NE baseline and the SNF at the
+    production settings ($n_{\rm step}=64$, $n_{\rm or}=2$, smearing steps $=2$,
+    batch $=96$, $N_{\rm era}\times N_{\rm epoch}=150$).  The counts are identical
+    across $L$; only the lattice volume differs.}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{table_stepcount.tex}
+\end{table}
+
+\subsection{Integrated autocorrelation time and critical slowing down}
+To probe critical slowing down we run genuine \emph{continuous} Markov chains
+(state $t{+}1$ depends on state $t$) and estimate the integrated autocorrelation
+time $\tau_{\rm int}$ with the Wolff $\Gamma$-method~\cite{Wolff2004Gamma}, using
+$N_{\rm chains}=64$ parallel chains as independent replica.  The local-MC chain is
+checkerboard Metropolis$+$overrelaxation; the SNF is recast as an independence
+Metropolis (IMH) sampler whose proposals are drawn from the trained flow and
+accepted with probability $\min\{1,e^{-(W'-W)}\}$, so that the only residual
+autocorrelation arises from
+rejections~\cite{Albergo2019FlowMCMC,Kanwar2020Equivariant}.
+
+The autocorrelation functions $\rho_{|m|}(t)$ themselves (Fig.~\ref{fig:rhot})
+make the critical slowing down directly visible: the local-MC $\rho$ decays ever
+more slowly as $L$ grows ($\rho<0.1$ at lag $6,7,20,53$ for $L=16,32,64,128$),
+whereas the SNF-IMH $\rho$ decays fast with a much weaker $L$-dependence.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_autocorr_rho.pdf}
+  \caption{\label{fig:rhot}
+    Normalized autocorrelation function $\rho_{|m|}(t)$ versus Monte Carlo step
+    (lag $t$) from the continuous chains at $\beta=1.12$.  (a)~local MC: $\rho$
+    decays progressively slower as $L$ grows (critical slowing down).  (b)~SNF-IMH:
+    $\rho$ decays fast with a much weaker $L$-dependence (same axes as (a)).}
+\end{figure}
+
+Figure~\ref{fig:tauint}(a) and Table~\ref{tab:tauint} show that for $L\le64$ the
+local-MC $\tau_{\rm int}$ of the fluctuation-sensitive observables $|m|$ and
+$\chi$ grows as a power of $L$ (critical slowing down), whereas the SNF-IMH
+$\tau_{\rm int}$ stays close to the independent-sampler limit $1/2$, with
+acceptances $0.84$, $0.68$, $0.32$ at $L=16,32,64$.  At $L=128$ near the BKT
+point the IMH acceptance collapses to $3\%$ [Fig.~\ref{fig:tauint}(b)] because the
+work distribution develops heavy tails ($\mathrm{var}(W)\!\sim\!1$), so the
+IMH $\tau_{\rm int}$ becomes unreliable (daggered entries).  This is a known
+limitation of independence Metropolis, \emph{not} of reweighting: the one-shot
+Jarzynski reweighting estimator remains unbiased at $L=128$ --- the physical
+observables from the SNF-IMH chain still agree with the continuous local-MC chain
+(the $E/V$ and $\chi$ pulls are $<1\sigma$ and the $|m|$ deviation is $0.8\%$) ---
+so we quote the reweighting estimator there.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_tau_int.pdf}
+  \caption{\label{fig:tauint}
+    (a)~Integrated autocorrelation time $\tau_{\rm int}$ versus $L$ for $|m|$,
+    $\chi$ and $E$, from continuous local-MC chains (filled) and SNF
+    independence-Metropolis chains (open), restricted to $L\le64$ where the IMH
+    is valid; the dotted line is the local $|m|$ power-law fit, signalling
+    critical slowing down, and the grey line marks the IID limit $1/2$.
+    (b)~SNF-IMH acceptance versus $L$; at $L=128$ it collapses to $3\%$ (red
+    band), where the reweighting estimator is used instead.}
+\end{figure}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:tauint}
+    Integrated autocorrelation time $\tau_{\rm int}$ (Wolff $\Gamma$-method,
+    $64$ parallel continuous chains $\times\,3000$ saved sweeps) for the local-MC
+    chain and the SNF-IMH chain, with the SNF-IMH acceptance, at $\beta=1.12$.
+    Daggered ($\dagger$) $L=128$ entries are unreliable because the IMH
+    acceptance has collapsed; the reweighting estimator is used there instead.}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \input{table_tau_int.tex}
+\end{table}
+
+\subsection{Observable errors, cost-normalized efficiency, and BKT scaling}
+Figures~\ref{fig:diagerr}--\ref{fig:diagbkt} collect the remaining diagnostics,
+all built from the reweighting estimator.  Figure~\ref{fig:diagerr} shows the
+reweighted observable errors $\sigma_O$ and the error ratio
+$R_O=\sigma_O^{\rm SNF}/\sigma_O^{\rm NE}$ versus $L$, together with the
+cost-normalized efficiency $(C\sigma^2)_{\rm SNF}/(C\sigma^2)_{\rm NE}$ and the
+block-jackknife error plateau.  Figure~\ref{fig:diagspan} overlays the local-SMC
+observable span across $\beta$ with the independent third-party Monte Carlo
+reference~\cite{ToelUlThermalMCGPU}, and Fig.~\ref{fig:diagbkt} gives the BKT
+susceptibility-peak scaling $\chi_{\rm peak}\sim L^{2-\eta}$, yielding
+$\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), consistent with the fixed-$\beta$
+determination and the BKT value $1/4$ (a fine $\beta$ grid with high statistics
+is essential: coarse, low-statistics spans underestimate $\chi_{\rm peak}$ at
+large $L$ and bias $\eta$ high).  Table~\ref{tab:diagerr} lists the
+best-cell reweighted observables with their $1\sigma$ bootstrap errors.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:diagerr}
+    Best-cell (highest $\mathrm{ESS}_{\rm frac}$) reweighted SNF observables per
+    $L$, with $1\sigma$ bootstrap errors on the last digit(s) in parentheses, and
+    the work variance $\mathrm{var}(W)$.}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{table_diag_errors.tex}
+\end{table}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{fig_app_obs_errors_RO.pdf}\\[4pt]
+  \includegraphics[width=0.40\textwidth]{fig_app_cost_efficiency.pdf}\hfill
+  \includegraphics[width=0.40\textwidth]{fig_app_block_plateau.pdf}
+  \caption{\label{fig:diagerr}
+    Top: reweighted observable bootstrap errors $\sigma_O$ versus $L$ (solid SNF,
+    dashed NE) and the error ratio $R_O=\sigma_O^{\rm SNF}/\sigma_O^{\rm NE}$
+    ($R_O<1$ means the SNF has the smaller error).  Bottom left: cost-normalized
+    efficiency $(C\sigma^2)_{\rm SNF}/(C\sigma^2)_{\rm NE}$ ($<1$ means the SNF is
+    cheaper per unit variance).  Bottom right: block-jackknife error of $|m|$
+    versus the number of blocks, showing the plateau used for the quoted errors.}
+\end{figure*}
+
+The convergence of the reweighted estimate with the number of generated
+configurations $N$ is shown in Fig.~\ref{fig:conv}: at $L=64$ the SNF central
+value stabilises with far fewer samples and a $\sim6\times$ smaller error bar
+than the NE baseline, whose low ESS produces large fluctuations in the running
+estimate.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_convergence.pdf}
+  \caption{\label{fig:conv}
+    Reweighted estimate (central value with $1\sigma$ band) versus the number of
+    generated configurations $N$ at $L=64$, $\beta=1.12$: (a)~$\chi$,
+    (b)~$\langle|m|\rangle$.  The SNF (blue) converges and shrinks its error bar
+    far faster than the NE baseline (orange), whose low ESS causes large
+    fluctuations and a $\sim6\times$ larger final error.}
+\end{figure}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_app_span_observables.pdf}
+  \caption{\label{fig:diagspan}
+    Local-SMC observable span across $\beta$ (lines) compared with the
+    independent third-party GPU Monte Carlo reference~\cite{ToelUlThermalMCGPU}
+    (open circles) at each $L$; the last panel shows the per-pass SMC effective
+    sample fraction, which stays of order unity across the BKT crossover.}
+\end{figure*}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_bkt_scaling.pdf}
+  \caption{\label{fig:diagbkt}
+    (a)~Susceptibility-peak scaling $\chi_{\rm peak}(L)\sim L^{2-\eta}$ from
+    high-statistics local-SMC spans at $L=16,32,64,128$, giving slope
+    $2-\eta=1.77$ and hence $\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), compatible
+    with the BKT value $1/4$ ($L^{7/4}$, dashed).
+    (b)~Pseudo-critical temperature $T^{*}(L)$ versus $1/(\ln L)^2$; the
+    $\chi$-peak extrapolation ($L\leq64$) gives $T_{\rm BKT}\approx0.90$,
+    consistent with the helicity value $0.885$ and the literature $0.8935$.}
+\end{figure}
+
+\subsection{Precise BKT exponent: high-statistics SNF vs NE-MCMC}
+\label{sec:precise-eta}
+To test how precisely the BKT exponent $\eta$ can be extracted, and to contrast
+the SNF and NE-MCMC estimators at a fixed configuration budget, we generate
+$N=10^5$ configurations per lattice with each sampler at the fixed coupling
+$\beta=1.12\simeq\beta_{\rm BKT}$ (where every $L$ has a trained flow), save all
+configurations, and fit the finite-size scaling $\chi\sim L^{2-\eta}$ and
+$\langle|m|\rangle\sim L^{-\eta/2}$ (Fig.~\ref{fig:eta}, Table~\ref{tab:eta}).
+
+The reweighting effective sample size of the NE baseline collapses with volume
+($\mathrm{ESS}_{\rm frac}=0.77,\,0.30,\,4\times10^{-3},\,\lesssim10^{-3}$ at
+$L=16,32,64,128$), so that at $L=128$ its susceptibility error ($\pm67\%$) exceeds
+the signal; the SNF retains a usable ESS ($0.93,\,0.73,\,0.21,\,3\times10^{-3}$)
+and a $5\%$ determination of $\chi$ at $L=128$ [Fig.~\ref{fig:eta}(c)].  This is
+the cleanest demonstration that, at fixed configuration budget, the SNF stays
+usable in the large-volume critical regime where the local NE baseline fails.
+
+For the exponent itself, a pure power law describes $\langle|m|\rangle(L)$ well
+($\chi^2/\mathrm{dof}=0.9$, $\eta=0.232$) but fails for $\chi(L)$
+($\chi^2/\mathrm{dof}=6.8$), reflecting the multiplicative BKT logarithmic
+corrections, which are strongest in $\chi$.  Including a log correction
+$\langle|m|\rangle\sim L^{-\eta/2}(\ln L)^{c}$ gives $\eta=0.236(10)$ from the SNF
+$\langle|m|\rangle$ data, and fixing $\eta=1/4$ yields $\chi^2/\mathrm{dof}=1.67$:
+the data are fully compatible with the BKT value $\eta=1/4$.  We stress that the
+sub-percent statistical errors do not capture the dominant systematics (log
+corrections, the precise location of $\beta_{\rm BKT}$, and only four volumes);
+the $\chi$ channel in particular is too degenerate at four volumes to fix $\eta$
+on its own.  We therefore quote $\eta$ as compatible with $1/4$ rather than as a
+precision determination, whereas the ESS contrast is free of these systematics.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:eta}
+    High-statistics ($N=10^5$) reweighted susceptibility $\chi$, magnetization
+    $\langle|m|\rangle$ and reweighting ESS fraction at $\beta=1.12$ for the SNF
+    and the NE-MCMC baseline; $1\sigma$ block-bootstrap errors on the last
+    digit(s) in parentheses.}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \input{table_eta.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{fig_app_eta_precise.pdf}
+  \caption{\label{fig:eta}
+    High-statistics finite-size scaling at $\beta=1.12$ ($N=10^5$ per point).
+    (a)~$\chi(L)$: a pure power law is unreliable ($\chi^2/\mathrm{dof}=6.8$)
+    because of BKT log corrections.  (b)~$\langle|m|\rangle(L)$ with a
+    log-corrected fit giving $\eta=0.236(10)$; fixing $\eta=1/4$ (dashed) gives
+    $\chi^2/\mathrm{dof}=1.67$, compatible with BKT.  (c)~reweighting ESS versus
+    $L$: the NE baseline collapses ($\lesssim10^{-3}$ at $L=128$) while the SNF
+    stays usable.}
+\end{figure}
+
+\subsection{Helicity modulus and the BKT universal jump}
+\label{sec:helicity}
+The most robust BKT diagnostic is the helicity modulus (spin stiffness)
+$\Upsilon$, which at the transition obeys the Kosterlitz--Nelson universal jump
+$\Upsilon(T_{\rm BKT}^-)=2T_{\rm BKT}/\pi$.  We evaluate $\Upsilon(L)$ on the same
+$N=10^5$ reweighted SNF configurations at $\beta=1.12$ (Table~\ref{tab:helicity},
+Fig.~\ref{fig:helicity}).  $\Upsilon(L)$ decreases monotonically towards the
+universal value $2T/\pi=0.568$, and a Weber--Minnhagen logarithmic fit
+$\Upsilon(L)=\frac{2T_{\rm BKT}}{\pi}\big(1+\frac{1}{2(\ln L+C)}\big)$ gives
+$T_{\rm BKT}=0.885(2)$ ($\chi^2/\mathrm{dof}=0.6$), within $1\%$ of the
+high-precision Monte Carlo value $T_{\rm BKT}=0.8935$~\cite{Hasenbusch2005XY}.  A
+high-statistics susceptibility-peak scaling on independent local-SMC spans gives a
+consistent exponent $\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), matching the
+fixed-$\beta$ determination of Sec.~\ref{sec:precise-eta}.  As for every other
+observable, the SNF helicity is clean up to $L=128$, whereas the NE baseline
+collapses there.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:helicity}
+    Reweighted helicity modulus $\Upsilon(L)$ at $\beta=1.12$ for the SNF and the
+    NE baseline ($1\sigma$ jackknife errors on the last digit(s)).  The NE value
+    at $L=128$ is unreliable (ESS collapse).}
+  \small
+  \input{table_helicity.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{fig_app_helicity.pdf}
+  \caption{\label{fig:helicity}
+    Helicity modulus $\Upsilon(L)$ at $\beta=1.12$ (SNF open circles, NE squares).
+    $\Upsilon$ approaches the Kosterlitz--Nelson universal value $2T/\pi=0.568$
+    (dashed) from above; the Weber--Minnhagen logarithmic fit (solid) gives
+    $T_{\rm BKT}=0.885(2)$, consistent with the literature value.  The NE point at
+    $L=128$ has collapsed (ESS$\,\approx\,$0).}
+\end{figure}
+
+\clearpage
+\twocolumngrid
+% \bibliography{refs}   % uncomment when refs.bib is ready
+\begin{thebibliography}{99}
+\bibitem{Jarzynski1997}
+C. Jarzynski, Phys. Rev. Lett. \textbf{78}, 2690 (1997).
+
+\bibitem{Crooks1999}
+G. E. Crooks, Phys. Rev. E \textbf{60}, 2721 (1999).
+
+\bibitem{Berezinskii1971}
+V. L. Berezinskii, Sov. Phys. JETP \textbf{32}, 493 (1971).
+
+\bibitem{KosterlitzThouless1973}
+J. M. Kosterlitz and D. J. Thouless, J. Phys. C: Solid State Phys.
+\textbf{6}, 1181 (1973).
+
+\bibitem{MerminWagner1966}
+N. D. Mermin and H. Wagner, Phys. Rev. Lett. \textbf{17}, 1133 (1966).
+
+\bibitem{Hasenbusch2005XY}
+M. Hasenbusch, J. Phys. A: Math. Gen. \textbf{38}, 5869 (2005),
+arXiv:cond-mat/0502556.
+
+\bibitem{KomuraOkabe2012}
+Y. Komura and Y. Okabe, J. Phys. Soc. Jpn. \textbf{81}, 113001 (2012),
+arXiv:1210.6116.
+
+\bibitem{Wolff1989}
+U. Wolff, Phys. Rev. Lett. \textbf{62}, 361 (1989).
+
+\bibitem{Wolff2004Gamma}
+U. Wolff [ALPHA Collaboration], Comput. Phys. Commun. \textbf{156}, 143 (2004)
+[Erratum: \textbf{176}, 383 (2007)], arXiv:hep-lat/0306017.
+
+\bibitem{Caselle:2022}
+M. Caselle, E. Cellini, A. Nada, and M. Panero, JHEP \textbf{07}, 015
+(2022), arXiv:2201.08862.
+
+\bibitem{Caselle:2022Lattice}
+M. Caselle, E. Cellini, A. Nada, and M. Panero, PoS LATTICE2022, 005
+(2023), arXiv:2210.03139.
+
+\bibitem{WuKohlerNoe2020SNF}
+H. Wu, J. K{\"o}hler, and F. No{\'e}, arXiv:2002.06707.
+
+\bibitem{Albergo2019FlowMCMC}
+M. S. Albergo, G. Kanwar, and P. E. Shanahan, Phys. Rev. D \textbf{100}, 034515 (2019), arXiv:1904.12072.
+
+\bibitem{Kanwar2020Equivariant}
+G. Kanwar, M. S. Albergo, D. Boyda, K. Cranmer, D. C. Hackett, S. Racani{\`e}re, D. J. Rezende, and P. E. Shanahan, Phys. Rev. Lett. \textbf{125}, 121601 (2020), arXiv:2003.06413.
+
+\bibitem{Albergo2021IntroLFT}
+M. S. Albergo, D. Boyda, D. C. Hackett, G. Kanwar, K. Cranmer, S. Racani{\`e}re, D. J. Rezende, and P. E. Shanahan, arXiv:2101.08176.
+
+\bibitem{Albergo2021Fermionic}
+M. S. Albergo, G. Kanwar, S. Racani{\`e}re, D. J. Rezende, J. M. Urban, D. Boyda, K. Cranmer, D. C. Hackett, and P. E. Shanahan, Phys. Rev. D \textbf{104}, 114507 (2021), arXiv:2106.05934.
+
+\bibitem{Hackett2021Multimodal}
+D. C. Hackett, C.-C. Hsieh, S. Pontula, M. S. Albergo, D. Boyda, J.-W. Chen, K.-F. Chen, K. Cranmer, G. Kanwar, and P. E. Shanahan, arXiv:2107.00734.
+
+\bibitem{Abbott2023ArbitraryDimension}
+R. Abbott et al., arXiv:2305.02402.
+
+\bibitem{WangAartsZhou2024DiffusionSQ}
+L. Wang, G. Aarts, and K. Zhou, JHEP \textbf{05}, 060 (2024), arXiv:2309.17082.
+
+\bibitem{Qian2026OperatorSpectroscopy}
+M. Qian, arXiv:2605.11199.
+
+\bibitem{ToelUlThermalMCGPU}
+ToelUl, \emph{Thermal-Phase-Transition-MC-GPU-Simulation}: a GPU
+(PyTorch/CUDA) checkerboard-Metropolis Monte Carlo code with parallel
+tempering for the two-dimensional XY, Ising, and $q$-state Potts models,
+GitHub repository (accessed 2026),
+\texttt{github.com/ToelUl/Thermal-Phase-Transition-MC-GPU-Simulation}.
+\end{thebibliography}
+
+\end{document}

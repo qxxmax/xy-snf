@@ -1,0 +1,63 @@
+\clearpage
+\onecolumngrid
+\section{Full grid tables}\label{sec:full-grid-tables}
+The full per-cell observable and performance tables are collected here to keep
+the main text focused on the summary trends.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L16}
+    Reweighted physical observables (with $1\sigma$ bootstrap errors) for
+    the SNF (O$_2$, multi-shell), the non-equilibrium MCMC baseline, and the
+    independent Monte Carlo reference at $L=16$.  The pull row gives
+    $|X_{\rm method}-X_{\rm ref}|/\sqrt{\sigma^2_{\rm method}+\sigma^2_{\rm ref}}$
+    in units of $\sigma$.  Numbers in parentheses are the error on the last
+    digit(s).}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{tables/table_physics_L16.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L32}
+    Reweighted physical observables for the full $L=32$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{tables/table_physics_L32.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L64}
+    Reweighted physical observables for the full $L=64$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{tables/table_physics_L64.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:physics-L128}
+    Reweighted physical observables for the full $L=128$ grid, with the same
+    notation as Table~\ref{tab:physics-L16}.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{tables/table_physics_L128.tex}
+\end{table}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:perf}
+    Per-cell performance summary: effective sample fraction
+    $\mathrm{ESS}_{\rm frac}$ (single-pass, no error bar), work
+    variance $\mathrm{var}(W)$ and average work $\langle W\rangle$
+    (both with $1\sigma$ bootstrap errors on the same $N\!\geq\!2000$
+    samples used in Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128}),
+    and SNF/NE-MCMC ESS gain.}
+  \scriptsize
+  \setlength{\tabcolsep}{3pt}
+  \renewcommand{\arraystretch}{0.90}
+  \input{tables/table_perf.tex}
+\end{table}

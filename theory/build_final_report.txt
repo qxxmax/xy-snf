@@ -1,0 +1,145 @@
+{
+ "encoding_checks": [
+  {
+   "file": "su2_note.tex",
+   "bytes": 8955,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "su2_note.bib",
+   "bytes": 20002,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "fig_zgap.py",
+   "bytes": 10182,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "table_threeway.tex",
+   "bytes": 3479,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "appendixH_pending_fill.tex",
+   "bytes": 8405,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "build_su2_note.py",
+   "bytes": 8033,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "cluster_obstruction.tex",
+   "bytes": 72525,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "transport_su2.tex",
+   "bytes": 44546,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "transport_sun.tex",
+   "bytes": 50034,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  },
+  {
+   "file": "gap_closure.tex",
+   "bytes": 78426,
+   "null_bytes": 0,
+   "utf8": true,
+   "bom": false
+  }
+ ],
+ "passes": [
+  {
+   "pass": "pdflatex#1",
+   "rc": 0,
+   "tail": "><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cms\ny8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/\ncm/cmti10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/am\nsfonts/cm/cmti12.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/pu\nblic/amsfonts/cm/cmti8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/ty\npe1/public/amsfonts/cm/cmtt10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/f\nonts/type1/public/amsfonts/cm/cmtt12.pfb><C:/Users/mxq/AppData/Local/Programs/M\niKTeX/fonts/type1/public/amsfonts/euler/eufm10.pfb><C:/Users/mxq/AppData/Local/\nPrograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/mxq/Ap\npData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>\nOutput written on su2_note.pdf (74 pages, 718516 bytes).\nTranscript written on su2_note.log."
+  },
+  {
+   "pass": "bibtex",
+   "rc": 0,
+   "tail": "Database file #1: su2_noteNotes.bib\nDatabase file #2: su2_note.bib\napsrev4-2.bst 2019-01-14 (MD) hand-edited version of apsrev4-1.bst\nControl: key (0) \nControl: author (72) initials jnrlst\nControl: editor formatted (1) identically to author\nControl: production of article title (-1) disabled\nControl: page (0) single\nControl: year (1) truncated\nControl: production of eprint (0) enabled\nWarning--missing number in Caselle2022NE\n(There was 1 warning)"
+  },
+  {
+   "pass": "pdflatex#2",
+   "rc": 0,
+   "tail": "><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cms\ny8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/\ncm/cmti10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/am\nsfonts/cm/cmti12.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/pu\nblic/amsfonts/cm/cmti8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/ty\npe1/public/amsfonts/cm/cmtt10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/f\nonts/type1/public/amsfonts/cm/cmtt12.pfb><C:/Users/mxq/AppData/Local/Programs/M\niKTeX/fonts/type1/public/amsfonts/euler/eufm10.pfb><C:/Users/mxq/AppData/Local/\nPrograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/mxq/Ap\npData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>\nOutput written on su2_note.pdf (76 pages, 833903 bytes).\nTranscript written on su2_note.log."
+  },
+  {
+   "pass": "pdflatex#3",
+   "rc": 0,
+   "tail": "><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cms\ny8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/\ncm/cmti10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/public/am\nsfonts/cm/cmti12.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/type1/pu\nblic/amsfonts/cm/cmti8.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/fonts/ty\npe1/public/amsfonts/cm/cmtt10.pfb><C:/Users/mxq/AppData/Local/Programs/MiKTeX/f\nonts/type1/public/amsfonts/cm/cmtt12.pfb><C:/Users/mxq/AppData/Local/Programs/M\niKTeX/fonts/type1/public/amsfonts/euler/eufm10.pfb><C:/Users/mxq/AppData/Local/\nPrograms/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/mxq/Ap\npData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>\nOutput written on su2_note.pdf (76 pages, 854410 bytes).\nTranscript written on su2_note.log."
+  }
+ ],
+ "stats": {
+  "pages": 76,
+  "error_lines": [],
+  "n_errors": 0,
+  "overfull_boxes": [
+   "Overfull \\hbox (78.8809pt too wide) detected at line 499",
+   "Overfull \\hbox (130.9343pt too wide) detected at line 1220"
+  ],
+  "n_overfull": 2,
+  "undefined_references": [],
+  "undefined_citations": [],
+  "multiply_defined": [],
+  "bad_pdf_anchors": [],
+  "needs_rerun": false
+ },
+ "audit": {
+  "n_cite_keys_used": 54,
+  "cites_missing_from_bib": [],
+  "bib_entries_never_cited": [
+   "EFGS1992"
+  ],
+  "duplicate_bib_keys": [],
+  "doi_or_eprint_collisions": {},
+  "refs_unresolved_locally": [],
+  "fallback_labels_actually_used": [
+   "app:map-proof",
+   "eq:angular-transport",
+   "eq:jacobian",
+   "eq:kernel-heat",
+   "eq:snf-work"
+  ],
+  "n_labels_defined": 224
+ },
+ "cleaned": [
+  "su2_note.aux",
+  "su2_note.bbl",
+  "su2_note.blg",
+  "su2_note.log",
+  "su2_note.out",
+  "su2_note.pdf",
+  "su2_noteNotes.bib"
+ ],
+ "bibtex": {
+  "warnings": [
+   "Warning--missing number in Caselle2022NE"
+  ],
+  "errors": []
+ }
+}
+BUILD-VERDICT: NOT-ZERO

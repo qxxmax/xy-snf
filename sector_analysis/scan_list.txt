@@ -1,0 +1,88 @@
+# equaless L128 production stream (manuscript N=2809856): 28 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0000_seed33060729_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0001_seed33060730_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0002_seed33060731_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0003_seed33060732_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0004_seed33060733_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0005_seed33060734_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0006_seed33060735_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0007_seed33060736_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0008_seed33060737_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0009_seed33060738_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0010_seed33060739_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0011_seed33060740_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0012_seed33060741_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0013_seed33060742_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0014_seed33060743_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0015_seed33060744_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0016_seed33060745_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0017_seed33060746_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0018_seed33060747_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0019_seed33060748_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0020_seed33060749_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0021_seed33060750_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0022_seed33060751_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0023_seed33060752_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0024_seed33060753_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0025_seed33060754_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0026_seed33060755_N100352.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L128_snf_b1.12_chunk0027_seed33060756_N100352.npz
+# equaless L64: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L64_snf_b1.12_chunk0000_seed26660729_N24064.npz
+# equaless L32: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_equaless_20260728\L32_snf_b1.12_chunk0000_seed23460729_N7168.npz
+# v2 L96: 7 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c000.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c001.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c002.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c003.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c004.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c005.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L96_snf_b1.12_c006.npz
+# v2 L128: 13 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c000.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c001.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c002.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c003.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c004.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c005.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c006.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c007.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c008.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c009.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c010.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c011.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L128_snf_b1.12_c012.npz
+# v1 L64 snf: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta\L64_snf_b1.12.npz
+# v1 L128 snf: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta\L128_snf_b1.12.npz
+# v1 L128 ne: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta\L128_ne_b1.12.npz
+# v1 L64 ne: 1 files
+D:\thermohmcsnf2d\xy_snf\configs_eta\L64_ne_b1.12.npz
+# v2 L64: 0 files
+# v2 L48: 7 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c000.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c001.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c002.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c003.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c004.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c005.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L48_snf_b1.12_c006.npz
+# v2 L32: 7 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c000.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c001.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c002.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c003.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c004.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c005.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L32_snf_b1.12_c006.npz
+# v2 L16: 7 files
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c000.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c001.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c002.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c003.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c004.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c005.npz
+D:\thermohmcsnf2d\xy_snf\configs_eta_v2\L16_snf_b1.12_c006.npz

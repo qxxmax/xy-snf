@@ -1,0 +1,1633 @@
+% ======================================================================
+% gap_closure.tex --- closure of the six round-2 theory gaps
+%
+%   E-r2b : global optimality of the determinant-phase branch, all N,
+%           plus general-N minimality of the minimal-norm log shift
+%   E-r2a : uniqueness on the degenerate strata of the staple projection
+%   C-r2a : C^1 continuation of the rho-gate across s = 0, and the proof
+%           that a.e. differentiability suffices for the work identity
+%   A22   : ergodicity of the embedded-cluster update (Doeblin/Harris)
+%   A21   : a short self-contained proof for the CP^{N-1} ladder entry
+%   A19   : the Hurwitz framing settled (corollary, not a second proof)
+%
+% Self-contained; amsmath/amssymb only.  \input-able into a revtex4-2
+% appendix (after or before theory/transport_sun.tex,
+% theory/transport_su2.tex, theory/cluster_obstruction.tex: all macros
+% and theorem environments are guarded), and compiles standalone: if no
+% document class is loaded yet, a minimal wrapper is provided below.
+%
+% References: keys shared with the existing verified bibliographies
+% (cluster_obstruction.tex, transport_sun_refs.bib) where possible; the
+% five new entries (MeynTweedie2009, EvansGariepy2015,
+% KobayashiNomizu1969, Hurwitz1898, Baez2002) were verified against the
+% published record on 2026-08-13; BibTeX at the end of this file.  In
+% standalone mode a thebibliography with all cited keys is emitted.
+%
+% Numerical sanity checks (CPU, float64, numpy only; evidence, never a
+% substitute for the proofs): theory/gap_checks/check_gap12_phase.py,
+% check_gap3_gate.py, check_gap46_wolff_ad.py.
+%
+% Encoding: pure ASCII (valid UTF-8, no null bytes).
+% New file created by the gap-closure round; no existing file modified.
+% ======================================================================
+
+% ---- standalone wrapper (skipped when \input into a parent document) --
+\makeatletter
+\ifx\documentclass\@twoclasseserror
+  % a document class is already loaded: we are being \input somewhere
+  \makeatother
+\else
+  \makeatother
+  \IfFileExists{revtex4-2.cls}%
+    {\documentclass[aps,prd,amsmath,amssymb,superscriptaddress]{revtex4-2}}%
+    {\documentclass[11pt]{article}\usepackage{amsmath,amssymb}%
+     \usepackage[margin=2.6cm]{geometry}}
+  \newcommand{\GCstandalone}{}
+  \begin{document}
+\fi
+
+% ---- guarded macros (same names as the sibling theory files) ---------
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\providecommand{\su}[1]{\mathfrak{su}(#1)}
+\providecommand{\SU}[1]{\mathrm{SU}(#1)}
+\providecommand{\Or}[1]{\mathrm{O}(#1)}
+\providecommand{\SO}[1]{\mathrm{SO}(#1)}
+\providecommand{\openone}{\mathbf 1}
+\providecommand{\sgn}{\operatorname{sgn}}
+\providecommand{\diag}{\operatorname{diag}}
+\providecommand{\rank}{\operatorname{rank}}
+\providecommand{\ad}{\operatorname{ad}}
+\providecommand{\im}{\operatorname{im}}
+\providecommand{\CP}[1]{\mathbb{CP}^{#1}}
+
+% ---- guarded theorem environments (shared counter, as in the siblings)
+\makeatletter
+\@ifundefined{c@proposition}{%
+  \newtheorem{proposition}{Proposition}%
+  \newtheorem{lemma}[proposition]{Lemma}%
+  \newtheorem{corollary}[proposition]{Corollary}%
+  \newtheorem{theorem}[proposition]{Theorem}%
+  \newtheorem{remark}[proposition]{Remark}}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}[1][Proof]{\par\noindent\emph{#1.}\ \ignorespaces}%
+  {\hspace*{\fill}$\square$\par\medskip}}{}
+\makeatother
+
+\section{Closure of the round-2 theory gaps}
+\label{sec:gc}
+
+This appendix settles the six gaps declared open after round~2 of the
+derivation loop.  Outcomes, in the ledger's labels:
+\textbf{E-r2b} (global optimality of the determinant-phase branch for
+all $N$, and minimality of the minimal-norm logarithm shift for all
+$N$): \emph{closed}, Theorem~\ref{thm:gc-global} and
+Proposition~\ref{prop:gc-logshift}.
+\textbf{E-r2a} (uniqueness on degenerate strata): \emph{closed},
+Theorem~\ref{thm:gc-degenerate}; uniqueness holds on strictly more of
+the degenerate set than previously claimed, and fails exactly on the
+set described there.
+\textbf{C-r2a} ($C^1$ continuation of the $\rho$-gate):
+\emph{closed}, Theorem~\ref{thm:gc-gate}: the gated layer is $C^{1,1}$
+and not better; moreover Proposition~\ref{prop:gc-cov} proves that the
+exactness of the generalized-work identity needs only a locally
+bi-Lipschitz bijection, so the $C^1$ question was never load-bearing
+for exactness (it is load-bearing for bounded, continuous $\log J$).
+\textbf{A22} (ergodicity of the embedded-cluster update):
+\emph{closed}, Theorem~\ref{thm:gc-minorization} and
+Corollary~\ref{cor:gc-uniform}: an explicit Doeblin minorization makes
+the whole state space a small set; the chain is Harris recurrent,
+aperiodic, and uniformly ergodic.
+\textbf{A21} ($\CP{N-1}$ ladder entry): \emph{closed} with a short
+self-contained proof, Theorem~\ref{thm:gc-cpn}; the CEPS citation
+\cite{CEPS1993} remains as the origin of the result but is no longer
+load-bearing.
+\textbf{A19} (Hurwitz framing): \emph{decided},
+Theorem~\ref{thm:gc-simple} and the discussion after it: the
+division-algebra fact is an exact equivalence but not an independent
+proof route; an independent classification-free second proof of the
+geometric no-go does exist and is supplied by the ideal/Jacobi
+argument of Theorem~\ref{thm:gc-simple}, which extends the
+$\su{N}$ root-space computation of cluster\_obstruction.tex to every
+compact simple group.
+
+Small numerical checks (CPU, double precision; see
+Sec.~\ref{sec:gc-numerics}) exercise each closed statement.  They are
+evidence for the correctness of the formulas as implemented, never a
+substitute for the proofs.
+
+% ======================================================================
+\subsection{Gap E-r2b, part 1: the determinant-phase branch is globally
+optimal for every $N$}
+\label{sec:gc-phase}
+
+Throughout this subsection $d_1\ge d_2\ge\cdots\ge d_N>0$ (ties
+allowed), and for $\sigma\in[0,\pi]$ we study
+\begin{equation}
+  M(\sigma)\;=\;\max\Big\{f(\phi)=\sum_{i=1}^N d_i\cos\phi_i\ :\
+  \phi\in(\mathbb R/2\pi\mathbb Z)^N,\
+  \textstyle\sum_i\phi_i\equiv\sigma\ (\mathrm{mod}\ 2\pi)\Big\},
+  \label{eq:gc-torus}
+\end{equation}
+the reduced problem of the $\SU N$ staple projection; here
+$\sigma=|\delta|$ with $\delta=\arg\det(AB^\dagger)$, the reduction
+is the diagonal-reduction lemma of transport\_sun.tex
+(\texttt{lem:sun-diagonal}), and its extension to repeated and
+vanishing singular values is Lemma~\ref{lem:gc-blocks} below.  As
+there, set
+\begin{equation}
+  F(\lambda)=\sum_{i=1}^N\arcsin\frac{\lambda}{d_i},\qquad
+  G(\lambda)=\sum_{i<N}\arcsin\frac{\lambda}{d_i}
+  +\pi-\arcsin\frac{\lambda}{d_N},\qquad
+  s_c=F(d_N),
+  \label{eq:gc-FG}
+\end{equation}
+for $\lambda\in[0,d_N]$, and
+\begin{equation}
+  R_0\;=\;\sum_{i<N}\frac{d_N}{d_i}.
+  \label{eq:gc-R0}
+\end{equation}
+Branch~A is the all-acute stationary family
+$\phi_i=\arcsin(\lambda/d_i)$ with $F(\lambda)=\sigma$; branch~B
+carries the single obtuse angle on the smallest singular value,
+$\phi_N=\pi-\arcsin(\lambda/d_N)$, with $G(\lambda)=\sigma$.
+transport\_sun.tex proves that $G$ is unimodal (increasing from
+$G(0)=\pi$ to a single peak, then decreasing to $G(d_N)=s_c$; strictly
+decreasing past the peak when $d_N<d_{N-1}$) and that the second-order
+necessary condition at a one-obtuse critical point is
+$\sum_i 1/c_i\le 0$ with $c_i=d_i\cos\phi_i$, which on branch~B equals
+$G'(\lambda)\le0$.  Both facts are reused below without change.  What
+was missing --- and is supplied here --- is the \emph{global} argument:
+that no other critical point of \eqref{eq:gc-torus}, including the
+winding configurations that exist for $N\ge5$
+(Remark~\ref{rem:gc-winding}) and the boundary configurations with an
+angle at $\pm\pi$, can beat the claimed branch.
+
+For $s\in[-N\pi,N\pi]$ define the \emph{box value function}
+\begin{equation}
+  V^*(s)\;=\;\max\Big\{f(\phi):\ \phi\in[-\pi,\pi]^N,\
+  \textstyle\sum_i\phi_i=s\Big\}
+  \qquad(\text{exact sum, not mod }2\pi).
+  \label{eq:gc-box}
+\end{equation}
+Every point of the torus has a representative in the box and
+conversely, so $M(\sigma)=\max_k V^*(\sigma+2\pi k)$ over the feasible
+integers $k$.
+
+\begin{lemma}[strict monotonicity of the box value]
+\label{lem:gc-scaling}
+$V^*$ is even, and strictly decreasing in $|s|$: for
+$0\le s_1<s_2\le N\pi$, $V^*(s_1)>V^*(s_2)$.
+\end{lemma}
+
+\begin{proof}
+Evenness is $\phi\to-\phi$.  Let $\phi$ attain $V^*(s_2)$ (the
+constraint set is compact and nonempty).  Since $s_2>0$, $\phi\neq0$.
+Put $t=s_1/s_2\in[0,1)$; then $t\phi$ is feasible for $s_1$, and for
+every $i$, $|t\phi_i|\le|\phi_i|\le\pi$ with strict inequality whenever
+$\phi_i\neq0$.  Because $\cos$ is even and strictly decreasing on
+$[0,\pi]$, $\cos(t\phi_i)\ge\cos\phi_i$ with strict inequality for at
+least one $i$, and all $d_i>0$; hence
+$V^*(s_1)\ge f(t\phi)>f(\phi)=V^*(s_2)$.  (This sharpens the
+nonstrict scaling argument of transport\_sun.tex,
+\texttt{lem:sun-structure}(iii), whose idea it is.)
+\end{proof}
+
+\begin{corollary}[windings and mirrors are strictly suboptimal]
+\label{cor:gc-rep}
+$M(\sigma)=V^*(\sigma)$, and every maximizer of \eqref{eq:gc-torus},
+written in box representatives, has exact sum $+\sigma$ or $-\sigma$.
+For $\sigma\in(0,\pi)$ the value $-\sigma$ is not congruent to
+$\sigma$, so every maximizer has exact sum $\sigma$; for
+$\sigma\in\{0,\pi\}$ the two signs describe the same constraint set and
+maximizers come in mirror pairs $\pm\phi^*$.
+\end{corollary}
+
+\begin{proof}
+The feasible exact sums are $s\in\{\pm\sigma+2\pi k\}$, and
+$|s|\ge\sigma$ for every representative, with equality only for
+$s=\pm\sigma$; apply Lemma~\ref{lem:gc-scaling}.  A maximizer with
+$|{\textstyle\sum_i\phi_i}|>\sigma$ would have value
+$\le V^*(|{\textstyle\sum}\phi_i|)<V^*(\sigma)$.
+\end{proof}
+
+\begin{lemma}[exchange properties of box maximizers]
+\label{lem:gc-exchange}
+Let $\sigma\in[0,\pi]$ and let $\phi^*$ maximize \eqref{eq:gc-box} at
+$s=\sigma$.  Then
+(i) at most one index has $\cos\phi_i^*<0$;
+(ii) $(d_i-d_j)(\cos\phi_i^*-\cos\phi_j^*)\ge0$ for all $i,j$; in
+particular an index with negative cosine carries a smallest $d_i$.
+\end{lemma}
+
+\begin{proof}
+(ii) Swapping $\phi_i^*\leftrightarrow\phi_j^*$ preserves the exact sum
+and changes $f$ by $(d_i-d_j)(\cos\phi_j^*-\cos\phi_i^*)$, which must
+be $\le0$.
+(i) Suppose $\cos\phi_i^*<0$ and $\cos\phi_j^*<0$, $i\neq j$, i.e.
+$|\phi_i^*|,|\phi_j^*|\in(\pi/2,\pi]$.  Replace
+$\phi_i^*\to\phi_i^*-\sgn(\phi_i^*)\,\pi$ and
+$\phi_j^*\to\phi_j^*-\sgn(\phi_j^*)\,\pi$; both new angles lie in
+$[-\pi/2,\pi/2]$ and both cosines strictly flip sign, so $f$ strictly
+increases.  The exact sum changes by $0$ or $\mp2\pi$, i.e.\ the new
+point is feasible for some $s'\in\{\sigma,\sigma\pm2\pi\}$, and
+$|s'|\ge\sigma$ in all three cases (using $\sigma\le\pi$).  Hence
+$f(\text{new})\le V^*(|s'|)\le V^*(\sigma)$ by
+Lemma~\ref{lem:gc-scaling}, contradicting
+$f(\text{new})>f(\phi^*)=V^*(\sigma)$.
+\end{proof}
+
+\begin{proposition}[classification of box maximizers]
+\label{prop:gc-classify}
+Let $\sigma\in[0,\pi]$ and let $\phi^*$ maximize \eqref{eq:gc-box} at
+$s=\sigma$.  Then $\phi^*$ is one of:
+\begin{itemize}
+\item[(A)] the branch-A point: $\phi_i^*=\arcsin(\lambda/d_i)$ for the
+unique $\lambda\in[0,d_N]$ with $F(\lambda)=\sigma$ (exists iff
+$\sigma\le s_c$; $F$ is strictly increasing);
+\item[(B)] a branch-B point on the closed decreasing segment of $G$:
+$\phi_N^*=\pi-\arcsin(\lambda/d_N)$,
+$\phi_{i<N}^*=\arcsin(\lambda/d_i)$, with $G(\lambda)=\sigma$ and
+$G'(\lambda)\le0$ (exists iff $\sigma\ge s_c$, and then $\lambda$ is
+unique when $d_N<d_{N-1}$; the case $\lambda=0$ is the pure flip
+$\phi^*=(0,\dots,0,\pi)$ at $\sigma=\pi$, admissible only when
+$R_0\le1$);
+\end{itemize}
+except in the single degenerate case $N=2$, $d_1=d_2$, $\sigma=\pi$,
+where the maximizer set is the whole circle
+$\{(t,\pi-t):t\in[0,\pi]\}$ (all of value $0$).  At $\sigma=s_c$ the
+two branches coincide ($\lambda=d_N$, $\phi_N^*=\pi/2$).  Moreover,
+$\sigma>s_c$ forces $d_N<d_{N-1}$ (a repeated smallest singular value
+makes $s_c\ge\pi\ge\sigma$).
+\end{proposition}
+
+\begin{proof}
+Write $P=\{i:|\phi_i^*|=\pi\}$.
+
+\emph{Case $|P|\ge2$:} two angles have cosine $-1$, contradicting
+Lemma~\ref{lem:gc-exchange}(i).
+
+\emph{Case $|P|=1$:} say $|\phi_p^*|=\pi$; $\cos\phi_p^*=-1$, so by
+Lemma~\ref{lem:gc-exchange} every other index has
+$\phi_j^*\in[-\pi/2,\pi/2]$ and $d_p$ is a smallest singular value.
+Because $+\pi$ and $-\pi$ represent the same torus point, both inward
+variations are admissible: for interior $j$ and small $\varepsilon>0$,
+move $(\phi_p^*,\phi_j^*)\to(\pi-\varepsilon,\phi_j^*+\varepsilon)$,
+respectively
+$(-\pi+\varepsilon,\phi_j^*-\varepsilon)$; the exact sum is preserved
+(after switching the representative of $\phi_p^*$), and
+\begin{equation}
+  \Delta f=d_p\bigl(1-\cos\varepsilon\bigr)
+  \mp d_j\sin\phi_j^*\,\varepsilon+O(\varepsilon^2)\le0
+  \quad\Longrightarrow\quad \pm d_j\sin\phi_j^*\ge0 ,
+\end{equation}
+so $\sin\phi_j^*=0$, i.e.\ $\phi_j^*=0$, for every $j\neq p$.  Hence
+$\phi^*$ is the pure flip and $\sigma=\pi$.  Distributing the inward
+move over the interior coordinates,
+$\phi_p^*=\pi\to\pi-\varepsilon$,
+$\phi_j^*=0\to\varepsilon_j\ge0$ with
+$\sum_j\varepsilon_j=\varepsilon$, gives
+$\Delta f=\tfrac12 d_p\varepsilon^2
+-\tfrac12\sum_{j\neq p}d_j\varepsilon_j^2+O(\varepsilon^3)$;
+maximizing over the allocation ($\varepsilon_j\propto1/d_j$) shows
+$\Delta f\le0$ for all small $\varepsilon$ iff
+$d_p\le\bigl(\sum_{j\neq p}1/d_j\bigr)^{-1}$, i.e.\ iff $R_0\le1$
+(with $d_p=d_N$).  This is the flip case of (B): $R_0\le1$ is exactly
+$G'(0)\le0$, so $\lambda=0$ lies on the decreasing segment.
+
+\emph{Case $P=\emptyset$:} all coordinates interior, so the Lagrange
+condition holds with a single multiplier: $d_i\sin\phi_i^*=\mu$ for
+all $i$.  If $\mu<0$ then all $\phi_i^*\in(-\pi,0)$ and the exact sum
+is negative, contradicting $\sigma\ge0$ (for $\sigma=0$ the sum would
+be strictly negative).  If $\mu=0$ then all $\phi_i^*=0$ (interior
+zeros of $\sin$), which is branch~A with $\lambda=0$, $\sigma=0$.  If
+$\mu>0$ then every $\phi_i^*\in(0,\pi)$, hence
+$\phi_i^*\in\{\theta_i,\pi-\theta_i\}$ with
+$\theta_i=\arcsin(\mu/d_i)\in(0,\pi/2]$ and $\mu\le d_N$.  By
+Lemma~\ref{lem:gc-exchange} at most one angle is obtuse
+($\phi_i^*>\pi/2$; an angle exactly $\pi/2$ is counted acute) and it
+sits on a smallest $d_i$; if $d_N$ is simple this is the pattern of
+(A) or (B) with $\lambda=\mu$ and $F(\mu)=\sigma$ or $G(\mu)=\sigma$
+(exact sums, no winding, by Corollary~\ref{cor:gc-rep}).  The
+second-order necessary condition for a constrained maximum
+[transport\_sun.tex, \texttt{lem:sun-secondorder}] eliminates the
+one-obtuse points with
+$G'(\mu)>0$; what survives of branch~B is the closed decreasing
+segment.  If $d_N=d_{N-1}$, an obtuse angle on one copy of the
+smallest value gives exact sum
+$(\pi-\theta_N)+\theta_N+\sum_{\rm rest}\theta_i
+=\pi+\sum_{\rm rest}\theta_i\ge\pi$ (the other copy contributes the
+acute $\theta_N$), with equality iff all remaining acute angles
+vanish ($\mu=0$): for $N\ge3$ this is the flip, excluded because
+$\sum_i 1/c_i=-1/d_N+1/d_N+\sum_{\rm rest}1/d_i>0$ violates the
+second-order condition; for $N=2$, $d_1=d_2$, $G\equiv\pi$ and the
+whole stationary circle at $\sigma=\pi$ has value $0$: the exceptional
+case.
+
+\emph{Counting:} $F$ is strictly increasing from $F(0)=0$ to
+$F(d_N)=s_c$, so (A) exists iff $\sigma\le s_c$ and is then unique.
+The decreasing segment of $G$ has values in $[s_c,\max G]$ with
+$\max G\ge G(0)=\pi\ge\sigma$, so (B) exists iff $\sigma\ge s_c$; on
+that segment $G$ is strictly decreasing when $d_N<d_{N-1}$
+[transport\_sun.tex, \texttt{lem:sun-unimodal}], so the root is
+unique.  (A) and (B)
+coexist only at $\sigma=s_c$, where they coincide.  Finally, if
+$d_N=d_{N-1}$ then $s_c\ge\pi/2+\pi/2=\pi$, so $\sigma>s_c$ never
+occurs.  Existence of a maximizer plus the exhaustion above proves the
+proposition.
+\end{proof}
+
+\begin{theorem}[global determinant-phase solution, every $N$, ties
+allowed]
+\label{thm:gc-global}
+Let $N\ge2$, $d_1\ge\cdots\ge d_N>0$, $\sigma\in[0,\pi]$.  Then
+\begin{equation}
+  M(\sigma)=\begin{cases}
+  \sum_i\sqrt{d_i^2-\lambda_A^2}\,, & \sigma\le s_c,\quad
+  F(\lambda_A)=\sigma,\\[3pt]
+  \sum_{i<N}\sqrt{d_i^2-\lambda_B^2}\;-\;\sqrt{d_N^2-\lambda_B^2}\,,
+  & \sigma\ge s_c,\quad G(\lambda_B)=\sigma,\ G'(\lambda_B)\le0 ,
+  \end{cases}
+  \label{eq:gc-value}
+\end{equation}
+attained exactly at the branch points of
+Proposition~\ref{prop:gc-classify}.  Uniqueness on the torus:
+\begin{itemize}
+\item[(i)] for $\sigma\in[0,\pi)$ the maximizer is unique;
+\item[(ii)] for $\sigma=\pi$ the maximizer set is $\{\phi^*,-\phi^*\}$:
+a single point iff $\phi^*$ is the pure flip, which happens iff
+$R_0\le1$; exactly two points iff $R_0>1$; and the exceptional circle
+iff $N=2$, $d_1=d_2$.
+\end{itemize}
+In particular the determinant-phase theorem of transport\_sun.tex
+(\texttt{thm:sun-polar}) is correct as stated for \emph{all} $N$, not
+only for the $N\le3$ cases that were verified by enumeration, and it
+extends verbatim to repeated singular values.
+\end{theorem}
+
+\begin{proof}
+Corollary~\ref{cor:gc-rep} reduces the torus problem to the box
+problem at exact sum $\pm\sigma$;
+Proposition~\ref{prop:gc-classify} identifies the maximizer at exact
+sum $+\sigma$ uniquely (up to the exceptional circle), and the mirror
+$-\phi^*$ covers $-\sigma$.  For $\sigma\in(0,\pi)$ only the $+\sigma$
+representative is congruent to $\sigma$, giving (i); for $\sigma=0$
+the maximizer $\phi^*=0$ is its own mirror.  For $\sigma=\pi$ both
+mirrors are feasible and distinct unless $\phi^*=-\phi^*$ on the
+torus, which for the branch points happens exactly at the pure flip
+($\pm\pi$ identified); the flip is the maximizer iff $\lambda_B=0$ iff
+$G'(0)\le0$ iff $R_0\le1$.
+\end{proof}
+
+\begin{remark}[why a global argument was genuinely needed]
+\label{rem:gc-winding}
+For $N\ge5$ the problem has strict \emph{local} maxima that wind: for
+$d_i\equiv1$ and $\sigma\le\tfrac{N\pi}{2}-2\pi$ the all-acute
+configuration $\phi_i=(\sigma+2\pi)/N<\pi/2$ is stationary with
+negative-definite constrained Hessian (all $c_i>0$), hence a strict
+local maximum, with exact sum $\sigma+2\pi$.  Its value
+$N\cos[(\sigma+2\pi)/N]$ is strictly below the branch-A value
+$N\cos(\sigma/N)$, as Lemma~\ref{lem:gc-scaling} guarantees --- but no
+local (first- plus second-order) analysis can see this.  This is the
+precise reason the $N=2,3$ enumerations did not already constitute a
+proof for general $N$, and why Lemma~\ref{lem:gc-scaling} is the
+missing global ingredient.  For $N\le4$ winding stationary points do
+not exist (they would need $s_c\ge2\pi$, impossible for $N\le4$ except
+in the measure-zero boundary case $N=4$, $d_1=\cdots=d_4$,
+$\sigma=0$, $\lambda=d_N$, which has value $0<\sum d_i$).
+\end{remark}
+
+\begin{corollary}[matrix form, equivariance, and the implementation]
+\label{cor:gc-matrix}
+Let $\Sigma=A\,D\,B^\dagger$ be an SVD with
+$D=\diag(d_1\ge\cdots\ge d_N>0)$ and
+$\delta=\arg\det(AB^\dagger)\in(-\pi,\pi]$, $\sigma=|\delta|$.  The
+global maximizers of $\Retr(U^\dagger\Sigma)$ over $\SU N$ are
+$\Omega=A\,\diag(e^{-i\sgn(\delta)\phi^*})\,B^\dagger$ with $\phi^*$
+from Theorem~\ref{thm:gc-global} (both mirror signs at
+$\delta=\pi$).  The selection $\sgn(\pi):=+1$ is measurable and
+equivariant under $\Sigma\mapsto V\Sigma W^\dagger$,
+$V,W\in\SU N$, because $\delta$, the $d_i$, hence $\phi^*$ are
+invariant [transport\_sun.tex, \texttt{prop:sun-equivariance}].  The
+bisection solver
+\texttt{su3/transport\_su3.py::\_phase\_solve} computes exactly the
+branch-A root and the decreasing-segment branch-B root for arbitrary
+$N$, so the implementation returns the \emph{global} maximizer; a
+wrong branch cannot occur.
+\end{corollary}
+
+\begin{corollary}[the $\sigma\to\pi$ endpoint]
+\label{cor:gc-flip}
+As $\sigma\to\pi^-$ the maximizer converges to the pure flip iff
+$R_0\le1$; if $R_0>1$ it converges to the acute-or-obtuse point with
+$\lambda_\pi>0$ solving $F$ or $G$ at $\sigma=\pi$, and at
+$\sigma=\pi$ exactly the mirror pair survives.  Consequently the
+real-Procrustes recipe ``flip the smallest singular value when the
+determinant phase is extremal'' \cite{Kabsch1976,Umeyama1991} is
+correct at $\delta=\pi$ \emph{only} when $R_0\le1$; for $R_0>1$ it is
+wrong by a finite amount [example: $d=(1.2,1.1,1.0)$, $R_0=1.74$,
+where the true value $1.6638$ beats the flip value $1.3$].  This makes
+precise the degeneration discussed in transport\_sun.tex,
+\texttt{cor:sun-naive}.
+\end{corollary}
+
+% ======================================================================
+\subsection{Gap E-r2b, part 2: minimality of the branch shift of the
+logarithm, every $N$}
+\label{sec:gc-logshift}
+
+\begin{proposition}[the $m$-extreme shift is the minimal-norm branch]
+\label{prop:gc-logshift}
+Let $\theta\in(-\pi,\pi]^N$ with $\sum_j\theta_j=2\pi m$,
+$m\in\mathbb Z$, and consider the trace-zero representatives
+$\theta-2\pi n$, $n\in\mathbb Z^N$, $\sum_j n_j=m$.  The Euclidean norm
+$\|\theta-2\pi n\|$ is minimized by
+\begin{equation}
+  n_j=\begin{cases}1,& j\ \text{among the $m$ largest }\theta_j
+  \ (m>0),\\ -1,& j\ \text{among the $|m|$ smallest }\theta_j\ (m<0),\\
+  0,&\text{otherwise},\end{cases}
+  \label{eq:gc-shift}
+\end{equation}
+i.e.\ by the prescription of transport\_sun.tex
+(Sec.~``Numerical branch prescription''), implemented as
+\texttt{\_fix\_branch} in \texttt{su3/transport\_su3.py}, for
+\emph{every} $N$ and every $m$.  The minimizer is unique iff $m=0$ or
+$\theta_{(m)}>\theta_{(m+1)}$ (sorted decreasingly); a tie
+$\theta_{(m)}=\theta_{(m+1)}$ produces distinct minimizing $n$ with
+equal angle multisets, which is exactly the cut-locus ambiguity
+described there.
+\end{proposition}
+
+\begin{proof}
+Minimizing $\|\theta-2\pi n\|^2
+=\|\theta\|^2-4\pi\sum_jn_j\theta_j+4\pi^2\|n\|^2$ over
+$\{\sum_jn_j=m\}$ is minimizing
+$C(n)=\pi\|n\|^2-\sum_jn_j\theta_j$.  Two exchange moves strictly
+decrease $C$: (a) if $n_j\ge1$ and $n_k\le-1$ for some $j,k$, replace
+$(n_j,n_k)\to(n_j-1,n_k+1)$:
+$\Delta C=2\pi(n_k-n_j+1)+\theta_j-\theta_k
+\le-2\pi+(\theta_j-\theta_k)<0$, since any two entries of
+$(-\pi,\pi]^N$ differ by less than $2\pi$; (b) if $n_j\ge2$, some
+$n_k\le0$ exists (else $\sum n_i\ge N+1>m$), and the same move gives
+$\Delta C\le-2\pi+(\theta_j-\theta_k)<0$; symmetrically for
+$n_j\le-2$.  Hence an optimal $n$ has entries in $\{0,1\}$ when
+$m>0$ (in $\{0,-1\}$ when $m<0$; $n=0$ when $m=0$).  Among those,
+$C(n)=\pi m-\sum_{j\in S}\theta_j$ over $|S|=m$, minimized by taking
+$S$ = the $m$ largest entries, uniquely so iff
+$\theta_{(m)}>\theta_{(m+1)}$.  All exchange moves were strict, so no
+other $n$ ties.
+\end{proof}
+
+This closes the literal ledger item E-r2b: the prescription is proved
+minimal for all $N$ (previously verified by enumeration only for
+$N=2,3$).  Together with transport\_sun.tex, Eq.~\texttt{eq:sun-branch}
+[$\|\theta+2\pi n\|^2-\|\theta\|^2=4\pi\sum_jn_j\theta_j
++4\pi^2\|n\|^2$], whose quadratic term already excluded
+$\|n\|_\infty\ge3$ in the tests, the enumeration safeguard in the test
+suite is now redundant (but harmless).
+
+% ======================================================================
+\subsection{Gap E-r2a: the degenerate strata of the staple projection}
+\label{sec:gc-degenerate}
+
+The diagonal-reduction lemma of transport\_sun.tex
+(\texttt{lem:sun-diagonal}) assumed distinct
+positive singular values.  The following lemma removes the assumption
+and, with Theorem~\ref{thm:gc-global}, settles uniqueness on every
+stratum.
+
+\begin{lemma}[critical points at repeated and vanishing singular
+values]
+\label{lem:gc-blocks}
+Let $D=\bigoplus_\alpha d_\alpha\openone_{m_\alpha}\oplus 0_r$ with
+distinct $d_\alpha>0$, multiplicities $m_\alpha$, and kernel dimension
+$r\ge0$.  Every critical point of $M\mapsto\Retr(DM)$ on
+$\{M\in\mathrm U(N):\det M=e^{i\tau}\}$ is block diagonal,
+$M=\bigl(\bigoplus_\alpha M_\alpha\bigr)\oplus M_0$ with
+$M_0\in\mathrm U(r)$, and there is $\lambda\in\mathbb R$ (the
+stationarity multiplier, $\lambda=0$ whenever $r\ge1$) with
+\begin{equation}
+  M_\alpha=\frac{1}{d_\alpha}
+  \Bigl(\sqrt{d_\alpha^2-\lambda^2}\;J_\alpha+i\lambda\openone\Bigr),
+  \qquad J_\alpha^\dagger=J_\alpha,\ J_\alpha^2=\openone
+  \quad(\lambda^2\le d_\alpha^2),
+  \label{eq:gc-blockM}
+\end{equation}
+i.e.\ each block is unitary with spectrum contained in the two-point
+set $\{e^{i\varphi_\alpha},e^{i(\pi-\varphi_\alpha)}\}$,
+$\sin\varphi_\alpha=\lambda/d_\alpha$; the Hermitian involution
+$J_\alpha$ (equivalently, the splitting of the block into acute and
+obtuse eigenspaces) is the only freedom.  The value is
+$\Retr(DM)=\sum_\alpha\sqrt{d_\alpha^2-\lambda^2}\,\Tr J_\alpha$, and
+$M_0$ does not contribute.  Consequently the eigenangle multiset of a
+critical $M$ is a stationary configuration of the torus problem
+\eqref{eq:gc-torus} with the multiset
+$\{d_i\}$ (kernel angles unconstrained), and the matrix maximum equals
+the torus maximum of Theorem~\ref{thm:gc-global}.
+\end{lemma}
+
+\begin{proof}
+Stationarity along the coset is
+$DM-M^\dagger D=2i\lambda\openone$ exactly as in transport\_sun.tex,
+Eq.~\texttt{eq:sun-critical}.  If $r\ge1$, the lower-right
+$r\times r$ block of the
+left-hand side vanishes identically, forcing $\lambda=0$.  Write
+$H=DM-i\lambda\openone$; then $H=H^\dagger$ and unitarity of $M$ gives
+$H^2=D^2-\lambda^2\openone$.  Hence $H$ commutes with $D^2$ and
+preserves its eigenspaces: $H=\bigoplus_\alpha H_\alpha\oplus H_0$
+with $H_\alpha^2=(d_\alpha^2-\lambda^2)\openone$ and $H_0^2=
+-\lambda^2\openone_r$; for $r\ge1$, $\lambda=0$ and $H_0$ is Hermitian
+with $H_0^2=0$, so $H_0=0$.  Thus
+$H_\alpha=\sqrt{d_\alpha^2-\lambda^2}\,J_\alpha$ with $J_\alpha$ a
+Hermitian involution (the case $d_\alpha^2=\lambda^2$ gives
+$H_\alpha=0$).  On the positive blocks
+$M_\alpha=d_\alpha^{-1}(H_\alpha+i\lambda\openone)$, which is
+\eqref{eq:gc-blockM}; on the kernel block the equation carries no
+information and unitarity leaves $M_0\in\mathrm U(r)$ free, coupled to
+the rest only through $\det M=e^{i\tau}$.  Block-diagonality of $M$:
+the rows of $DM=H+i\lambda\openone$ belonging to a positive block
+$\alpha$ read $d_\alpha\,(\text{row of }M)=(\text{row of }
+H+i\lambda\openone)$, which is supported in block $\alpha$; these
+rows are orthonormal with full rank on the block-$\alpha$ columns, so
+the remaining rows of the unitary $M$ vanish on all positive columns,
+i.e.\ $M=\bigl(\bigoplus_\alpha M_\alpha\bigr)\oplus M_0$.
+\end{proof}
+
+\begin{theorem}[uniqueness on the degenerate strata]
+\label{thm:gc-degenerate}
+Let $\Sigma=ADB^\dagger$, $r=\dim\ker\Sigma$,
+$\delta=\arg\det(AB^\dagger)$, $\sigma=|\delta|$, and let
+$\mathcal O(\Sigma)\subset\SU N$ be the set of maximizers of
+$\Retr(U^\dagger\Sigma)$.
+\begin{itemize}
+\item[(i)] (\emph{value}) $\max\Retr(U^\dagger\Sigma)=M(\sigma)$ of
+Theorem~\ref{thm:gc-global} for $r=0$, and $=\sum_id_i$ for $r\ge1$
+(the constraint is slack: the kernel block absorbs the phase at no
+cost).
+\item[(ii)] (\emph{$r=0$: repeated singular values are harmless})
+If $\det\Sigma\neq0$ and we are not in the tie cases of (iv), the
+maximizer is \emph{unique}, and it is frame independent: at the
+maximizer every degenerate block of \eqref{eq:gc-blockM} is
+\emph{scalar}, $M_\alpha=e^{i\varphi_\alpha}\openone$, because by
+Theorem~\ref{thm:gc-global} the optimal configuration has at most one
+obtuse angle, located on the smallest singular value, which is
+automatically simple whenever the obtuse branch is active
+(Proposition~\ref{prop:gc-classify}); scalar blocks commute with the
+SVD ambiguity $A\to AQ$, $B\to BQ$ ($Q$ block unitary), so
+$\Omega=A\,M\,B^\dagger$ is independent of the chosen SVD.  This
+proves the assertion of transport\_sun.tex,
+\texttt{prop:sun-degenerate}, that repeated
+singular values do not obstruct well-definedness --- now including the
+case of a repeated \emph{smallest} value, where the obtuse branch
+never wins.
+\item[(iii)] (\emph{$r\ge1$}) $\mathcal O(\Sigma)
+=\{A\,(\openone_{N-r}\oplus V_0)\,B^\dagger:\ V_0\in\mathrm U(r),\
+\det V_0=e^{-i\delta}\}$, a torsor over $\SU r$: a single point iff
+$r=1$.  The set is independent of the SVD frames (a kernel reframing
+$A\to AQ_A$, $B\to BQ_B$ shifts $\delta$ by $\arg\det(Q_AQ_B^\dagger)$
+and reparametrizes the same set).
+\item[(iv)] (\emph{exact tie set}) Non-uniqueness occurs exactly on
+\begin{equation}
+  \mathcal T=\underbrace{\{\,r=0,\ \delta=\pi,\ R_0>1\,\}}_{\text{mirror
+  pair}}\ \cup\
+  \underbrace{\{\,r=0,\ \delta=\pi,\ N=2,\ d_1=d_2\,\}}_{\text{circle}}
+  \ \cup\ \underbrace{\{\,r\ge2\,\}}_{\text{torsor}} .
+  \label{eq:gc-ties}
+\end{equation}
+$\{\delta=\pi\}$ has real codimension $1$ in
+$M_N(\mathbb C)\setminus\{\det=0\}$ (it is $\arg\det\Sigma=\pi$, since
+$\det\Sigma=\det(AB^\dagger)\prod_id_i$); $\{r\ge1\}$ has real
+codimension $2$, and $\{r\ge2\}$ real codimension $8$.  All are closed
+null sets.
+\item[(v)] (\emph{continuity and selection}) The correspondence
+$\Sigma\mapsto\mathcal O(\Sigma)$ is upper hemicontinuous (the value
+is continuous and $\SU N$ compact), so at every $\Sigma_0$ with a
+unique maximizer --- including every point of the stratum $r=1$ ---
+\emph{any} selection $\Omega(\Sigma)$ converges to
+$\Omega(\Sigma_0)$ as $\Sigma\to\Sigma_0$, through arbitrary strata.
+In particular $\Omega$ extends continuously across $\{r=1\}$ even
+though $\delta(\Sigma)$ oscillates through all values near such a
+point.  The tie-broken selection ($\sgn(\pi):=+$, and for $r\ge2$ any
+fixed measurable choice of $V_0$) is measurable and equivariant under
+$\SU N\times\SU N$ (the tie set and the tie-break data are invariant).
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+(i) and the reduction: Lemma~\ref{lem:gc-blocks} turns the matrix
+problem into the torus problem with multiplicities (for $r\ge1$ the
+kernel block contributes nothing to the objective, and choosing all
+positive angles $0$ and $\det V_0=e^{-i\delta}$ attains
+$\sum_id_i$, which is the unconstrained-over-$\mathrm U(N)$ maximum,
+hence maximal here too).  (ii) By Theorem~\ref{thm:gc-global} the
+optimal eigenangle configuration has all angles equal within each
+block of equal $d_i$ (all acute angles with the common value
+$\arcsin(\lambda/d_\alpha)$; the obtuse angle, if present, occupies a
+simple block).  A block whose angles are all equal has
+$J_\alpha=\pm\openone$, hence $M_\alpha$ scalar; the sign
+$J_\alpha=-\openone$ (all angles obtuse in a block of size $\ge2$)
+never occurs at the optimum.  Scalar blocks give
+$AQ\,M\,Q^\dagger B^\dagger=A\,M\,B^\dagger$.  Uniqueness of the
+eigenangle configuration is Theorem~\ref{thm:gc-global}(i)-(ii), and
+for fixed angles the matrix $M$ is uniquely determined because the
+eigenprojections are forced (blocks scalar; the obtuse angle occupies
+the unique smallest-$d$ line).  (iii) is the $\lambda=0$, $J=+\openone$
+case of Lemma~\ref{lem:gc-blocks} (any $J_\alpha\neq\openone$ or any
+kernel configuration with $\Retr$-contribution below $m_\alpha$ loses
+value).  (iv) collects Theorem~\ref{thm:gc-global}(ii) and (iii); the
+codimensions: $\{\det\Sigma=0\}$ is a complex hypersurface (real
+codimension $2$), $\{\rank\le N-2\}$ is a determinantal variety of
+complex codimension $4$, and $\arg\det\Sigma=\pi$ is one real
+equation on the open set $\det\Sigma\neq0$.  (v) Upper
+hemicontinuity: if $\Sigma_n\to\Sigma_0$ and
+$U_n\in\mathcal O(\Sigma_n)$, any accumulation point $U_\infty$
+satisfies $\Retr(U_\infty^\dagger\Sigma_0)
+=\lim\max\Retr(\cdot^\dagger\Sigma_n)
+=\max\Retr(\cdot^\dagger\Sigma_0)$ by uniform convergence of the
+objectives on the compact $\SU N$; if $\mathcal O(\Sigma_0)$ is a
+single point, every accumulation point equals it.  Equivariance of
+the selection: $V\Sigma W^\dagger$ has SVD $(VA)D(WB)^\dagger$ with
+$\delta$ and $d$ unchanged, so the selected angles are unchanged and
+$\Omega\mapsto V\Omega W^\dagger$.
+\end{proof}
+
+\begin{remark}[what survives and what does not]
+\label{rem:gc-survives}
+On the degenerate strata: the maximum \emph{value} is continuous
+everywhere; the maximizer is unique and continuous strictly beyond
+what was previously claimed --- on all repeated-singular-value
+configurations with $\delta\neq\pi$ (this is the practically relevant
+case: a nearly ordered configuration has staple
+$\Sigma\approx c\,\Omega_0$ with all singular values nearly equal and
+$\delta\approx0$, where the maximizer is
+$\approx e^{-i\delta/N}AB^\dagger$ and perfectly stable), and on the
+entire corank-one part of $\{\det\Sigma=0\}$.  What does \emph{not}
+survive is uniqueness on the three components of
+\eqref{eq:gc-ties}: a mirror pair on $\{\delta=\pi,R_0>1\}$ (the cut
+of the phase map, the $\SU N$ analogue of the $\SU2$ antipode), a
+circle in the single exceptional $N=2$ case, and an $\SU r$-torsor on
+$\{r\ge2\}$.  A fixed measurable tie-break keeps the transport layer
+a well-defined bijection for every configuration, exactly as stated
+in transport\_sun.tex, \texttt{prop:sun-degenerate}; nothing stronger
+than measurability
+is available on $\mathcal T$, and nothing stronger is needed, because
+$\Omega_x$ enters the layer only as a frozen parameter.
+\end{remark}
+
+% ======================================================================
+\subsection{Gap C-r2a: the $\rho$-gate is $C^{1,1}$, and a.e.\
+differentiability suffices for exactness}
+\label{sec:gc-gate}
+
+Setting (transport\_su2.tex, the sections on boundary cases and on
+monotone profiles): per site,
+$u\in S^3$, staple $s\in\mathbb R^4$, $\rho=|s|$,
+$\omega=s/\rho$, pole angle $\theta=\angle(u,\omega)$, and the radial
+map
+\begin{equation}
+  \Phi(u,\omega,\psi)\;=\;\cos g(\theta;\psi)\,\omega
+  +\frac{\sin g(\theta;\psi)}{\sin\theta}\,
+  \bigl(u-\cos\theta\,\omega\bigr),
+  \label{eq:gc-radial}
+\end{equation}
+with a monotone profile $g(\cdot;\psi):[0,\pi]\to[0,\pi]$ depending on
+parameters $\psi$ in a compact set $\Psi\subset\mathbb R^p$,
+$0\in\Psi$.  The gated layer is
+\begin{equation}
+  T(u,s)=\Phi\bigl(u,\ s/|s|,\ h(|s|)\,\Theta(|s|)\bigr)\ \ (s\neq0),
+  \qquad T(u,0)=u,\qquad
+  h(\rho)=\frac{\rho^2}{\rho^2+\rho_0^2},
+  \label{eq:gc-gatedT}
+\end{equation}
+$\rho_0>0$, where $\Theta$ (the conditioner) is bounded with bounded
+Lipschitz derivative on compacts.  We assume of the profile family:
+\begin{itemize}
+\item[(P1)] $g(\theta;0)=\theta$ for all $\theta$ (raw parameters zero
+give the identity profile);
+\item[(P2)] $g(0;\psi)=0$, $g(\pi;\psi)=\pi$, and
+$\partial_\theta g>0$, for every $\psi\in\Psi$;
+\item[(P3)] $g$ is $C^1$ in $(\theta,\psi)$ jointly with Lipschitz
+first derivatives, uniformly for $\psi\in\Psi$.
+\end{itemize}
+The implemented rational-quadratic spline satisfies (P1)--(P3): raw
+parameters $0$ give uniform bins and unit derivatives, hence the
+identity [transport\_su2.tex, Sec.~\texttt{app:su2t-param};
+\texttt{su2/transport\_su2.py::\_rqs\_knots}]; monotonicity is
+structural for all parameter values; and the knot data depend
+smoothly on the raw parameters while $g$ is $C^1$ in $\theta$ across
+knots and $C^\infty$ inside bins, with second derivatives bounded on
+the compact parameter set enforced by the implementation's
+\texttt{min\_frac} and \texttt{dlog\_max} bounds.  The Fourier profile
+of transport\_su2.tex, Eq.~\texttt{eq:su2t-fourier}, is real analytic
+in
+$(\theta,\psi)$ and also satisfies (P1)--(P3).
+
+\begin{lemma}[joint regularity of the radial map]
+\label{lem:gc-phi}
+Under (P1)--(P3), $\Phi$ extends to a map
+$S^3\times S^3\times\Psi\to S^3$ which is $C^1$ with Lipschitz
+differential ($C^{1,1}$) jointly in all variables, and
+\begin{equation}
+  \Phi(u,\omega,0)=u,\qquad
+  \partial_u\Phi(u,\omega,0)=\mathrm{id},\qquad
+  \partial_\omega\Phi(u,\omega,0)=0 .
+  \label{eq:gc-phi0}
+\end{equation}
+Consequently there is $C<\infty$ with, for all $(u,\omega)$ and
+$\psi\in\Psi$,
+\begin{equation}
+  |\Phi(u,\omega,\psi)-u|\le C|\psi|,\qquad
+  \|\partial_{(u,\omega)}\Phi(u,\omega,\psi)-(\mathrm{id},0)\|\le
+  C|\psi|,\qquad \|\partial_\psi\Phi\|\le C .
+  \label{eq:gc-phibounds}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Away from the poles ($\theta$ bounded away from $\{0,\pi\}$),
+\eqref{eq:gc-radial} is an explicit composition of $C^{1,1}$
+functions of $(u,\omega,\psi)$ [$\theta=\arccos(u\cdot\omega)$ is
+real analytic there], so only the poles need care.  Fix $\omega$; in
+the normal chart $y=\theta\,\nu$ at the pole $\omega$
+[$u=\cos|y|\,\omega+\sin|y|\,\hat y$], the map is
+$f_\psi(y)=g(|y|;\psi)\,\hat y$, with differential
+\begin{equation}
+  Df_\psi(y)=\partial_\theta g(|y|;\psi)\,\hat y\hat y^{\!\top}
+  +\frac{g(|y|;\psi)}{|y|}\bigl(\openone-\hat y\hat y^{\!\top}\bigr)
+  \;\xrightarrow{\ y\to0\ }\;\partial_\theta g(0;\psi)\,\openone ,
+\end{equation}
+which is continuous in $(y,\psi)$ jointly, and Lipschitz because
+$\partial_\theta g$ is Lipschitz and
+$g(|y|)/|y|-\partial_\theta g(|y|)=O(|y|)$ with constant controlled by
+the Lipschitz constant of $\partial_\theta g$ (P3); the antipode is
+identical via $t=\pi-\theta$ using (P2).  Joint regularity in
+$\omega$ follows by writing
+$\Phi(u,\omega,\psi)=R_\omega\,\Phi(R_\omega^{-1}u,\omega_\star,\psi)$
+with a local $C^\infty$ family of rotations
+$R_\omega\in\SO4$, $R_\omega\omega_\star=\omega$ (a local section of
+$\SO4\to S^3$), which moves the $\omega$-dependence into the $u$-slot.
+(P1) gives $\Phi(\cdot,\cdot,0)=u$ identically, hence
+$\partial_u\Phi=\mathrm{id}$ and $\partial_\omega\Phi=0$ at $\psi=0$;
+the bounds \eqref{eq:gc-phibounds} then follow from the mean value
+inequality applied to the Lipschitz-continuous derivatives on the
+compact domain.
+\end{proof}
+
+\begin{theorem}[regularity of the gated layer, with sharp exponents]
+\label{thm:gc-gate}
+Under (P1)--(P3), with $h(\rho)=\rho^2/(\rho^2+\rho_0^2)$:
+\begin{itemize}
+\item[(i)] $T$ of \eqref{eq:gc-gatedT} is $C^1$ on
+$S^3\times\mathbb R^4$, with
+\begin{equation}
+  \partial_sT(u,0)=0,\qquad \partial_uT(u,0)=\mathrm{id},
+  \qquad
+  \|\partial_sT(u,s)\|\le C'\rho,\quad
+  \|\partial_uT(u,s)-\mathrm{id}\|\le C'\rho^2 ,
+  \label{eq:gc-gatebounds}
+\end{equation}
+and $DT$ is Lipschitz: $T\in C^{1,1}$.  Away from $\{s=0\}$, $T$ is
+exactly as smooth as the profile family ($C^{1,1}$ for the spline,
+real analytic for the Fourier profile).
+\item[(ii)] The exponent is sharp downward: for any gate $\hat h$ with
+$\hat h(\rho)/\rho\to c_0\neq0$ (e.g.\ $\rho/(\rho+\rho_0)$) there are
+admissible profiles for which $T$ is \emph{not differentiable} at
+$s=0$.  Specifically, for
+$g(\theta;\psi)=\theta+\psi\sin2\theta$ the one-sided directional
+derivative of $T(u,\cdot)$ at $0$ along the ray $\omega$ is
+$c_0\,q_2(\omega)$ with
+$q_2(\omega)=2(u\cdot\omega)\bigl[(u\cdot\omega)u-\omega\bigr]$,
+which is \emph{even} in $\omega$ and nonzero, contradicting the
+linearity a derivative would impose.  (The first Fourier mode
+$\sin\theta$ alone is exceptional: its ray derivative
+$(u\cdot\omega)u-\omega$ is linear in $\omega$, so a test using only
+that mode would falsely pass.)
+\item[(iii)] The exponent is sharp upward: with the $\rho^2$-gate and
+any profile whose deviation contains the mode $\sin\theta$ with
+nonzero coefficient (the generic case), $T$ is \emph{not} $C^2$ at
+$s=0$: the one-sided second differences
+$[T(u,2t\omega)-2T(u,t\omega)+u]/t^2$ converge to
+$(2/\rho_0^2)\,\Xi(\omega)$, where $\Xi$ contains the odd term
+$(u\cdot\omega)u-\omega$; a $C^2$ map with $DT(0)=0$ would give the
+even limit $D^2T(0)[\omega,\omega]$.  Hence $C^{1,1}$ is the exact
+class.
+\item[(iv)] More generally, $\hat h(\rho)=O(\rho^{1+\alpha})$ with
+$\hat h'(\rho)=O(\rho^{\alpha})$, $0<\alpha\le1$, yields
+$T\in C^{1,\alpha}$; the implemented gate is the case $\alpha=1$.
+Gates that are rational in $\rho^2$ (as the implemented one) are in
+addition real analytic functions of $s$ itself, since
+$\rho^2=|s|^2$; odd powers of $\rho$ are not even smooth in $s$ at
+$0$.
+\item[(v)] On the configuration space: each checkerboard substep
+$u\mapsto\bigl(T(u_x,s_x(u_{\rm frozen}))\bigr)_{x\ \rm active}$ is a
+$C^{1,1}$ map of $(S^3)^{\Lambda}$ (composition with the linear staple
+map), and it is a bijection with $C^{1,1}$ inverse: bijectivity is
+(P2) per site for every parameter value, and the inverse substep is
+the same construction with the profile $g^{-1}(\cdot;\psi)$, which
+satisfies (P1)--(P3) whenever $g$ does.  Hence the gated layer is a
+$C^1$ diffeomorphism of the configuration manifold, $C^{1,1}$ with
+all constants uniform.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+(i) Differentiability at $s=0$ with the stated derivative is direct:
+$|T(u,s)-u|\le C|\psi(s)|\le C\|\Theta\|_\infty\,h(\rho)
+=O(\rho^2)=o(\rho)$ by \eqref{eq:gc-phibounds}, where
+$\psi(s)=h(|s|)\Theta(|s|)$.  For $s\neq0$, the chain rule and
+$\|\partial_s\omega\|=1/\rho$ (tangential projector over $\rho$),
+$|\psi|\le Ch(\rho)\le C\rho^2/\rho_0^2$,
+$|\psi'(\rho)|\le|h'|\,\|\Theta\|_\infty+h\|\Theta'\|_\infty\le
+C\rho$ give
+\begin{equation}
+  \|\partial_sT\|\le
+  \underbrace{\|\partial_\omega\Phi\|}_{\le C|\psi|\,\le\,C\rho^2}
+  \cdot\frac1\rho
+  \;+\;\underbrace{\|\partial_\psi\Phi\|}_{\le C}\cdot|\psi'(\rho)|
+  \;\le\;C'\rho\ \longrightarrow\ 0 ,
+\end{equation}
+and similarly
+$\|\partial_uT-\mathrm{id}\|\le C|\psi|\le C'\rho^2$: $DT$ is
+continuous at $\{s=0\}$ with the limit \eqref{eq:gc-gatebounds}, so
+$T\in C^1$.  For the Lipschitz property of $DT$ near the stratum,
+second derivatives on $0<\rho<1$ are bounded: every term is of the
+schematic form
+$\partial^2\Phi\cdot(\partial\omega)^2\sim|\psi|/\rho^2=O(1)$,
+$\partial\Phi\cdot\partial^2\omega\sim|\psi|/\rho^2=O(1)$,
+$\partial^2\Phi\cdot\partial\omega\cdot\psi'\sim\rho\cdot(1/\rho)
+=O(1)$, or $\partial\Phi\cdot\psi''=O(1)$, using
+\eqref{eq:gc-phibounds}, $\|\partial^2\omega\|\le C/\rho^2$, and the
+$C^{1,1}$ bounds of Lemma~\ref{lem:gc-phi} (second derivatives of
+$\Phi$ exist a.e.\ with the Lipschitz constants as bounds).  Given
+$s_1,s_2$ with $\rho_1\le\rho_2$: if $|s_1-s_2|\ge\rho_2/2$ then
+$\|DT(s_1)-DT(s_2)\|\le C'(\rho_1+\rho_2)\le6C'|s_1-s_2|$ by
+\eqref{eq:gc-gatebounds}; otherwise the segment $[s_1,s_2]$ stays in
+$\{\rho\ge\rho_2/2\}$ and the a.e.\ second-derivative bound integrates
+to $\|DT(s_1)-DT(s_2)\|\le C''|s_1-s_2|$.
+(ii) With $\hat h(\rho)=c_0\rho+o(\rho)$ and
+$g(\theta;\psi)=\theta+\psi\sin2\theta$:
+$T(u,t\omega)-u=\hat h(t)\sin2\theta_\omega\,e(\omega)+O(\hat h^2)$
+where $e(\omega)$ is the unit tangent at $u$ toward decreasing pole
+distance; a short computation gives
+$\sin2\theta_\omega\,e(\omega)
+=2(u\cdot\omega)[(u\cdot\omega)u-\omega]=q_2(\omega)$, even in
+$\omega$ and nonzero for generic $(u,\omega)$.  One-sided ray
+derivatives are then $c_0q_2(\omega)$; a derivative $L$ would force
+$q_2(-\omega)=-q_2(\omega)$.
+(iii) $T(u,t\omega)-u=h(t)\,\Xi(\omega)+O(t^4)$ with
+$h(t)=t^2/\rho_0^2+O(t^4)$ and
+$\Xi(\omega)=C_1[(u\cdot\omega)u-\omega]+C_2q_2(\omega)+\cdots$ the
+unit-parameter profile deviation; hence
+$[T(u,2t\omega)-2T(u,t\omega)+u]/t^2\to(2/\rho_0^2)\Xi(\omega)$.  For
+a $C^2$ map with $T(u,0)=u$, $\partial_sT(u,0)=0$, Taylor gives the
+limit $D^2T[\omega,\omega]$, even in $\omega$; $C_1\neq0$ makes
+$\Xi$ not even.
+(iv) Repeat the bounds in (i) with $h\to\hat h$; $DT=O(\rho^\alpha)$,
+and the two-point estimate of (i) gives the H\"older seminorm.
+(v) The staple $s_x$ is a linear (hence $C^\omega$) function of the
+frozen sublattice, the active sites decouple, and compositions and
+inverses of $C^{1,1}$ maps with uniformly invertible differentials
+are $C^{1,1}$; bijectivity per site holds for each fixed staple by
+(P2), and the inverse profile of a rational-quadratic spline is again
+piecewise rational with the same knot data
+[transport\_su2.tex, Eq.~\texttt{eq:su2t-rqs-inverse}], satisfying
+(P1)--(P3) with comparable
+constants.  Invertibility of $DT$ everywhere follows from
+$J=\partial_\theta g\,(\sin g/\sin\theta)^2>0$ at gated parameters
+and $DT\to\mathrm{id}$ at the stratum.
+\end{proof}
+
+Thus the scaling argument of transport\_su2.tex
+(``$h=O(\rho^2)$ against $\|\partial\omega/\partial s\|=O(\rho^{-1})$'')
+was correct in substance; the content added here is:
+the \emph{composite} extends even though $\omega(s)$ has no limit at
+$s=0$ (the proof never extends the factors); the precise class is
+$C^{1,1}$, on all of configuration space, and it is sharp in both
+directions (ii)--(iii); and the gate exponent $2$ is the smallest
+integer exponent that works, while any exponent $>1$ gives $C^1$.
+
+It remains to decide whether $C^1$ was needed at all.
+
+\begin{proposition}[change of variables under locally bi-Lipschitz
+bijections]
+\label{prop:gc-cov}
+Let $(\mathcal X,g)$ be a compact $C^\infty$ Riemannian manifold with
+volume measure $\mu$, and let $T:\mathcal X\to\mathcal X$ be a
+bijection such that $T$ and $T^{-1}$ are Lipschitz.  Then $DT$ exists
+$\mu$-a.e.\ (Rademacher), the Jacobian $J_T=|\det DT|$ satisfies
+$0<c\le J_T\le C<\infty$ a.e., and for every $f\in L^1(\mu)$
+\begin{equation}
+  \int_{\mathcal X} f\bigl(T(x)\bigr)\,J_T(x)\,d\mu(x)
+  \;=\;\int_{\mathcal X} f\,d\mu .
+  \label{eq:gc-cov}
+\end{equation}
+The same holds piecewise: if $\mathcal X=\bigcup_{k}A_k\cup\mathcal N$
+with $A_k$ finitely or countably many disjoint open sets, $\mathcal N$
+$\mu$-null, and $T$ restricted to each $A_k$ is a bi-Lipschitz
+homeomorphism onto its image, the images being disjoint up to a null
+set, then \eqref{eq:gc-cov} holds with $J_T$ defined a.e.\ on each
+piece.
+\end{proposition}
+
+\begin{proof}
+Fix a finite atlas and a subordinate partition of $\mathcal X$ into
+Borel sets $B_i$, each contained in a chart domain with
+$T(B_i)$ contained in a chart domain (refine using Lipschitz
+continuity and compactness).  In charts, $T$ is a Lipschitz injection
+of a bounded subset of $\mathbb R^d$; Rademacher's theorem and the
+area formula with the change-of-variables corollary
+[\cite{EvansGariepy2015}, Secs.~3.1--3.3] give, for Borel
+$E\subseteq B_i$ and bounded Borel $f$,
+$\int_E (f\circ T)\,J^{\rm chart}_T\,dx=\int_{T(E)}f\,dy$ with
+multiplicity one by injectivity.  The Riemannian volume in a chart is
+$\sqrt{\det g}\,dx$, and the intrinsic Jacobian is
+$J_T=J^{\rm chart}_T\cdot
+(\sqrt{\det g}\circ T)/\sqrt{\det g}$, so the chart identity is
+exactly \eqref{eq:gc-cov} restricted to $E$; summing over the
+partition and using bijectivity of $T$ (the images $T(B_i)$ partition
+$\mathcal X$) proves \eqref{eq:gc-cov} for bounded $f$, then for
+$f\in L^1$ by monotone convergence.  The two-sided Lipschitz bounds
+give $c\le J_T\le C$: $|DTv|\ge\mathrm{Lip}(T^{-1})^{-1}|v|$ at every
+point of differentiability.  The piecewise statement follows by
+applying the argument on each $A_k$ and summing; the null sets
+$\mathcal N$, $\partial A_k$ carry no $\mu$-mass on either side.
+\end{proof}
+
+\begin{corollary}[what the generalized-work identity actually needs]
+\label{cor:gc-work}
+The one-step SNF identity and the fluctuation relations of Jarzynski
+and Crooks [transport\_su2.tex, Eq.~\texttt{eq:su2t-work}], and the
+corresponding statement for
+$\SU N$ [transport\_sun.tex, Sec.~\texttt{sec:sun-cutlocus}, ``Does
+freezing the far region sacrifice exactness?''] hold for any
+deterministic layer that is a
+bijection of the configuration space and locally bi-Lipschitz
+together with its inverse, with $\log J$ defined a.e.\ and entering
+the work with coefficient one: in the average
+$\int dx\,p(x)e^{-\Delta W(x)}K(y|T(x))$ substitute
+\eqref{eq:gc-cov}.  \emph{Almost-everywhere differentiability
+therefore suffices for exactness; $C^1$ was never required.}  This
+proves the assertion used at E11 and in transport\_su2.tex,
+Sec.~``Vanishing staple'', convention (ii): the hard cutoff
+($T=\mathrm{id}$ on $\{\rho<\varepsilon_\rho\}$, the gated map
+outside) is a piecewise bi-Lipschitz bijection in the sense of
+Proposition~\ref{prop:gc-cov} and is exact, discontinuity
+notwithstanding.  What the gate's $C^{1,1}$ regularity
+(Theorem~\ref{thm:gc-gate}) buys is not exactness but boundedness and
+continuity of $\log J$ across the stratum --- with the gate,
+$\log J=O(\rho^2)$ sitewise --- which is what keeps the work variance
+finite and the training gradients stable; this sharpens, and confirms,
+the division of labor stated in transport\_sun.tex
+(``$C^1$ matching is needed not for exactness but to keep $\log J$
+bounded and continuous'').
+\end{corollary}
+
+The gap C-r2a therefore splits and closes on both halves: the
+$C^1$ continuation holds (indeed $C^{1,1}$, sharply), \emph{and} it
+was not needed for exactness, only for regularity of the work.  The
+implementation detail that the code forces the identity for
+$\rho<10^{-12}$ introduces, relative to the gated map, a jump of size
+$O(h(10^{-12}))=O(10^{-24})\|\Theta\|_\infty$ --- covered by the
+piecewise proposition, and five orders of magnitude below double
+rounding at unit scale.
+
+% ======================================================================
+\subsection{Gap A22: ergodicity of the embedded-cluster update}
+\label{sec:gc-ergodic}
+
+We prove ergodicity for the single-cluster update of
+cluster\_obstruction.tex, \texttt{thm:su2algo} [the $\SU2$ algorithm;
+by \texttt{lem:su2o4} there it is the $\Or4$ model at coupling
+$2\beta$], in the
+generality of the $\Or n$ model.  Let $\Lambda$ be a finite connected
+graph with maximum degree $\Delta$ (the $L\times L$ torus has
+$\Delta=4$), state space
+$\mathcal S=(S^{n-1})^{\Lambda}$ with the product uniform probability
+measure $\nu$, Gibbs measure
+$\pi\propto e^{\beta J\sum_{\langle xy\rangle}u_x\cdot u_y}\,\nu$,
+$0\le\beta J<\infty$.  One update: draw $r$ uniformly on $S^{n-1}$
+and a seed $x_0$ uniformly on $\Lambda$; grow a cluster $C\ni x_0$
+with bond activation probabilities
+$p_{xy}=1-\exp\bigl(\min[0,-2\beta J(r\cdot u_x)(r\cdot u_y)]\bigr)$;
+reflect $u_x\mapsto R_ru_x=u_x-2(r\cdot u_x)r$ for $x\in C$.  Call
+the transition kernel $P$.  Detailed balance of $P$ with respect to
+$\pi$ is Proposition~2 of cluster\_obstruction.tex and is not
+repeated.  For the $\SU2$ chiral normalization
+$S=-\beta\sum\Retr(U_x^\dagger U_y)$, substitute $\beta J\to2\beta$
+below; drawing $R\in\SU2$ from Haar measure is the same as drawing
+the unit vector $r=R/\sqrt2$ uniformly on $S^3$.
+
+\begin{lemma}[the reflected-spin kernel has a density bounded below]
+\label{lem:gc-reflect}
+Fix $u\in S^{n-1}$, $n\ge2$, and let $r$ be uniform on $S^{n-1}$.
+The law of $u'=R_ru$ is absolutely continuous with respect to the
+uniform probability measure on $S^{n-1}$, with density
+\begin{equation}
+  f(u'\,|\,u)\;=\;\bigl(2\sin(\vartheta/2)\bigr)^{-(n-2)}
+  \;=\;|u'-u|^{-(n-2)},
+  \qquad \cos\vartheta=u\cdot u' ,
+  \label{eq:gc-refldens}
+\end{equation}
+(normalization constant exactly $1$).  In particular
+$f\ge2^{-(n-2)}$ everywhere; for $n=2$ the reflected spin is exactly
+uniform, and for the $\SU2$ case $n=4$,
+$f=\bigl(4\sin^2(\vartheta/2)\bigr)^{-1}\ge\tfrac14$.
+\end{lemma}
+
+\begin{proof}
+Write $t=r\cdot u$; for uniform $r$, $t$ has density proportional to
+$(1-t^2)^{(n-3)/2}$ on $[-1,1]$, and conditionally on $t$ the
+component of $r$ orthogonal to $u$ is uniform on the unit sphere of
+$u^\perp$.  From $u'=u-2tr$: $\cos\vartheta=u\cdot u'=1-2t^2$, and
+the direction of $u'-\cos\vartheta\,u$ is uniform on the
+$(n-2)$-sphere of $u^\perp$; so the law of $u'$ is rotation invariant
+about $u$ and it suffices to compute the $\vartheta$-marginal.  From
+$|t|=\sin(\vartheta/2)$, $\sqrt{1-t^2}=\cos(\vartheta/2)$,
+$dt=\tfrac12\cos(\vartheta/2)\,d\vartheta$ on each of the two
+branches $t=\pm\sin(\vartheta/2)$:
+\begin{equation}
+  p(\vartheta)\,d\vartheta
+  \;\propto\;2\,\cos^{n-3}(\vartheta/2)\cdot
+  \tfrac12\cos(\vartheta/2)\,d\vartheta
+  \;=\;\cos^{n-2}(\vartheta/2)\,d\vartheta ,
+\end{equation}
+while the uniform measure has $\vartheta$-marginal
+$\propto\sin^{n-2}\vartheta
+=\bigl(2\sin(\vartheta/2)\cos(\vartheta/2)\bigr)^{n-2}$.  The ratio is
+$(2\sin(\vartheta/2))^{-(n-2)}$, and the two normalizations coincide
+because
+$\int_0^\pi\cos^{n-2}(\vartheta/2)\,d\vartheta
+=2\int_0^{\pi/2}\cos^{n-2}\!\varphi\,d\varphi
+=\int_0^{\pi}\sin^{n-2}\vartheta\,d\vartheta$; hence the constant is
+$1$.  The minimum of \eqref{eq:gc-refldens} is at $\vartheta=\pi$,
+value $2^{-(n-2)}$.
+\end{proof}
+
+\begin{lemma}[uniform singleton bound]
+\label{lem:gc-singleton}
+For every configuration $u$, every direction $r$, and every seed
+$x_0$,
+\begin{equation}
+  \Pr\bigl(C=\{x_0\}\ \big|\ r,u\bigr)
+  =\prod_{y\sim x_0}\bigl(1-p_{x_0y}\bigr)
+  \;\ge\;e^{-2\beta J\Delta}\;=:\;\delta\;>\;0 ,
+  \label{eq:gc-singleton}
+\end{equation}
+since each factor is
+$\exp(-2\beta J\max[0,(r\cdot u_{x_0})(r\cdot u_y)])\ge
+e^{-2\beta J}$.
+\end{lemma}
+
+\begin{theorem}[Doeblin minorization: the whole space is small]
+\label{thm:gc-minorization}
+Let $m=|\Lambda|$.  For every $u\in\mathcal S$ and every measurable
+$A\subseteq\mathcal S$,
+\begin{equation}
+  P^m(u,A)\;\ge\;\varepsilon\,\nu(A),
+  \qquad
+  \varepsilon=\Bigl(\frac{\delta\,2^{-(n-2)}}{|\Lambda|}\Bigr)^{\!m}
+  \;>\;0 .
+  \label{eq:gc-minorization}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Enumerate the sites $v_1,\dots,v_m$ and force the event that step
+$k$ seeds at $v_k$ (probability $1/|\Lambda|$) and grows the
+singleton cluster $\{v_k\}$.  Conditionally on the past and on the
+direction $r_k$, the singleton probability is bounded below by
+$\delta$ \emph{uniformly in $r_k$ and in the current configuration}
+(Lemma~\ref{lem:gc-singleton}); hence for any measurable
+$A_k\subseteq S^{n-1}$,
+\begin{align}
+  \Pr\bigl(C_k=\{v_k\},\ R_{r_k}u_{v_k}\in A_k\ \big|\ \text{past}\bigr)
+  &=\mathbb E_{r_k}\!\bigl[\Pr(C_k=\{v_k\}\,|\,r_k)\,
+  \openone_{R_{r_k}u_{v_k}\in A_k}\bigr]\notag\\
+  &\ge\delta\,\Pr\nolimits_{r_k}\!\bigl(R_{r_k}u_{v_k}\in A_k\bigr)
+  \;\ge\;\delta\,2^{-(n-2)}\,\mathrm{Unif}(A_k)
+\end{align}
+by Lemma~\ref{lem:gc-reflect}, uniformly in the current value
+$u_{v_k}$ (which on this event is still the initial one, but no such
+information is used).  On the forced event, site $v_k$ is refreshed at
+step $k$ and untouched afterwards, so the conditional bounds
+multiply over $k=1,\dots,m$ and dominate the product measure:
+\eqref{eq:gc-minorization}.
+\end{proof}
+
+\begin{corollary}[Harris recurrence, aperiodicity, uniform
+ergodicity]
+\label{cor:gc-uniform}
+The chain is $\nu$-irreducible and aperiodic; $\pi$ is its unique
+invariant probability measure; the chain is Harris recurrent; and it
+is \emph{uniformly ergodic}:
+\begin{equation}
+  \sup_{u\in\mathcal S}\ \bigl\|P^k(u,\cdot)-\pi\bigr\|_{\rm TV}
+  \;\le\;(1-\varepsilon)^{\lfloor k/m\rfloor}
+  \qquad\text{for all }k\ge0 .
+  \label{eq:gc-uniform}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Invariance of $\pi$ is detailed balance
+[cluster\_obstruction.tex, \texttt{prop:validity}] summed over seeds
+and directions.
+Equation~\eqref{eq:gc-minorization} says the entire state space is a
+small set with minorizing measure $\nu$; this is precisely the
+characterization of uniform ergodicity
+[\cite{MeynTweedie2009}, Ch.~16, Sec.~16.2].  Self-contained
+argument: write $P^m=\varepsilon\nu+(1-\varepsilon)Q$ with $Q$ a
+Markov kernel; running two copies (one from $u$, one from $\pi$) and,
+in each block of $m$ steps, drawing from the common component $\nu$
+with probability $\varepsilon$ simultaneously for both, couples them
+with probability $\varepsilon$ per block, whence
+\eqref{eq:gc-uniform} by the coupling inequality.  Convergence from
+every state forces uniqueness of the invariant measure and Harris
+recurrence (every set of positive $\nu$-measure is reached from
+everywhere with probability one); aperiodicity follows since
+$P^{m+j}(u,\cdot)\ge\varepsilon\nu$ for every $j\ge0$, which is
+incompatible with a nontrivial cyclic decomposition.
+\end{proof}
+
+\begin{remark}[the uniform direction is what supplies irreducibility]
+\label{rem:gc-fixedr}
+For a \emph{fixed} direction $r$ the chain is maximally reducible:
+each spin can only visit the two-point set $\{u_x,R_ru_x\}$, so the
+orbit of any initial configuration is finite (at most $2^{|\Lambda|}$
+points), and any function of the invariants
+$\{(r\cdot u_x)^2,\,u_x-(r\cdot u_x)r\}_{x}$ is conserved.  This is
+the precise content of the remark in cluster\_obstruction.tex that a
+full-support direction law is needed: Lemma~\ref{lem:gc-reflect}
+quantifies exactly how the $r$-average converts the two-point fixed-$r$
+kernel into a kernel with a density bounded below, which is the
+engine of Theorem~\ref{thm:gc-minorization}.  Two free
+generalizations: any seed law with minimal probability
+$q_{\min}>0$ works ($1/|\Lambda|\to q_{\min}$ in $\varepsilon$), and
+composing the cluster update with any other $\pi$-invariant kernels
+(e.g.\ local Metropolis interleaves) preserves
+\eqref{eq:gc-minorization} in the form
+$P_{\rm other}P^m\ge\varepsilon\nu$, hence preserves all conclusions.
+\end{remark}
+
+\begin{remark}[what is and is not claimed]
+\label{rem:gc-nonquant}
+$\varepsilon$ in \eqref{eq:gc-minorization} is astronomically small
+($e^{-cV\beta J}$-sized): Corollary~\ref{cor:gc-uniform} is a
+\emph{correctness} statement (the chain has no invariant set, no
+periodicity, and converges from every initial condition), not a
+mixing-time estimate; the observed fast mixing of the Wolff chain is
+a separate, empirical (and at criticality conjectural) matter.  This
+is the honest closure of A22: ergodicity is proved; efficiency is
+not, and is not claimed.
+\end{remark}
+
+% ======================================================================
+\subsection{Gap A21: a short self-contained proof for the
+$\CP{N-1}$ ladder entry}
+\label{sec:gc-cpn}
+
+The ladder entry [cluster\_obstruction.tex, \texttt{cor:ladder}] cited
+CEPS \cite{CEPS1993} for the fact that no involutive isometry of
+$\CP{N-1}$, $N\ge3$, has a codimension-one fixed manifold.  By the
+master criterion [cluster\_obstruction.tex, \texttt{thm:master}(b)],
+it
+suffices that the target admits no closed totally geodesic
+hypersurface.  That statement has a five-line proof from the Codazzi
+equation, so the ladder entry can indeed be made self-contained; the
+classification machinery (Wigner's theorem for the isometry group,
+CEPS Sec.~3.1) is not needed for the no-go.
+
+\begin{theorem}[no totally geodesic real hypersurface in
+$\CP{n}$, $n\ge2$]
+\label{thm:gc-cpn}
+Let $\CP{n}$ carry the Fubini--Study metric ($n\ge2$) and let
+$M\subset\CP{n}$ be a totally geodesic $C^2$ hypersurface (real
+codimension $1$), even just locally.  Then $M$ is empty.
+For $n=1$, $\CP1$ is a round $2$-sphere and its great circles are
+totally geodesic hypersurfaces: the dichotomy is sharp.
+\end{theorem}
+
+\begin{proof}
+Suppose $p\in M$, with unit normal $\xi$ and complex structure $J$.
+The Fubini--Study curvature tensor is that of constant holomorphic
+sectional curvature $c>0$
+[\cite{KobayashiNomizu1969}, Ch.~IX, Prop.~7.3]:
+\begin{equation}
+  R(X,Y,Z,W)=\tfrac{c}{4}\bigl[
+  g(X,W)g(Y,Z)-g(X,Z)g(Y,W)
+  +g(X,JW)g(Y,JZ)-g(X,JZ)g(Y,JW)+2\,g(X,JY)g(W,JZ)\bigr].
+  \label{eq:gc-fscurv}
+\end{equation}
+Total geodesy means the second fundamental form vanishes near $p$,
+so the Codazzi equation gives $R(X,Y,Z,\xi)=0$ for all
+$X,Y,Z\in T_pM=\xi^\perp$.  Put $V=J\xi$; then $V\in T_pM$
+($g(J\xi,\xi)=0$), and $JV=-\xi$.  Insert $W=\xi$ and
+$X=V$, $Y,Z\in\mathcal D:=\{\xi,V\}^\perp$ into
+\eqref{eq:gc-fscurv}.  The first two terms vanish because
+$g(V,\xi)=g(Y,\xi)=0$; the fourth term carries the factor
+$g(Y,J\xi)=g(Y,V)=0$; the fifth carries
+$g(V,JY)=-g(JV,Y)=g(\xi,Y)=0$.  What survives is the third term:
+\begin{equation}
+  0=R(V,Y,Z,\xi)=\tfrac{c}{4}\,g(V,J\xi)\,g(Y,JZ)
+  =\tfrac{c}{4}\,g(Y,JZ)
+  \qquad\text{for all }Y,Z\in\mathcal D ,
+\end{equation}
+using $g(V,J\xi)=g(V,V)=1$.  But $\mathcal D$ is
+$J$-invariant ($J$ preserves ${\rm span}\{\xi,V\}$ and is an
+isometry), and $\dim_{\mathbb R}\mathcal D=2n-2\ge2$; choosing
+$Z=JY$ with $Y\in\mathcal D\setminus\{0\}$ gives
+$g(Y,J^2Y)=-|Y|^2\neq0$, a contradiction.
+\end{proof}
+
+\begin{corollary}[self-contained ladder entry]
+\label{cor:gc-ladder}
+For $N\ge3$ no admissible involution of any spanning embedding of
+$\CP{N-1}$ whose Gram function reproduces the standard
+$\CP{N-1}$ action is FK-compatible; the embedded-cluster update
+exists but has no Fortuin--Kasteleyn structure.  Indeed the standard
+projector embedding $z\mapsto P=zz^\dagger$ has
+$\langle P_x,P_y\rangle=|z_x^\dagger z_y|^2$ and is equivariant under
+the transitive $\mathrm{PSU}(N)$ action, whose isotropy representation
+on the tangent space $\mathbb C^{N-1}$ is irreducible over
+$\mathbb R$; hence the induced metric is $\mathrm{PSU}(N)$-invariant
+and therefore a positive multiple of the Fubini--Study metric, and
+any other embedding with the same Gram function induces the same
+metric by polarization.  A totally geodesic hypersurface for a metric
+is one for any positive multiple, so Theorem~\ref{thm:gc-cpn} applies
+and \texttt{thm:master}(b) of cluster\_obstruction.tex concludes.  The
+CEPS citation remains as the origin of the classification (their
+result is stronger: they list all involutive isometries); it is no
+longer load-bearing for the no-go.  $\CP1=S^2$ escapes through
+$n=1$, consistent with the $\Or3$ entry of the ladder.
+\end{corollary}
+
+\begin{remark}
+The same Codazzi computation, applied to the bi-invariant curvature
+tensor of a compact group [cluster\_obstruction.tex,
+\texttt{lem:geometry}], is the entry point of the group-manifold
+argument of the next subsection; the two no-gos
+(for $\SU{N\ge3}$ and for $\CP{N-1\ge2}$) are both instances of
+``no hyperplane of the tangent space is curvature invariant''.
+\end{remark}
+
+% ======================================================================
+\subsection{Gap A19: the Hurwitz framing, settled}
+\label{sec:gc-hurwitz}
+
+The question: is the observation ``$\mathrm{span}_{\mathbb R}\SU2
+=\mathbb H$ is a normed division algebra, and $S^1$, $S^3$ are the
+only positive-dimensional spheres that are groups'' (a) the actual
+mechanism, giving an independent second proof of the obstruction via
+Hurwitz's theorem, (b) a corollary of the geometric argument, or
+(c) decoration to be dropped?  The precise answer is a sharpened form
+of (b), and it comes with a genuine bonus: the geometric no-go
+\emph{does} have a second, classification-free proof, but its engine
+is the Jacobi identity (through the ideal argument below), not the
+Hurwitz theorem; the division-algebra statement is an exact
+equivalence at the endpoint, correct to keep as a remark, and
+misleading if presented as an independent route.
+
+\begin{theorem}[reflection hypersurfaces in compact simple groups;
+classification free]
+\label{thm:gc-simple}
+Let $G$ be a compact connected simple Lie group with a bi-invariant
+metric, $\mathfrak g$ its Lie algebra.  The following are equivalent.
+\begin{itemize}
+\item[(i)] Some (equivalently, every) point of $G$ lies on a totally
+geodesic hypersurface.
+\item[(ii)] Some hyperplane $\mathfrak h\subset\mathfrak g$ is a Lie
+triple system:
+$[[\mathfrak h,\mathfrak h],\mathfrak h]\subseteq\mathfrak h$.
+\item[(iii)] $\dim\mathfrak g=3$.
+\item[(iv)] $\mathfrak g\cong\su2$ (i.e.\ $G$ is $\SU2$ or $\SO3$).
+\item[(v)] The bi-invariant metric has constant sectional curvature.
+\item[(vi)] Some multiple of the Lie bracket extends to a normed
+division algebra structure on $\mathbb R\oplus\mathfrak g$ with unit
+$\mathbb R$ and imaginary part $\mathfrak g$, the commutator of which
+is the bracket.
+\end{itemize}
+\end{theorem}
+
+\begin{proof}
+(i)$\Rightarrow$(ii): translate the hypersurface to the identity;
+vanishing second fundamental form plus the Codazzi equation give
+curvature invariance of the tangent hyperplane
+$\mathfrak h$, and with $R(X,Y)Z=-\tfrac14[[X,Y],Z]$
+[cluster\_obstruction.tex, \texttt{lem:geometry}] this is (ii); this
+is the route
+already used there.
+
+(ii)$\Rightarrow$(iii) (\emph{the ideal argument; new}):  Write
+$\mathfrak h=\xi^\perp$, $\xi\neq0$, with respect to an ad-invariant
+inner product.  Curvature invariance reads
+$\langle[[X,Y],Z],\xi\rangle=\langle[X,Y],[Z,\xi]\rangle=0$ for all
+$X,Y,Z\in\mathfrak h$, i.e.
+\begin{equation}
+  [\mathfrak h,\mathfrak h]\ \perp\ W,
+  \qquad W:=[\mathfrak h,\xi]=\im\ad_\xi
+  \label{eq:gc-lts}
+\end{equation}
+(the last equality because $\ad_\xi\xi=0$).  First, $W\perp\xi$ by
+invariance ($\langle[Z,\xi],\xi\rangle=\langle Z,[\xi,\xi]\rangle=0$),
+so $W\subseteq\mathfrak h$.  Next, \eqref{eq:gc-lts} upgrades to
+\begin{equation}
+  [\mathfrak h,W]\subseteq\mathbb R\xi :
+  \qquad
+  \langle[Y,w],X\rangle=-\langle[Y,X],w\rangle=0
+  \quad\text{for }X,Y\in\mathfrak h,\ w\in W .
+  \label{eq:gc-hW}
+\end{equation}
+Also $[\xi,W]\subseteq\im\ad_\xi=W$.  Therefore
+$\mathbb R\xi\oplus W$ is an \emph{ideal} of $\mathfrak g$:
+\begin{equation}
+  [\mathfrak g,\mathbb R\xi\oplus W]
+  =[\mathfrak h,\xi]+[\mathfrak h,W]+[\xi,W]
+  \subseteq W+\mathbb R\xi+W .
+\end{equation}
+$W\neq0$ (otherwise $\xi$ is central in a simple algebra), so
+simplicity forces $\mathfrak g=\mathbb R\xi\oplus W$ and
+$\mathfrak h=W$.  Now $[W,W]\subseteq\mathbb R\xi$ by
+\eqref{eq:gc-hW}; write $[w_1,w_2]=\omega(w_1,w_2)\,\xi$ with
+$\omega$ antisymmetric, and let $A=\ad_\xi|_W$, which is
+skew-symmetric and \emph{invertible} on $W$ (its kernel is
+$\mathfrak z(\xi)\cap W=W^\perp\cap W=0$, since
+$\ker\ad_\xi=(\im\ad_\xi)^\perp$ for a skew map).  The Jacobi
+identity on $w_1,w_2,w_3\in W$ gives
+\begin{equation}
+  \omega(w_1,w_2)\,Aw_3+\omega(w_2,w_3)\,Aw_1+\omega(w_3,w_1)\,Aw_2=0,
+\end{equation}
+and applying $A^{-1}$, the same relation without $A$.  If
+$\dim W\ge3$, evaluating on any linearly independent triple forces
+$\omega\equiv0$, i.e.\ $[W,W]=0$; but then
+$[\mathfrak g,\mathfrak g]=[\xi,W]+[W,W]=W\subsetneq\mathfrak g$,
+contradicting perfectness of a simple algebra.  If $\dim W=1$, $A$ is
+an invertible skew map of a line: impossible.  Hence $\dim W=2$ and
+$\dim\mathfrak g=3$.
+
+(iii)$\Rightarrow$(iv): on a $3$-dimensional compact simple
+$\mathfrak g$, the invariant inner product makes
+$(X,Y,Z)\mapsto\langle[X,Y],Z\rangle$ a nonzero alternating $3$-form,
+so $[X,Y]=\kappa\,X\times Y$ in an oriented orthonormal basis for
+some $\kappa\neq0$; rescaling and orienting, this is the cross
+product algebra, i.e.\ $\su2$.
+
+(iv)$\Rightarrow$(v): $\su2$ with $\langle X,Y\rangle=-\Tr(XY)$ is
+the round $S^3$ of radius $\sqrt2$ (the $\SU2$ reduction of
+transport\_sun.tex); a
+bi-invariant metric is unique up to scale on a simple algebra, and
+$\SO3$ is its isometric $\mathbb Z_2$ quotient, also of constant
+curvature.
+
+(v)$\Rightarrow$(ii): with constant curvature,
+$R(X,Y)Z=\kappa(\langle Y,Z\rangle X-\langle X,Z\rangle Y)\in
+{\rm span}\{X,Y\}$, so \emph{every} hyperplane is curvature
+invariant.
+
+(iv)$\Rightarrow$(i): great $2$-spheres in $S^3\cong\SU2$ are
+totally geodesic hypersurfaces [the fixed sets of the reflections of
+cluster\_obstruction.tex, \texttt{lem:su2reflection}]; their images
+in
+$\SO3=\SU2/\{\pm1\}$ are embedded totally geodesic
+$\mathbb{RP}^2$'s.
+
+(iv)$\Rightarrow$(vi): $\mathbb R\oplus\su2\cong\mathbb H$ with the
+quaternion norm; the commutator of imaginary quaternions is twice the
+cross product.
+
+(vi)$\Rightarrow$(iv): a normed division algebra is a composition
+algebra, hence alternative, and by Hurwitz's theorem
+\cite{Hurwitz1898} has dimension $1,2,4$ or $8$ (see
+\cite{Baez2002} for a modern proof and for the alternative law).
+In any algebra, expanding all products gives the identity
+\begin{equation}
+  [[x,y],z]+[[y,z],x]+[[z,x],y]
+  =(x,y,z)-(x,z,y)+(y,z,x)-(y,x,z)+(z,x,y)-(z,y,x),
+\end{equation}
+with $(a,b,c)=(ab)c-a(bc)$ the associator; in an alternative algebra
+the associator is alternating and the right side is
+$6\,(x,y,z)$.  If the commutator on the imaginary part satisfies the
+Jacobi identity, the associator vanishes on imaginary triples, hence
+everywhere (it is trilinear and vanishes when any argument is real):
+the algebra is associative, so by Frobenius' theorem (see
+\cite{Baez2002}) it is $\mathbb R$, $\mathbb C$ or $\mathbb H$.  A
+simple $\mathfrak g$ needs $\dim\ge3$, leaving
+$\mathbb H$ and $\mathfrak g=\mathrm{Im}\,\mathbb H\cong\su2$.
+\end{proof}
+
+\begin{corollary}[strengthening of the root-space lemma]
+\label{cor:gc-lts}
+No compact simple Lie algebra other than $\su2$ admits a
+codimension-one Lie triple system.  This extends \texttt{lem:LTS} of
+cluster\_obstruction.tex (proved there for $\su{N}$ by an explicit
+root computation) to every compact simple group, with a proof that
+uses no root data; combined with \texttt{thm:master}(b) there, no
+FK-compatible embedded-cluster update exists for \emph{any} compact
+simple group target other than $\SU2$ and $\SO3$ --- e.g.\ also for
+$\mathrm{Spin}(5)$ or $G_2$ principal chiral models, which the
+root-space computation did not cover.
+\end{corollary}
+
+\paragraph*{Verdict on A19.}
+The three candidate readings resolve as follows.
+(a) \emph{Hurwitz as an independent second proof}: no.  In the chain
+(i)$\Rightarrow$(ii)$\Rightarrow$(iii) all exclusion power sits in
+the Codazzi step and the ideal/Jacobi argument; Hurwitz's theorem
+enters only in the equivalence (vi)$\Leftrightarrow$(iv), i.e.\ in
+re-describing the endpoint $\su2$, and the same is true of the
+algebraic proof of cluster\_obstruction.tex, whose $N=2$ escape is
+the quaternionic Cayley--Hamilton identity
+$Y+Y^\dagger=(\Tr Y)\openone$ on $\mathbb H$ --- the composition law
+of the algebra, i.e.\ the same coin as (vi), not a separate
+mechanism.  (b) \emph{Corollary}: yes, in the precise form of the
+equivalence (i)--(vi), which upgrades the heuristic from an analogy
+to a theorem.  (c) \emph{Drop it}: unnecessary --- one sentence
+stating the equivalence is accurate and safe; what must be dropped is
+only any suggestion that the division-algebra fact \emph{proves} the
+no-go.  Two boundary cases show why it cannot: every sphere
+$S^{n-1}$ admits Wolff reflections although only
+$S^0,S^1,S^3,S^7$ are unit spheres of normed division algebras
+(division structure is not necessary on the sphere side of the
+ladder); and $S^7$ carries a normed division algebra but is not a
+group --- precisely because the octonion commutator fails Jacobi, the
+step (vi)$\Rightarrow$(iv) above --- so division structure is not
+sufficient either.  The genuinely valuable second proof of the no-go
+is Theorem~\ref{thm:gc-simple}(ii)$\Rightarrow$(iii): independent of
+CEPS's classification, of root systems, and of the $\su N$
+computation, and strictly more general.  Recommended wording for the
+manuscript: keep the Hurwitz sentence as a remark attached to the
+equivalence, present the ideal/Jacobi argument (or the root
+computation, for $\SU N$ only) as the proof.
+
+% ======================================================================
+\subsection{What is proved, what is evidence, what remains open}
+\label{sec:gc-numerics}
+
+\paragraph*{Closed.}  E-r2b (both readings):
+Theorem~\ref{thm:gc-global} and Proposition~\ref{prop:gc-logshift},
+for every $N$, with repeated singular values allowed and the
+$\sigma=\pi$ endpoint fully classified.  E-r2a:
+Theorem~\ref{thm:gc-degenerate}; uniqueness holds on all
+repeated-value strata with $\delta\neq\pi$ and on the corank-one part
+of $\{\det\Sigma=0\}$, and fails exactly on \eqref{eq:gc-ties}.
+C-r2a: Theorem~\ref{thm:gc-gate} ($C^{1,1}$, sharp both ways) and
+Proposition~\ref{prop:gc-cov}/Corollary~\ref{cor:gc-work} (a.e.\
+differentiability suffices for exactness; the gap's $C^1$ half was
+real but not load-bearing for exactness).  A22:
+Theorem~\ref{thm:gc-minorization} and
+Corollary~\ref{cor:gc-uniform} (framework: Doeblin minorization /
+small sets / Harris chains; the whole space is small, which is the
+strongest of the standard conditions).  A21:
+Theorem~\ref{thm:gc-cpn} with Corollary~\ref{cor:gc-ladder}: a short
+proof exists and is given; keep the CEPS citation for provenance.
+A19: decided by Theorem~\ref{thm:gc-simple}; the division-algebra
+fact is an equivalent endpoint description (keep as a remark), the
+independent second proof is the ideal/Jacobi argument.
+
+\paragraph*{Hypotheses that carry the results.}
+Gap~1/2: $d_i>0$ for the torus theorem (the $\det\Sigma=0$ stratum is
+handled separately at the matrix level); nothing else.  Gap~3:
+(P1)--(P3) for the profile family --- verified for the implemented
+spline (with its built-in condition-number bounds) and the Fourier
+family; a conditioner with unbounded raw outputs would degrade the
+uniform constants (though not pointwise $C^1$).  Gap~4: finite graph,
+$\beta J<\infty$, uniform (or full-support) seed and direction laws;
+the bound is explicit and dimension free in form.  Gap~5: the
+Fubini--Study curvature tensor \eqref{eq:gc-fscurv}.  Gap~6:
+compactness and simplicity; the bi-invariant metric.
+
+\paragraph*{Open, honestly.}  Nothing in the six rows remains
+mathematically open as stated.  Two adjacent items are \emph{not}
+addressed because they are not mathematics of these rows: no
+statement is made about the \emph{efficiency} of the Wolff chain
+(Remark~\ref{rem:gc-nonquant}), and none about trained-flow
+performance (E-r2d) or near-critical variance growth (E-r2c), which
+are measurement questions owned elsewhere in the ledger.
+
+\paragraph*{Numerical evidence (never proof).}  Scripts in
+\texttt{theory/gap\_checks/} (CPU, float64, \texttt{numpy} only; all
+checks pass):
+\texttt{check\_gap12\_phase.py} --- exhaustive stationary-point audit
+(all obtuse patterns, all windings $|s|\le N\pi$, both mirrors) versus
+the claimed branch for $N=2..7$, 618 cases including exact ties,
+near-ties, tiny $d_N$ and $\sigma$ at and near $\{s_c,\pi\}$: the
+audit never exceeds the claimed value (worst excess
+$5\times10^{-9}$, at bisection tolerance); Riemannian gradient ascent
+on $\SU{3,4,5}$ from random starts never beats the closed form
+(worst $5\times10^{-13}$); the $N=5$ winding local maximum exists and
+is beaten as predicted; the worked case $d=(2,1.5,0.05)$,
+$\delta=0.98\pi$ reproduces the quoted advantage $1.611$; the
+$\sigma=\pi$ dichotomy (flip iff $R_0\le1$) is confirmed; maximizers
+with a triply repeated singular value are frame independent to
+$2\times10^{-15}$; the corank-one maximizer is unique, equals
+$\sum_id_i$, and is approached continuously as $d_N\to0$
+($9\times10^{-3},9\times10^{-5},9\times10^{-7}$ for
+$d_N=10^{-2},10^{-4},10^{-6}$); the shift prescription matches brute
+enumeration in all 72 spectra ($N\le6$, $\|n\|_\infty\le3$).
+\texttt{check\_gap3\_gate.py} --- the implemented gate scales as
+$|T-\mathrm{id}|\propto\rho^{2.000}$, $\|DT\|\propto\rho^{0.999}$;
+one-sided second differences along $\pm\omega$ differ by $O(1)$ (not
+$C^2$); the exponent-1 gate has converged ray derivatives that fail
+linearity by $O(1)$ (not differentiable), all as in
+Theorem~\ref{thm:gc-gate}.
+\texttt{check\_gap46\_wolff\_ad.py} --- the reflected-spin density
+\eqref{eq:gc-refldens} matches Monte Carlo on $S^2,S^3,S^4$ (400k
+samples, all bins within sampling error; normalization $1$ confirmed)
+with the predicted lower bounds; the singleton bound
+\eqref{eq:gc-singleton} holds on random and ordered $4\times4$
+configurations and the growth simulation matches the product formula;
+$\min_{\xi\neq0}\rank\ad_\xi$ is $2$ on $\su2$ and $2(N-1)\ge4$ on
+$\su{3},\su{4}$, the numerical face of
+Theorem~\ref{thm:gc-simple}(ii)$\Rightarrow$(iii).
+For $N\ge4$ these checks are corroboration of theorems proved above
+for all $N$; they are not, and are not offered as, the proof.
+
+% ---- standalone bibliography (emitted only when compiled standalone) --
+\ifdefined\GCstandalone
+\begin{thebibliography}{99}
+\bibitem{CEPS1993}
+S.~Caracciolo, R.~G.~Edwards, A.~Pelissetto, and A.~D.~Sokal,
+``Wolff-type embedding algorithms for general nonlinear
+$\sigma$-models,'' Nucl.\ Phys.\ B \textbf{403}, 475 (1993).
+\bibitem{Kabsch1976}
+W.~Kabsch, ``A solution for the best rotation to relate two sets of
+vectors,'' Acta Crystallogr.\ A \textbf{32}, 922 (1976).
+\bibitem{Umeyama1991}
+S.~Umeyama, ``Least-squares estimation of transformation parameters
+between two point patterns,'' IEEE Trans.\ Pattern Anal.\ Mach.\
+Intell.\ \textbf{13}, 376 (1991).
+\bibitem{EvansGariepy2015}
+L.~C.~Evans and R.~F.~Gariepy,
+\emph{Measure Theory and Fine Properties of Functions}, revised ed.\
+(CRC Press, Boca Raton, 2015), Ch.~3.
+\bibitem{MeynTweedie2009}
+S.~Meyn and R.~L.~Tweedie,
+\emph{Markov Chains and Stochastic Stability}, 2nd ed.\ (Cambridge
+University Press, Cambridge, 2009), Ch.~16.
+\bibitem{KobayashiNomizu1969}
+S.~Kobayashi and K.~Nomizu,
+\emph{Foundations of Differential Geometry, Vol.~II}
+(Interscience, New York, 1969), Ch.~IX.
+\bibitem{Hurwitz1898}
+A.~Hurwitz, ``\"Uber die Composition der quadratischen Formen von
+beliebig vielen Variabeln,'' Nachr.\ Ges.\ Wiss.\ G\"ottingen,
+Math.-Phys.\ Kl.\ \textbf{1898}, 309 (1898).
+\bibitem{Baez2002}
+J.~C.~Baez, ``The octonions,'' Bull.\ Am.\ Math.\ Soc.\ \textbf{39},
+145 (2002).
+\end{thebibliography}
+\fi
+% close the standalone document without leaving a conditional open
+\ifdefined\GCstandalone \def\gcFinish{\end{document}} \else
+\def\gcFinish{} \fi
+\gcFinish
+
+% ----------------------------------------------------------------------
+% BibTeX for the NEW citation keys introduced by this file (verified
+% against the published record on 2026-08-13; merge into su2_note.bib
+% or the manuscript bibliography).  Keys already defined elsewhere and
+% reused here: CEPS1993, Kabsch1976, Umeyama1991 (see
+% cluster_obstruction.tex and transport_sun_refs.bib).
+%
+% @book{EvansGariepy2015,
+%   author    = {Evans, Lawrence C. and Gariepy, Ronald F.},
+%   title     = {Measure Theory and Fine Properties of Functions},
+%   edition   = {Revised},
+%   publisher = {CRC Press},
+%   address   = {Boca Raton},
+%   year      = {2015},
+%   isbn      = {978-1-4822-4238-6}
+% }
+% @book{MeynTweedie2009,
+%   author    = {Meyn, Sean and Tweedie, Richard L.},
+%   title     = {Markov Chains and Stochastic Stability},
+%   edition   = {2},
+%   publisher = {Cambridge University Press},
+%   address   = {Cambridge},
+%   year      = {2009},
+%   isbn      = {978-0-521-73182-9}
+% }
+% @book{KobayashiNomizu1969,
+%   author    = {Kobayashi, Shoshichi and Nomizu, Katsumi},
+%   title     = {Foundations of Differential Geometry, Vol. II},
+%   publisher = {Interscience Publishers, John Wiley \& Sons},
+%   address   = {New York},
+%   year      = {1969}
+% }
+% @article{Hurwitz1898,
+%   author  = {Hurwitz, Adolf},
+%   title   = {{\"U}ber die {C}omposition der quadratischen {F}ormen
+%              von beliebig vielen {V}ariabeln},
+%   journal = {Nachr. Ges. Wiss. G{\"o}ttingen, Math.-Phys. Kl.},
+%   pages   = {309--316},
+%   year    = {1898}
+% }
+% @article{Baez2002,
+%   author  = {Baez, John C.},
+%   title   = {The octonions},
+%   journal = {Bull. Am. Math. Soc.},
+%   volume  = {39},
+%   pages   = {145--205},
+%   year    = {2002},
+%   doi     = {10.1090/S0273-0979-01-00934-X}
+% }
+% ================== end of gap_closure.tex ============================

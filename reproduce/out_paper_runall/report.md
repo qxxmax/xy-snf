@@ -1,0 +1,75 @@
+# paper_runall report
+
+counts = {'PASS': 62, 'FAIL': 0, 'SKIP': 1, 'PASSTHROUGH': 0}
+
+- PASS `L3:ESS[16]` 93321 vs 93321 (dec=0)
+- PASS `L3:ESS[32]` 72854 vs 72854 (dec=0)
+- PASS `L3:ESS[48]` 46259 vs 46259 (dec=0)
+- PASS `L3:ESS[64]` 20867 vs 20867 (dec=0)
+- PASS `L3:ESS[96]` 1892 vs 1892 (dec=0)
+- PASS `L3:ESS[128]` 414 vs 414 (dec=0)
+- PASS `L3:ESS/N[16]` '0.9299' vs '0.9299'
+- PASS `L3:ESS/N[96]` '0.03771' vs '0.03771'
+- PASS `L3:ESS/N[128]` '0.004139' vs '0.004139'
+- PASS `L3:khat[16]` '0.013' vs '0.013'
+- PASS `L3:khat[128]` '0.772' vs '0.772'
+- PASS `L3:khat[128]>1/2` 0.7717404906048485 > 0.5
+- PASS `L3:varW[16]` '0.0788' vs '0.0788'
+- PASS `L3:varW[128]` '22.924' vs '22.924'
+- PASS `L3:alpha_NE` '1.183(6)' vs '1.183(6)'
+- PASS `L3:alpha_SNF` '1.38(2)' vs '1.38(2)'
+- PASS `L3:dF_TI` '-36.0237' vs '-36.0237'
+- PASS `L3:dF_TI_err` '0.0076' vs '0.0076'
+- PASS `L3:TI.L` 16 vs 16 (dec=0)
+- PASS `L3:TI.beta0` '1.02' vs '1.02'
+- PASS `L3:TI.beta1` '1.12' vs '1.12'
+- PASS `L3:dF_NE` '-36.0351' vs '-36.0351'
+- PASS `L3:dF_SNF` '-36.03829' vs '-36.03829'
+- PASS `L3:z_NE` '1.46' vs '1.46'
+- PASS `L3:z_SNF` '1.89' vs '1.89'
+- PASS `L3:crooks_role` development_reverse_path_audit_not_production_exactness
+- PASS `L3:eta_Upsilon` '0.25145(57)' vs '0.25145(57)'
+- PASS `L3:perf.0.90to1.00` '0.8311' vs '0.8311'
+- PASS `L3:perf.hard` '0.1290' vs '0.1290'
+- PASS `L3:no_highstat_in_eval` []
+- PASS `L3:main.tex_L128_wording` no banned L=128 ESS phrasing
+- PASS `L1:tab:upsilon-ref` table_upsilon_ref.tex
+- PASS `L1:tab:varw-scaling` table_varw_scaling_20260813.tex
+- PASS `L1:tab:tauint` table_tau_int.tex
+- PASS `L1:tab:eta-channels` table_eta_channels.tex
+- PASS `L1:tab:stepcount` table_stepcount.tex
+- PASS `L1:tab:perf` table_perf.tex
+- PASS `L1:tab:physics-L16` table_physics_L16.tex
+- PASS `L1:tab:physics-L32` table_physics_L32.tex
+- PASS `L1:tab:physics-L64` table_physics_L64.tex
+- PASS `L1:tab:physics-L128` table_physics_L128.tex
+- PASS `L1:tab:weight-tail-prefix` table_weight_tail_prefix_20260809_v3.tex
+- PASS `L2:Upsilon_SNF[16]` 0.6473598750400114 vs 0.64736 (dec=5)
+- PASS `L2:eta_ch_Lle96` 0.2356138981942174 vs 0.2356 (dec=4)
+- PASS `L2:eta_ch_chi2_Lle96` 0.6212170303754501 vs 0.621 (dec=3)
+- PASS `L2:eta=1/4 chi2/dof` 1.3343678653811173 vs 1.33 (dec=2)
+- PASS `synth:ESS_ne_L16` 0.7667337883892026 vs 0.767 (dec=3)
+- PASS `synth:table_eta` D:\thermohmcsnf2d\xy_snf\reproduce\out_paper_runall\stage\table_eta.tex
+- PASS `fig_varw` D:\thermohmcsnf2d\xy_snf\reproduce\out_paper_runall\figures\fig_varw.pdf
+- PASS `fig:fig_app_free_energy` plot_free_energy_closure_20260811.py -> 2 files
+- PASS `fig:fig_app_reweight` plot_exactness_raw_reweighted_20260811.py -> 2 files
+- PASS `fig:fig_app_tauint` plot_tau_int_notitle_20260811.py -> 2 files
+- PASS `fig:fig_app_train` plot_training_varw_optimizer_steps_20260811.py -> 2 files
+- PASS `fig:fig_stiffness` build_main_bkt_payoff_20260802.py -> 4 files
+- PASS `fig:fig_reliability` 2 files
+- PASS `fig:transport_sha256` '13fb03243adcd3802898d247de6b975dc87da56572fe49053bc8ace439c23af5' vs '13fb03243adcd3802898d247de6b975dc87da56572fe49053bc8ace439c23af5'
+- PASS `fig:fig_app_transport` 2 files
+- PASS `fig:fig_app_errors` 2 files
+- PASS `fig:fig_app_block` 2 files
+- PASS `fig:fig_app_tail` 1 files
+- PASS `fig:fig_app_observables` D:\thermohmcsnf2d\xy_snf\reproduce\out_paper_runall\stage\fig_physics_observables.pdf
+- PASS `fig:usetex` ['fig_app_chi.pdf', 'fig_app_chi.png', 'fig_method.pdf', 'fig_method.png', 'fig_performance.pdf', 'fig_performance.png']
+- SKIP `live_smoke` RUN_LIVE_SMOKE=False
+
+## Not reconstructed from raw trajectories
+- Production ensembles and L>=32 training (GPU-days).
+- `fig_method` is regenerated when LaTeX is on PATH; otherwise the published PDF is copied.
+- `tab:stepcount` is a protocol table (L1 TeX identity only).
+- Lost `table_eta.tex` is synthesized from `stage34_weights_obs` for reliability/chi.
+- Crooks/BAR development reverse path is not a production ΔF.
+- L=128: k-hat>1/2, the ESS estimate is unreliable.

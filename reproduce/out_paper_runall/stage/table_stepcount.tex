@@ -1,0 +1,24 @@
+\begin{tabular}{lcc}
+\hline\hline
+quantity (hardware-independent) & NE-MCMC & SNF \\
+\hline
+\multicolumn{3}{l}{\emph{Training (per grid cell)}}\\
+\quad optimizer steps, $L=16/32/64/128$ & --- & $150/150/150/120$ \\
+\quad batch size, $L=16/32/64/128$ & --- & $256/96/32/12$ \\
+\quad reference-pool size, $L=16/32/64/128$ & --- & $768/384/192/96$ \\
+\quad kernel applications, $L=16/32/64/128$ & --- & $2.46\mathrm{M}/0.922\mathrm{M}/0.307\mathrm{M}/0.092\mathrm{M}$ \\
+\quad trainable transport parameters & --- & 512 \\
+\hline
+\multicolumn{3}{l}{\emph{Matched screening evaluation, $L=16/32/64/128$}}\\
+\quad reference-pool size & $256/256/256/256$ & $256/256/256/256$ \\
+\quad initial thermalization sweeps & $800/960/1920/3840$ & $800/960/1920/3840$ \\
+\quad refresh rule & \multicolumn{2}{c}{one sweep after every four measurement batches} \\
+\hline
+\multicolumn{3}{l}{\emph{Sampling (per generated configuration)}}\\
+\quad annealing steps $n_{\rm step}$ & 64 & 64 \\
+\quad stochastic kernels & 64 & 64 \\
+\quad full-lattice stochastic sweeps & 192 & 192 \\
+\quad $O(2)$-equivariant transport layers & 0 & 64 \\
+\quad checkerboard transport substeps & 0 & 256 \\
+\hline\hline
+\end{tabular}

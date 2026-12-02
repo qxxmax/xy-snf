@@ -1,0 +1,17 @@
+% wrapper_test.tex -- verifies that gap_closure.tex can be \input into a
+% revtex4-2 parent document that already defines the guarded environments
+% (mimicking su2_note.tex / main.tex).  Scratch file for the compile test.
+\documentclass[aps,prd,amsmath,amssymb,superscriptaddress]{revtex4-2}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{corollary}[proposition]{Corollary}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{remark}[proposition]{Remark}
+\newenvironment{proof}[1][Proof]{\par\noindent\emph{#1.}\ }{\hfill$\square$\par\medskip}
+\begin{document}
+\title{Wrapper test}
+\maketitle
+Some parent text before the appendix.
+\appendix
+\input{gap_closure}
+\end{document}

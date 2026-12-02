@@ -1,0 +1,1577 @@
+% ======================================================================
+% cluster_obstruction.tex
+%
+% Appendix: why no Wolff-type cluster algorithm exists for SU(N>=3),
+% for CP(N-1) with N>=3, or for plaquette-coupled gauge fields, while
+% it does exist for O(N) and for the SU(2) principal chiral model.
+%
+% Self-contained appendix intended to be \input into a revtex4-2
+% manuscript.  It uses only amsmath/amssymb macros plus the theorem
+% environments defined below.
+%
+% ----------------------------------------------------------------------
+% Minimal preamble for the parent document (commented out here so that
+% this file can be \input directly).  revtex4-2 does not load amsthm;
+% the plain-LaTeX \newtheorem below suffices.  A minimal proof
+% environment is provided as well.
+%
+% \documentclass[aps,prd,amsmath,amssymb,superscriptaddress]{revtex4-2}
+% \usepackage{amsmath,amssymb}
+% \newtheorem{theorem}{Theorem}
+% \newtheorem{proposition}{Proposition}
+% \newtheorem{lemma}{Lemma}
+% \newtheorem{corollary}{Corollary}
+% \newtheorem{definition}{Definition}
+% \newtheorem{remark}{Remark}
+% \newenvironment{proof}[1][Proof]%
+%   {\par\noindent\emph{#1.}\ }{\nobreak\hfill$\blacksquare$\par\medskip}
+% \begin{document}
+%   ... main text ...
+%   \appendix
+%   \input{theory/cluster_obstruction}
+% \end{document}
+% ======================================================================
+
+\section{Nonexistence of Wolff-type cluster algorithms beyond
+spherical target spaces}
+\label{app:cluster-obstruction}
+
+This appendix proves that the Wolff single-cluster construction, which
+we use as an exact reference sampler for the XY model, cannot be
+transplanted to the $\mathrm{SU}(N)$ principal chiral models with
+$N\ge 3$, to $\mathbb{CP}^{N-1}$ with $N\ge 3$, or to plaquette-coupled
+gauge fields, whereas it does exist -- and we spell it out with a
+complete correctness proof -- for $\mathrm{O}(N)$ and for the
+$\mathrm{SU}(2)$ principal chiral model.  The message is that the
+applicability of cluster embedding algorithms is decided by the
+geometry of the target manifold, not by algorithmic ingenuity.
+
+The geometric criterion below (a codimension-one totally geodesic
+reflection hypersurface) was identified, at the level of a heuristic
+efficiency argument supplemented by a classification of involutive
+isometries, by Caracciolo, Edwards, Pelissetto and Sokal
+\cite{CEPS1993} (referred to as CEPS below); in particular their
+Appendix~B classifies the involutive isometries of $\mathrm{SU}(N)$
+and their Theorem~A.10 relates non-frustration of the embedded Ising
+model to codimension one.  What we add here is a self-contained and
+fully rigorous chain of arguments organized around the
+Fortuin--Kasteleyn (FK) representation: an exact characterization of
+when the embedded Ising model admits an FK representation at all
+(Theorem~\ref{thm:master}), a short root-space proof that
+$\mathrm{SU}(N\ge 3)$ has no codimension-one totally geodesic
+submanifold (Lemma~\ref{lem:LTS}), an independent linear-algebraic
+proof that no ambient reflection of the matrix space preserves
+$\mathrm{SU}(N\ge 3)$ (Theorem~\ref{thm:noreflection}), a
+plaquette-level cone obstruction for gauge theories
+(Theorem~\ref{thm:gaugecone}), and an analysis of why
+Cabibbo--Marinari--type subgroup embeddings do not circumvent any of
+this (Sec.~\ref{app:sub:subgroup}).  Where a step in the folklore
+argument is imprecise or wrong we say so explicitly
+(Remarks~\ref{rem:iff-imprecise}, \ref{rem:span-correction},
+\ref{rem:signed-escape} and \ref{rem:Q-correction}).
+
+\subsection{Embedding updates and the induced Ising model}
+\label{app:sub:setup}
+
+Throughout, $\mathcal{M}\subset\mathbb{R}^{D}$ is a compact connected
+smooth embedded submanifold, and $\langle\cdot,\cdot\rangle$ denotes
+the Euclidean inner product of $\mathbb{R}^{D}$ restricted to
+$\mathcal{M}$.  Without loss of generality we assume that
+$\mathcal{M}$ \emph{spans} $\mathbb{R}^{D}$ linearly; otherwise we
+replace $\mathbb{R}^{D}$ by $\operatorname{span}_{\mathbb{R}}
+\mathcal{M}$, which changes nothing in the action defined below.  This
+normalization matters: for $\mathrm{SU}(2)\subset M_{2}(\mathbb{C})
+\cong\mathbb{R}^{8}$ the correct ambient space is the real span, which
+is the quaternion algebra $\mathbb{H}\cong\mathbb{R}^{4}$, not
+$\mathbb{R}^{8}$ (Lemma~\ref{lem:span}).
+
+The lattice $\Lambda$ is a finite graph; for concreteness the
+$L\times L$ torus in $\mathbb{Z}^{2}$, with nearest-neighbor bond set
+$B(\Lambda)$.  Configurations are $\phi=(\phi_{x})_{x\in\Lambda}\in
+\mathcal{M}^{\Lambda}$, distributed according to
+\begin{equation}
+  \pi(d\phi)\;\propto\;e^{-S(\phi)}\prod_{x}\lambda(d\phi_{x}),
+  \qquad
+  S(\phi)\;=\;-\beta\sum_{\langle xy\rangle\in B(\Lambda)}
+  \langle \phi_{x},\phi_{y}\rangle ,
+  \label{eq:action-general}
+\end{equation}
+where $\lambda$ is the Riemannian volume measure of $\mathcal{M}$
+(any measure invariant under the isometries used below would do).
+
+\begin{definition}[admissible reflection structure]
+\label{def:admissible}
+An \emph{admissible involution} is a linear map
+$R\in\mathrm{O}(D)$ with $R^{2}=\openone$ and
+$R(\mathcal{M})=\mathcal{M}$.  Write
+$\mathbb{R}^{D}=V_{+}\oplus V_{-}$ for its $(\pm 1)$-eigenspaces,
+$k=\dim V_{-}$, and $\phi^{\pm}=P_{\pm}\phi$ for the orthogonal
+projections onto $V_{\pm}$.  Since $R$ is orthogonal, $V_{+}\perp
+V_{-}$.  We call $R$ \emph{nontrivial} if $R|_{\mathcal{M}}\neq
+\mathrm{id}$.
+\end{definition}
+
+Because $R$ preserves $\mathcal{M}$ and is orthogonal, its restriction
+$R|_{\mathcal{M}}$ is an isometry of $\mathcal{M}$ in the induced
+metric, and it preserves $\lambda$.
+
+\begin{proposition}[exact embedded Ising model]
+\label{prop:embed}
+Fix a configuration $\phi$ and attach to each site an Ising variable
+$\varepsilon_{x}\in\{\pm 1\}$, encoding the replacement
+$\phi_{x}(\varepsilon_{x}) = \phi_{x}^{+}+\varepsilon_{x}\phi_{x}^{-}$,
+i.e.\ $\phi_{x}(+1)=\phi_{x}$ and $\phi_{x}(-1)=R\phi_{x}$.  Then, for
+every bond and every $k$,
+\begin{equation}
+  \langle \phi_{x}(\varepsilon_{x}),\phi_{y}(\varepsilon_{y})\rangle
+  =\langle \phi_{x}^{+},\phi_{y}^{+}\rangle
+  +\varepsilon_{x}\varepsilon_{y}
+   \langle \phi_{x}^{-},\phi_{y}^{-}\rangle ,
+  \label{eq:embed-identity}
+\end{equation}
+so that at fixed $\{\phi_{x}\}$ the $\varepsilon$-marginal of
+Eq.~\eqref{eq:action-general} is exactly an Ising model
+$H_{\mathrm{Ising}}=-\sum_{\langle xy\rangle}K_{xy}\,
+\varepsilon_{x}\varepsilon_{y}$ with configuration-dependent couplings
+\begin{equation}
+  K_{xy}\;=\;\beta\,\langle \phi_{x}^{-},\phi_{y}^{-}\rangle .
+  \label{eq:induced-coupling}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Expand the inner product of
+$\phi_{x}^{+}+\varepsilon_{x}\phi_{x}^{-}$ and
+$\phi_{y}^{+}+\varepsilon_{y}\phi_{y}^{-}$.  The cross terms carry one
+factor from $V_{+}$ and one from $V_{-}$ and vanish because
+$V_{+}\perp V_{-}$.  No property of $k$ is used.
+\end{proof}
+
+The following proposition separates two issues that are often
+conflated: the \emph{validity} of the single-cluster update, which
+holds for every admissible $R$, and the existence of an FK (random
+cluster) representation, which does not.  The obstruction proved in
+this appendix is an obstruction to the latter; this sharpens, rather
+than weakens, the statement, because it identifies exactly which
+structural property fails for $\mathrm{SU}(N\ge 3)$.  CEPS make the
+same distinction in the language of ``idealized'' versus practical
+algorithms \cite{CEPS1993}.
+
+\begin{proposition}[generalized single-cluster update; validity for
+any admissible $R$]
+\label{prop:validity}
+Fix an admissible involution $R$ and define the following update.
+Given $\phi$: (i) choose a seed site $x_{0}$ uniformly; (ii) grow a
+cluster $C\ni x_{0}$ by testing, at most once, each bond $\langle
+xy\rangle$ with $x\in C$: the bond is \emph{activated} (and $y$
+adjoined to $C$) with probability
+\begin{equation}
+  p_{xy}\;=\;1-\exp\!\bigl(-2\max(K_{xy},0)\bigr),
+  \qquad K_{xy}=\beta\langle\phi_{x}^{-},\phi_{y}^{-}\rangle;
+  \label{eq:bondprob-general}
+\end{equation}
+(iii) replace $\phi_{x}\mapsto R\phi_{x}$ for all $x\in C$.  This
+update satisfies detailed balance with respect to $\pi$.
+\end{proposition}
+
+\begin{proof}
+Fix the seed $x_{0}$ and a realizable cluster $C$, and let
+$\phi'=\mathrm{flip}_{C}(\phi)$.  Since $R$ is an involution,
+$\mathrm{flip}_{C}$ is an involutive, $\lambda^{\otimes\Lambda}$-preserving
+map (each factor is the isometry $R$), so it suffices to compare the
+probabilities of generating $C$ from $x_{0}$ in $\phi$ and in $\phi'$
+history by history.  A growth history is a sequence of bond tests with
+outcomes; the same history is available in both directions, and we
+match them pairwise.
+
+For an \emph{internal} bond (both endpoints in $C$), the coupling is
+invariant under the flip: $\langle -\phi_{x}^{-},-\phi_{y}^{-}\rangle=
+\langle\phi_{x}^{-},\phi_{y}^{-}\rangle$.  Hence every internal factor
+(activation $p_{b}$ or failure $1-p_{b}$) is identical in the forward
+and backward histories.
+
+A \emph{boundary} bond ($x\in C$, $y\notin C$) is necessarily tested
+and not activated.  Its failure probability is $e^{-2K_{xy}}$ if
+$K_{xy}>0$ and $1$ if $K_{xy}\le 0$.  After the flip the coupling
+changes sign, $K'_{xy}=-K_{xy}$, so the backward failure probability
+is $e^{+2K_{xy}}$ if $K_{xy}<0$ and $1$ if $K_{xy}\ge 0$.  In both
+cases the ratio of forward to backward failure factors equals
+$e^{-2K_{xy}}$.  Therefore
+\begin{equation}
+  \frac{T(\phi\to\phi')}{T(\phi'\to\phi)}
+  =\!\!\prod_{\langle xy\rangle\in\partial C}\!\! e^{-2K_{xy}}
+  =\exp\Bigl(-2\beta\!\!\sum_{\langle xy\rangle\in\partial C}
+  \langle \phi_{x}^{-},\phi_{y}^{-}\rangle\Bigr).
+  \label{eq:ratio}
+\end{equation}
+On the other hand, by Eq.~\eqref{eq:embed-identity} only boundary
+bonds change energy under the flip, each by
+$\langle\phi_{x},\phi_{y}\rangle\mapsto
+\langle\phi_{x}^{+},\phi_{y}^{+}\rangle-
+\langle\phi_{x}^{-},\phi_{y}^{-}\rangle$, so
+$S(\phi')-S(\phi)=2\beta\sum_{\partial C}
+\langle\phi_{x}^{-},\phi_{y}^{-}\rangle$ and
+$\pi(\phi')/\pi(\phi)$ equals the right-hand side of
+Eq.~\eqref{eq:ratio}.  Summing over seeds and histories preserves the
+identity term by term, hence
+$\pi(\phi)\,T(\phi\to\phi')=\pi(\phi')\,T(\phi'\to\phi)$.
+\end{proof}
+
+\begin{remark}[why the single-cluster move needs no accept/reject
+step]
+\label{rem:no-accept}
+Equation~\eqref{eq:ratio} is the entire content of the ``rejection-free''
+property: the product of non-activation factors on the cluster
+boundary reproduces the Boltzmann ratio exactly, because the same
+exponential $e^{-2K}$ plays both roles.  This is Wolff's original
+argument \cite{Wolff1989} written for a general admissible $R$;
+nothing in it requires $K_{xy}\ge 0$.  What fails for $k\ge 2$ is not
+detailed balance but the connection between clusters and physics, as
+we now make precise.
+\end{remark}
+
+\subsection{Fortuin--Kasteleyn representability and frustration}
+\label{app:sub:fk}
+
+For a \emph{ferromagnetic} Ising bond, $K\ge 0$, the FK identity
+\cite{FortuinKasteleyn1972,SwendsenWang1987,EdwardsSokal1988}
+\begin{equation}
+  e^{K\varepsilon\varepsilon'}
+  = e^{K}\bigl[(1-p)+p\,\delta_{\varepsilon\varepsilon'}\bigr],
+  \qquad p=1-e^{-2K}\in[0,1],
+  \label{eq:fk-pair}
+\end{equation}
+defines the Edwards--Sokal coupling of spins and bonds; conditioned on
+the bonds, connected clusters flip independently, correlation
+functions become percolation observables, and both the Swendsen--Wang
+and the Wolff dynamics inherit their large-scale effectiveness from
+this joint measure.  For $K<0$ the same identity holds with
+$\delta_{\varepsilon\varepsilon'}$ replaced by
+$\delta_{\varepsilon,-\varepsilon'}$; therefore what decides FK
+representability of the induced model
+\eqref{eq:induced-coupling} is not the sign of individual couplings
+but whether all signs can be removed simultaneously by a
+\emph{site-local} redefinition (a ``gauge'' or, in graph-theoretic
+language, a switching) $\tilde\varepsilon_{x}=\sigma_{x}
+\varepsilon_{x}$, $\sigma_{x}\in\{\pm1\}$.
+
+\begin{definition}[FK compatibility]
+\label{def:fk-compatible}
+An admissible involution $R$ is \emph{FK-compatible} if for every
+lattice size $L$ and every configuration
+$\phi\in\mathcal{M}^{\Lambda}$ there exist signs
+$\sigma:\Lambda\to\{\pm 1\}$ such that
+$\sigma_{x}\sigma_{y}K_{xy}(\phi)\ge 0$ for every bond.  In that case
+the gauged couplings $\tilde K_{xy}=\sigma_{x}\sigma_{y}K_{xy}\ge0$
+admit the Edwards--Sokal joint measure with bond probabilities
+$p_{xy}=(1-e^{-2\tilde K_{xy}})\,
+\delta_{\tilde\varepsilon_{x}\tilde\varepsilon_{y}}$, and the update of
+Proposition~\ref{prop:validity} coincides with the Wolff algorithm of
+a \emph{ferromagnetic} Ising model.
+\end{definition}
+
+Note the corrected bond rule: after gauging, a bond may be activated
+only between sites with $\tilde\varepsilon_{x}=\tilde\varepsilon_{y}$,
+with probability $1-e^{-2\beta|\langle\phi^{-}_{x},\phi^{-}_{y}
+\rangle|}$; the frequently quoted formula
+``$p=1-e^{-2\beta|a_{x}||a_{y}|}$ for all pairs'' omits the alignment
+constraint and is incorrect as stated.
+
+By Harary's balance theorem for signed graphs \cite{Harary1953}, a
+sign assignment on the bonds of a graph can be gauged nonnegative if
+and only if every closed cycle carries an even number of negative
+bonds.  The next lemma converts FK compatibility into a statement
+about the target manifold alone.  Here and below,
+$s(\phi,\psi)=\operatorname{sign}
+\langle P_{-}\phi,P_{-}\psi\rangle\in\{0,\pm1\}$ for
+$\phi,\psi\in\mathcal{M}$.
+
+\begin{lemma}[value-level switching criterion]
+\label{lem:switching}
+$R$ is FK-compatible if and only if there exists a global sign
+function $\sigma:\mathcal{M}\to\{\pm 1\}$ such that
+\begin{equation}
+  \sigma(\phi)\,\sigma(\psi)\,
+  \langle P_{-}\phi,\,P_{-}\psi\rangle \;\ge\;0
+  \qquad\text{for all }\phi,\psi\in\mathcal{M}.
+  \label{eq:global-switching}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+($\Leftarrow$) Take $\sigma_{x}=\sigma(\phi_{x})$; this gauges every
+configuration on every lattice.
+
+($\Rightarrow$) Consider the signed graph $G_{\mathcal{M}}$ on vertex
+set $\mathcal{M}$ with an edge of sign $s(\phi,\psi)$ whenever
+$s(\phi,\psi)\neq0$.  If a global $\sigma$ as in
+\eqref{eq:global-switching} fails to exist then, by the standard
+spanning-tree construction of switchings (fix a base point in each
+connected component of $G_{\mathcal{M}}$ and propagate signs along a
+tree; the construction is obstructed exactly by an unbalanced closed
+walk), there is a closed walk $\phi_{1},\dots,\phi_{m},\phi_{1}$ in
+$G_{\mathcal{M}}$ with $\prod_{i} s(\phi_{i},\phi_{i+1})=-1$.  Since
+$s(\phi,\phi)=+1$ whenever $P_{-}\phi\neq0$ (which holds for every
+vertex incident to a signed edge), we may repeat the last vertex once
+if $m$ is odd, producing an unbalanced closed walk of even length
+$m'\ge 4$ (length $2$ is impossible because
+$s(\phi,\psi)^{2}=+1$).  Any even closed walk of length $m'$ can be
+laid out on a simple cycle of $m'$ sites in a sufficiently large
+torus (a rectangle boundary), assigning the walk's vertices as site
+values and filling the remaining sites arbitrarily.  For this
+configuration, any $\sigma:\Lambda\to\{\pm1\}$ would have to satisfy
+$\sigma_{x}\sigma_{y}=s$ on each cycle bond, forcing
+$\prod s=+1$ around the cycle, a contradiction.  Hence $R$ is not
+FK-compatible.
+\end{proof}
+
+\begin{lemma}[separation]
+\label{lem:separation}
+Let $R$ be nontrivial and FK-compatible.  Let
+$\mathcal{M}^{*}=\{\phi\in\mathcal{M}: P_{-}\phi\neq 0\}$ (a nonempty
+open subset) and $d:\mathcal{M}^{*}\to S^{k-1}\subset V_{-}$,
+$d(\phi)=P_{-}\phi/|P_{-}\phi|$.  Then $\mathcal{M}^{*}$ is
+\emph{disconnected}.
+\end{lemma}
+
+\begin{proof}
+First, $\mathcal{M}^{*}\neq\emptyset$: if $P_{-}\phi=0$ for all
+$\phi\in\mathcal{M}$ then $R|_{\mathcal{M}}=\mathrm{id}$.  Also
+$R(\mathcal{M}^{*})=\mathcal{M}^{*}$ and $d(R\phi)=-d(\phi)$, so
+$T:=d(\mathcal{M}^{*})\subseteq S^{k-1}$ is nonempty and symmetric,
+$T=-T$.
+
+Let $\sigma$ be as in Lemma~\ref{lem:switching}.  If
+$d(\phi)=d(\psi)$ then $\langle P_{-}\phi,P_{-}\psi\rangle>0$, hence
+$\sigma(\phi)=\sigma(\psi)$: $\sigma$ descends to a function
+$\tau:T\to\{\pm1\}$.  Applying \eqref{eq:global-switching} to the pair
+$(\phi,R\phi)$ gives
+$\sigma(\phi)\sigma(R\phi)\,(-|P_{-}\phi|^{2})\ge0$, so
+$\tau(-t)=-\tau(t)$.  Finally
+$\tau(t)\tau(t')\langle t,t'\rangle\ge0$ for all $t,t'\in T$.
+
+Set $U=\{\tau(t)\,t: t\in T\}$, so that $T=U\cup(-U)$ and
+$\langle u,u'\rangle\ge0$ for all $u,u'\in U$ (an \emph{acute} set).
+The closures of $U$ and $-U$ in $S^{k-1}$ are disjoint: if
+$u_{n}\to x$ and $-v_{n}\to x$ with $u_{n},v_{n}\in U$, then
+$0\le\langle u_{n},v_{n}\rangle\to\langle x,-x\rangle=-1$, absurd.
+Consequently $U=T\setminus\overline{(-U)}$ and
+$-U=T\setminus\overline{U}$ are both relatively open, disjoint,
+nonempty (by symmetry of $T$), and cover $T$: $T$ is disconnected.
+Since $d$ is continuous, $\mathcal{M}^{*}=d^{-1}(U)\sqcup
+d^{-1}(-U)$ is a disjoint cover by nonempty open sets, so
+$\mathcal{M}^{*}$ is disconnected.
+\end{proof}
+
+\begin{lemma}[fixed sets and codimension]
+\label{lem:fixedset}
+Let $R$ be a nontrivial admissible involution.  Then
+$F:=\operatorname{Fix}(R|_{\mathcal{M}})=\mathcal{M}\cap V_{+}
+=\mathcal{M}\setminus\mathcal{M}^{*}$ is a disjoint union of finitely
+many closed totally geodesic submanifolds of $\mathcal{M}$
+\cite{Kobayashi1972}.  If every component of $F$ has codimension
+$\ge2$ in $\mathcal{M}$, then $\mathcal{M}\setminus F=\mathcal{M}^{*}$
+is connected.  If some component $F_{0}$ has codimension $1$, then at
+each $p\in F_{0}$ the differential $dR_{p}$ acts as $+\openone$ on
+$T_{p}F_{0}$ and as $-\openone$ on the normal line:
+$R|_{\mathcal{M}}$ is the geodesic reflection across the hypersurface
+$F_{0}$ near $F_{0}$.
+\end{lemma}
+
+\begin{proof}
+$\phi\in F\iff P_{-}\phi=0\iff R\phi=\phi$.  That each component of
+the fixed set of an isometry is a closed totally geodesic submanifold
+is classical (Kobayashi \cite{Kobayashi1972}, Theorem~II.5.1: near a
+fixed point $p$, $F=\exp_{p}(\ker(dR_{p}-\openone))$ in a normal
+neighborhood); compactness of $\mathcal{M}$ makes the number of
+components finite.  A closed subset which is a finite union of
+submanifolds of codimension $\ge2$ cannot disconnect a connected
+manifold: a path between two points of the complement can be
+perturbed, rel endpoints, to be transverse to each component, and
+transversality with $1+\dim F_{i}<\dim\mathcal{M}$ means avoidance
+(see also CEPS, Theorem~A.1, for this statement with references to
+dimension theory).  For the last claim: $dR_{p}$ is an orthogonal
+involution of $T_{p}\mathcal{M}$ fixing the codimension-one subspace
+$T_{p}F_{0}$; on the normal line it is $\pm\openone$.  If it were
+$+\openone$ then $dR_{p}=\mathrm{id}$, and an isometry of a
+connected manifold fixing a point with identity differential is the
+identity, contradicting nontriviality.
+\end{proof}
+
+\begin{theorem}[master criterion]
+\label{thm:master}
+Let $\mathcal{M}\subset\mathbb{R}^{D}$ be compact, connected,
+spanning, and let $R$ be a nontrivial admissible involution.
+\begin{itemize}
+\item[(a)] (\emph{Sufficiency of $k=1$.})  If $k=\dim V_{-}=1$, say
+$V_{-}=\mathbb{R}r$ with $|r|=1$, then $R$ is FK-compatible:
+$K_{xy}=\beta\,a_{x}a_{y}$ with $a_{x}=\langle r,\phi_{x}\rangle$, and
+$\sigma(\phi)=\operatorname{sign}\langle r,\phi\rangle$ gauges all
+couplings nonnegative.  The update of
+Proposition~\ref{prop:validity} is then the Wolff algorithm of a
+ferromagnetic Ising model, with all FK consequences (Edwards--Sokal
+coupling, cluster--correlation identities, improved estimators).
+\item[(b)] (\emph{Necessity of a reflection hypersurface.})  If $R$ is
+FK-compatible, then $\operatorname{Fix}(R|_{\mathcal{M}})$ has at
+least one connected component of codimension one, which is a closed
+totally geodesic hypersurface $F_{0}\subset\mathcal{M}$, and
+$R|_{\mathcal{M}}$ acts near $F_{0}$ as the geodesic reflection
+across it.
+\end{itemize}
+In particular, if $\mathcal{M}$ admits \emph{no} closed totally
+geodesic hypersurface, then no admissible involution whatsoever is
+FK-compatible, i.e.\ no Wolff-type embedding update on $\mathcal{M}$
+possesses an FK representation.
+\end{theorem}
+
+\begin{proof}
+(a) is the computation just stated: $\phi^{-}=\langle r,\phi\rangle r$
+and $\sigma(\phi)\sigma(\psi)\langle P_{-}\phi,P_{-}\psi\rangle=
+|a_{\phi}||a_{\psi}|\ge0$.  (b) By Lemma~\ref{lem:separation},
+$\mathcal{M}^{*}=\mathcal{M}\setminus
+\operatorname{Fix}(R|_{\mathcal{M}})$ is disconnected; by
+Lemma~\ref{lem:fixedset} this forces a codimension-one component
+(codimension zero would make $\operatorname{Fix}$ open and closed,
+hence all of the connected $\mathcal{M}$, contradicting
+nontriviality), and the reflection statement follows.
+\end{proof}
+
+\begin{corollary}[spheres: exact dichotomy]
+\label{cor:spheres}
+For $\mathcal{M}=S^{D-1}\subset\mathbb{R}^{D}$ ($D\ge2$), every
+admissible involution is an orthogonal involution $R$ of
+$\mathbb{R}^{D}$, and $R$ is FK-compatible if and only if $k=1$
+(hyperplane reflection).  In particular the spin flip $R=-\openone$
+($k=D$) is not FK-compatible for $D\ge2$.
+\end{corollary}
+
+\begin{proof}
+$k=1$ is case (a).  For $k\ge2$,
+$\operatorname{Fix}(R|_{S^{D-1}})=S^{D-1}\cap V_{+}$ is either empty
+or a sphere of codimension $k\ge2$, so Theorem~\ref{thm:master}(b)
+fails and $R$ is not FK-compatible.  Concretely, the frustrated
+values required by Lemma~\ref{lem:switching} can be exhibited: unit
+vectors $u,v,w$ of a two-plane of $V_{-}$ at angles
+$0^{\circ},80^{\circ},160^{\circ}$ \emph{lie on the sphere}, and the
+square-plaquette configuration $(u,v,w,w)$ has bond signs
+$(+,+,+,-)$, hence an odd number of negative bonds.
+\end{proof}
+
+\begin{remark}[what is true and what is not: the ``iff $k=1$''
+statement]
+\label{rem:iff-imprecise}
+Two distinct statements must be kept apart.  (i) ``$k=1$'' is a
+property of the \emph{ambient} involution; (ii) ``$R|_{\mathcal{M}}$
+reflects across a codimension-one totally geodesic hypersurface'' is
+\emph{intrinsic}.  Theorem~\ref{thm:master} shows
+(i)$\Rightarrow$FK$\Rightarrow$(ii), and on spheres all three
+coincide (Corollary~\ref{cor:spheres}).  But
+FK-compatibility does \emph{not} imply $k=1$ for general targets: take
+a smooth embedded circle $\mathcal{M}\subset\mathbb{R}^{3}$, invariant
+under $R=\operatorname{diag}(-1,-1,+1)$ (so $k=2$), crossing the
+$z$-axis at exactly two points with horizontal tangents and otherwise
+staying, together with its $R$-image, inside two opposite narrow
+cones around the $\pm x$ directions of the $xy$-plane; the direction
+set $T$ then consists of two antipodal spherical caps of aperture
+$<45^{\circ}$, condition \eqref{eq:global-switching} holds with
+$\sigma=\pm1$ on the two arcs, and the embedding is FK-compatible with
+$k_{\mathrm{eff}}=2$.  This also shows that the naive
+``four vectors at $0^{\circ},100^{\circ},200^{\circ},300^{\circ}$ in a
+two-plane of $V_{-}$'' argument for $k\ge2$ is \emph{incomplete as it
+stands}: those four vectors must be realizable as $P_{-}$-projections
+of points of $\mathcal{M}$, which is automatic on spheres but false in
+general.  Lemmas~\ref{lem:switching}--\ref{lem:fixedset} replace that
+argument.  Finally, what fails when FK compatibility fails is the FK
+representation itself -- Edwards--Sokal coupling, Swendsen--Wang
+validity, percolation identities -- not the detailed balance of the
+single-cluster move (Proposition~\ref{prop:validity}); precisely this
+gap explains the empirical finding of valid-but-inefficient embedding
+algorithms \cite{CEPS1993,JansenWiese1992}.
+\end{remark}
+
+\subsection{Spheres: the $\mathrm{O}(N)$ and $\mathrm{SU}(2)$
+algorithms}
+\label{app:sub:spheres}
+
+For $\mathcal{M}=S^{N-1}\subset\mathbb{R}^{N}$ with
+$S=-\beta\sum\phi_{x}\cdot\phi_{y}$, every unit vector
+$r\in\mathbb{R}^{N}$ defines the hyperplane reflection
+$R_{r}\phi=\phi-2(r\cdot\phi)\,r$, an admissible involution with
+$k=1$.  Theorem~\ref{thm:master}(a) and
+Proposition~\ref{prop:validity} yield Wolff's algorithm
+\cite{Wolff1989}: draw $r$ uniformly, grow the cluster with bond
+probabilities
+$p_{xy}=1-\exp\bigl(\min[0,-2\beta\,(r\cdot\phi_{x})(r\cdot\phi_{y})]
+\bigr)$, and reflect the cluster.  For $N=2$ this is the XY-model
+algorithm used as the reference sampler in this paper; the fixed
+hypersurface is the pair of points $S^{1}\cap r^{\perp}$, and
+$\mathcal{M}^{*}$ is the two open half-circles, illustrating
+Lemma~\ref{lem:separation}.
+
+We now verify that the $\mathrm{SU}(2)$ principal chiral model is
+this same algorithm in disguise, taking care of one point that is
+usually glossed over: in which ambient space the criterion must be
+applied.
+
+\begin{lemma}[real span]
+\label{lem:span}
+$\operatorname{span}_{\mathbb{R}}\mathrm{SU}(2)=\mathbb{H}
+=\{u_{0}\openone+i\,\vec u\cdot\vec\sigma:\ u\in\mathbb{R}^{4}\}
+\subset M_{2}(\mathbb{C})$, of real dimension $4$; whereas
+$\operatorname{span}_{\mathbb{R}}\mathrm{SU}(N)=M_{N}(\mathbb{C})$,
+of real dimension $2N^{2}$, for every $N\ge3$.
+\end{lemma}
+
+\begin{proof}
+$A:=\operatorname{span}_{\mathbb{R}}\mathrm{SU}(N)$ is a real unital
+subalgebra of $M_{N}(\mathbb{C})$ (products of group elements are
+group elements), closed under $X\mapsto X^{\dagger}$ (inverses).  For
+$N=2$: the matrices $\openone,i\sigma_{1},i\sigma_{2},i\sigma_{3}$
+all lie in $\mathrm{SU}(2)$, so $A\supseteq\mathbb{H}$; conversely
+$\mathrm{SU}(2)\subset\mathbb{H}$ and $\mathbb{H}$ is a real
+subalgebra, so $A=\mathbb{H}$.  For $N\ge3$: $\omega\openone\in
+\mathrm{SU}(N)$ for $\omega=e^{2\pi i/N}\neq\pm1$, hence
+$i\openone=(\omega-\operatorname{Re}\omega)\openone/
+\operatorname{Im}\omega\in A$, so $A$ is a \emph{complex} unital
+subalgebra containing the group $\mathrm{SU}(N)$, which acts
+irreducibly on $\mathbb{C}^{N}$; by Burnside's theorem
+$A=M_{N}(\mathbb{C})$.
+\end{proof}
+
+\begin{remark}
+\label{rem:span-correction}
+The claim ``$\operatorname{span}_{\mathbb{R}}\mathrm{SU}(N)
+=M_{N}(\mathbb{C})$ for $N\ge2$'' is \emph{false} for $N=2$: the
+fundamental representation of $\mathrm{SU}(2)$ is quaternionic and the
+span is $\mathbb{H}$.  This is not pedantry; it is the reason
+$\mathrm{SU}(2)$ escapes the obstruction of
+Sec.~\ref{app:sub:sun}.  Working naively in
+$\mathbb{R}^{8}=M_{2}(\mathbb{C})$, the reflection constructed below
+has a $(-1)$-eigenspace of dimension $4$ (one dimension inside
+$\mathbb{H}$, three inside $i\mathbb{H}$); only after restricting to
+the span $\mathbb{H}$, as the normalization of
+Sec.~\ref{app:sub:setup} prescribes, does one find the correct
+$k_{\mathrm{eff}}=1$.
+\end{remark}
+
+Equip $M_{N}(\mathbb{C})\cong\mathbb{R}^{2N^{2}}$ with the
+Hilbert--Schmidt inner product
+$\langle A,B\rangle=\operatorname{Re}\operatorname{tr}(A^{\dagger}B)$;
+restricted to $\mathbb{H}$, $\langle A,B\rangle=2\,(a\cdot b)$ in the
+coordinates $A=a_{0}\openone+i\vec a\cdot\vec\sigma$.
+
+\begin{lemma}[$\mathrm{SU}(2)$ chiral model $=$ $\mathrm{O}(4)$ model]
+\label{lem:su2o4}
+The map $u\mapsto U=u_{0}\openone+i\,\vec u\cdot\vec\sigma$ is a
+bijection $S^{3}\to\mathrm{SU}(2)$, and
+\begin{equation}
+  \operatorname{Re}\operatorname{tr}\!\left(U_{x}^{\dagger}U_{y}\right)
+  \;=\;2\,u_{x}\!\cdot\!u_{y}.
+  \label{eq:su2-o4}
+\end{equation}
+Hence $S=-\beta\sum\operatorname{Re}\operatorname{tr}
+(U_{x}^{\dagger}U_{y})$ is exactly the $\mathrm{O}(4)$-model action
+with coupling $2\beta$.
+\end{lemma}
+
+\begin{proof}
+$\det(u_{0}\openone+i\vec u\cdot\vec\sigma)=u_{0}^{2}+|\vec u|^{2}$
+and $U^{\dagger}U=(u_{0}^{2}+|\vec u|^{2})\openone$ by
+$(\vec a\cdot\vec\sigma)(\vec b\cdot\vec\sigma)
+=(\vec a\cdot\vec b)\openone+i(\vec a\times\vec b)\cdot\vec\sigma$,
+so $u\in S^{3}\iff U\in\mathrm{SU}(2)$; surjectivity is the standard
+parametrization.  Next,
+$U_{x}^{\dagger}U_{y}=(u_{0x}-i\vec u_{x}\vec\sigma)
+(u_{0y}+i\vec u_{y}\vec\sigma)
+=(u_{x}\!\cdot\!u_{y})\openone
++i(\cdots)\cdot\vec\sigma$, and the Pauli matrices are traceless, so
+$\operatorname{tr}(U_{x}^{\dagger}U_{y})=2\,u_{x}\!\cdot\!u_{y}$,
+which is already real.
+\end{proof}
+
+\begin{lemma}[the $\mathrm{SU}(2)$ reflection]
+\label{lem:su2reflection}
+Let $R\in\mathrm{SU}(2)$ correspond to the unit quaternion
+$r\in S^{3}$.  Define
+\begin{equation}
+  W_{R}(U)\;=\;-\,R\,U^{\dagger}R .
+  \label{eq:su2-flip}
+\end{equation}
+Then, for all $U\in\mathbb{H}$,
+\begin{equation}
+  W_{R}(U)\;=\;U-\operatorname{Re}\operatorname{tr}
+  \!\left(R^{\dagger}U\right)R,
+  \label{eq:su2-flip-linear}
+\end{equation}
+i.e.\ in quaternion coordinates $W_{R}$ is exactly the Euclidean
+hyperplane reflection $u\mapsto u-2(r\cdot u)\,r$ of
+$\mathbb{R}^{4}$.  In particular: $W_{R}$ maps $\mathrm{SU}(2)$ onto
+$\mathrm{SU}(2)$; $W_{R}^{2}=\mathrm{id}$; it is an isometry of
+$(\mathbb{H},\langle\cdot,\cdot\rangle)$ with $(-1)$-eigenspace
+$\mathbb{R}R$ inside $\mathbb{H}$, so $k_{\mathrm{eff}}=1$; and for
+$R=\openone$ it reduces to
+$(u_{0},\vec u)\mapsto(-u_{0},\vec u)$.
+\end{lemma}
+
+\begin{proof}
+Every $V\in\mathbb{H}$ satisfies the quaternionic Cayley--Hamilton
+identity $V+V^{\dagger}=(\operatorname{tr}V)\openone$ with
+$\operatorname{tr}V\in\mathbb{R}$ (both sides equal $2v_{0}
+\openone$).  Put $V=R^{\dagger}U\in\mathbb{H}$.  Then
+\[
+  U-\operatorname{Re}\operatorname{tr}(R^{\dagger}U)\,R
+  \;=\;R\,\bigl(V-(\operatorname{tr}V)\openone\bigr)
+  \;=\;-\,R\,V^{\dagger}
+  \;=\;-\,R\,U^{\dagger}R ,
+\]
+which is Eq.~\eqref{eq:su2-flip-linear}; the quaternion-coordinate
+form follows from $\langle R,U\rangle
+=\operatorname{Re}\operatorname{tr}(R^{\dagger}U)=2(r\cdot u)$ and
+$\|R\|^{2}=2$, so the map is $u\mapsto u-2(r\cdot u)r$.
+Consequences: $\det(-RU^{\dagger}R)=(-1)^{2}\det R\,\det U^{\dagger}
+\det R=1$ and products of unitaries are unitary, so
+$W_{R}(\mathrm{SU}(2))\subseteq\mathrm{SU}(2)$; equality follows from
+involutivity: $(-RU^{\dagger}R)^{\dagger}=-R^{\dagger}UR^{\dagger}$,
+hence $W_{R}^{2}(U)=-R\,(-R^{\dagger}UR^{\dagger})\,R
+=(RR^{\dagger})\,U\,(R^{\dagger}R)=U$.  A hyperplane
+reflection is an isometry with one-dimensional $(-1)$-eigenspace.
+For $R=\openone$: $-U^{\dagger}=-u_{0}\openone
++i\vec u\cdot\vec\sigma$.
+\end{proof}
+
+\begin{theorem}[$\mathrm{SU}(2)$ single-cluster algorithm]
+\label{thm:su2algo}
+For the action $S=-\beta\sum_{\langle xy\rangle}
+\operatorname{Re}\operatorname{tr}(U_{x}^{\dagger}U_{y})$ the
+following update satisfies detailed balance with respect to
+$e^{-S}$ times Haar measure, and needs no accept/reject step:
+\begin{itemize}
+\item[1.] Draw $R$ Haar-uniformly from $\mathrm{SU}(2)$ and a seed
+site $x_{0}$ uniformly from $\Lambda$.
+\item[2.] Grow a cluster $C$ from $x_{0}$: a tested bond
+$\langle xy\rangle$, $x\in C$, is activated with probability
+\begin{equation}
+  p_{xy}=1-\exp\Bigl(\min\bigl[0,\;-\beta\,
+  \operatorname{Re}\operatorname{tr}(R^{\dagger}U_{x})\,
+  \operatorname{Re}\operatorname{tr}(R^{\dagger}U_{y})\bigr]\Bigr).
+  \label{eq:su2-bondprob}
+\end{equation}
+\item[3.] Set $U_{x}\mapsto -RU_{x}^{\dagger}R$ for every $x\in C$.
+\end{itemize}
+For the alternative normalization
+$S=-(\beta/N)\sum\operatorname{Re}\operatorname{tr}
+(U_{x}^{\dagger}U_{y})$ with $N=2$, the exponent in
+Eq.~\eqref{eq:su2-bondprob} is multiplied by $1/2$:
+$p_{xy}=1-\exp(\min[0,-(\beta/2)
+\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{x})
+\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{y})])$.
+Moreover the update is the Wolff algorithm of a ferromagnetic
+embedded Ising model (Theorem~\ref{thm:master}(a)), so the full FK
+structure -- Edwards--Sokal coupling, cluster--percolation
+identities, improved estimators -- is available.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:su2reflection}, step 3 applies an admissible
+involution of $\mathbb{H}$ with $k_{\mathrm{eff}}=1$, whose
+$(-1)$-eigenspace is spanned by the Hilbert--Schmidt unit vector
+$\hat r=R/\sqrt2$.  The embedded variables of
+Proposition~\ref{prop:embed} are
+$a_{x}=\langle\hat r,U_{x}\rangle
+=\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{x})/\sqrt2$, and
+the general bond probability \eqref{eq:bondprob-general} with
+$K_{xy}=\beta a_{x}a_{y}$ gives
+$2K_{xy}=\beta\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{x})
+\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{y})$, i.e.\
+Eq.~\eqref{eq:su2-bondprob}.  Detailed balance is
+Proposition~\ref{prop:validity}; Haar measure on $\mathrm{SU}(2)$ is
+the round measure on $S^{3}$, invariant under all $W_{R}$.
+Equivalently, by Lemma~\ref{lem:su2o4} the model is the
+$\mathrm{O}(4)$ model at coupling $2\beta$ and the update is
+literally Wolff's algorithm there, since
+$2\times(2\beta)\,(r\cdot u_{x})(r\cdot u_{y})
+=\beta\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{x})
+\operatorname{Re}\operatorname{tr}(R^{\dagger}U_{y})$.
+\end{proof}
+
+\begin{remark}[ergodicity]
+\label{rem:ergodicity}
+Validity and ergodicity are separate.  For ergodicity it suffices
+that $R$ is drawn from a distribution with full support: the
+single-site cluster $C=\{x\}$ occurs with probability bounded below
+by $\prod_{y\sim x}e^{-2|K_{xy}|}>0$, and a single reflection already
+maps any given $u\in S^{3}$ to any prescribed $u'\neq u$ (choose
+$r\propto u-u'$).  Hence the chain has strictly positive transition
+density between arbitrary neighborhoods in finitely many steps,
+which together with detailed balance gives an ergodic chain on
+$\mathcal{M}^{\Lambda}$; the same argument covers $\mathrm{O}(N)$.
+\end{remark}
+
+\subsection{The obstruction for $\mathrm{SU}(N)$, $N\ge3$}
+\label{app:sub:sun}
+
+For the principal chiral model we take
+$\mathcal{M}=\mathrm{SU}(N)\subset M_{N}(\mathbb{C})$ with the
+Hilbert--Schmidt inner product, so that
+$S=-\beta\sum\operatorname{Re}\operatorname{tr}
+(U_{x}^{\dagger}U_{y})=-\beta\sum\langle U_{x},U_{y}\rangle$ is of
+the form \eqref{eq:action-general}.  By Lemma~\ref{lem:span} the
+spanning normalization is satisfied with $D=2N^{2}$ for $N\ge3$.
+
+\subsubsection{Geometric proof}
+
+\begin{lemma}[induced geometry of $\mathrm{SU}(N)$]
+\label{lem:geometry}
+(i) The metric induced on $\mathrm{SU}(N)$ by the Hilbert--Schmidt
+embedding is bi-invariant.
+(ii) For a bi-invariant metric on a compact Lie group, left-invariant
+fields obey $\nabla_{X}Y=\tfrac12[X,Y]$, the curvature tensor is
+$R(X,Y)Z=-\tfrac14[[X,Y],Z]$, and the sectional curvature is
+$K(X,Y)=\tfrac14\|[X,Y]\|^{2}/
+(\|X\|^{2}\|Y\|^{2}-\langle X,Y\rangle^{2})$ \cite{Milnor1976}.
+(iii) If $F\subseteq\mathrm{SU}(N)$ is a totally geodesic submanifold
+and $g\in F$, then $\mathfrak{m}:=g^{-1}\,T_{g}F\subseteq
+\mathfrak{su}(N)$ is a Lie triple system:
+$[[\mathfrak{m},\mathfrak{m}],\mathfrak{m}]\subseteq\mathfrak{m}$.
+\end{lemma}
+
+\begin{proof}
+(i) $T_{U}\mathrm{SU}(N)=U\,\mathfrak{su}(N)$ and
+$\langle UX,UY\rangle=\operatorname{Re}\operatorname{tr}
+(X^{\dagger}U^{\dagger}UY)=\langle X,Y\rangle$; likewise for right
+translations.  (ii) With $\langle[X,Y],Z\rangle=\langle X,[Y,Z]\rangle$
+(ad-invariance, a two-line trace identity), the Koszul formula gives
+$\nabla_{X}Y=\frac12[X,Y]$, whence
+$R(X,Y)Z=\nabla_{X}\nabla_{Y}Z-\nabla_{Y}\nabla_{X}Z
+-\nabla_{[X,Y]}Z=\frac14[X,[Y,Z]]-\frac14[Y,[X,Z]]-\frac12[[X,Y],Z]
+=-\frac14[[X,Y],Z]$ by the Jacobi identity, and
+$\langle R(X,Y)Y,X\rangle=\frac14\|[X,Y]\|^{2}$.
+(iii) Left translation by $g^{-1}$ is an isometry, so we may assume
+$g=e$, $T_{e}F=\mathfrak{m}$.  Total geodesy means vanishing second
+fundamental form, hence $\nabla^{M}_{X}Y=\nabla^{F}_{X}Y\in TF$ for
+fields $X,Y$ tangent to $F$; iterating,
+$R(X,Y)Z\in T_{e}F$ for all $X,Y,Z\in\mathfrak{m}$, i.e.\
+$[[\mathfrak{m},\mathfrak{m}],\mathfrak{m}]\subseteq\mathfrak{m}$ by
+(ii).  (This is the classical totally geodesic $\leftrightarrow$ Lie
+triple correspondence; see Helgason \cite{Helgason1978}, Ch.~IV.)
+\end{proof}
+
+\begin{lemma}[no codimension-one Lie triple system in
+$\mathfrak{su}(N)$, $N\ge3$]
+\label{lem:LTS}
+Let $N\ge3$ and let $\mathfrak{m}\subset\mathfrak{su}(N)$ be a linear
+subspace of codimension one.  Then $\mathfrak{m}$ is \emph{not} a Lie
+triple system.  For $N=2$, by contrast, every codimension-one
+subspace $r^{\perp}\subset\mathfrak{su}(2)$ is a Lie triple system.
+\end{lemma}
+
+\begin{proof}
+Write $\mathfrak{m}=r^{\perp}$ with $0\neq r\in\mathfrak{su}(N)$,
+orthogonality in $\langle A,B\rangle=-\operatorname{tr}(AB)$ (the
+Hilbert--Schmidt product restricted to anti-Hermitian matrices).
+Conjugation by a unitary is an isometric Lie-algebra automorphism and
+maps Lie triple systems to Lie triple systems, so we may assume
+$r=i\operatorname{diag}(\lambda_{1},\dots,\lambda_{N})$ with
+$\lambda$ real, $\sum\lambda_{j}=0$, and, since $r\neq0$, there are
+indices $j\neq k$ with $\lambda_{j}\neq\lambda_{k}$.  Because
+$N\ge3$ we may pick $l\notin\{j,k\}$.  Set
+\[
+X=E_{jl}-E_{lj},\qquad Y=E_{lk}-E_{kl},\qquad
+Z=i\,(E_{jk}+E_{kj}),
+\]
+all anti-Hermitian and off-diagonal, hence orthogonal to the diagonal
+$r$: $X,Y,Z\in\mathfrak{m}$.  A direct computation gives
+$[X,Y]=E_{jk}-E_{kj}$ and
+$[Z,r]=(\lambda_{j}-\lambda_{k})\,(E_{jk}-E_{kj})$.
+Using $\langle[A,B],C\rangle=\langle A,[B,C]\rangle$,
+\[
+\bigl\langle[[X,Y],Z],\,r\bigr\rangle
+=\bigl\langle[X,Y],\,[Z,r]\bigr\rangle
+=(\lambda_{j}-\lambda_{k})\,\bigl\|E_{jk}-E_{kj}\bigr\|^{2}
+=2(\lambda_{j}-\lambda_{k})\neq0 ,
+\]
+so $[[X,Y],Z]\notin\mathfrak{m}$.  For $N=2$: up to conjugation and
+scale $r=i\sigma_{3}$, $\mathfrak{m}=\operatorname{span}\{i\sigma_{1},
+i\sigma_{2}\}$; then $[\mathfrak{m},\mathfrak{m}]\subseteq\mathbb{R}
+\,i\sigma_{3}$ and $[i\sigma_{3},\mathfrak{m}]\subseteq\mathfrak{m}$,
+so $[[\mathfrak{m},\mathfrak{m}],\mathfrak{m}]\subseteq\mathfrak{m}$.
+(The corresponding totally geodesic hypersurfaces of
+$\mathrm{SU}(2)\cong S^{3}$ are the great $2$-spheres fixed by the
+reflections of Lemma~\ref{lem:su2reflection}.)
+\end{proof}
+
+\begin{theorem}[geometric no-go for $\mathrm{SU}(N\ge3)$]
+\label{thm:geometric}
+For $N\ge3$, $\mathrm{SU}(N)$ with the bi-invariant metric admits no
+closed totally geodesic hypersurface.  Consequently, by
+Theorem~\ref{thm:master}(b), \emph{no} nontrivial admissible
+involution of the ambient space $M_{N}(\mathbb{C})$ preserving
+$\mathrm{SU}(N)$ is FK-compatible (and the same holds in any other
+embedding formulation: an embedding whose Gram function reproduces
+the principal-chiral bond action
+$\operatorname{Re}\operatorname{tr}(U_{x}^{\dagger}U_{y})$ induces,
+by polarization, the same bi-invariant metric, so
+Theorem~\ref{thm:master}(b) applies verbatim): the induced Ising couplings
+\eqref{eq:induced-coupling} are unavoidably frustrated on some
+configurations, and no Fortuin--Kasteleyn/Edwards--Sokal
+representation of the embedded model exists.
+\end{theorem}
+
+\begin{proof}
+A closed totally geodesic hypersurface through $g$ would produce, by
+Lemma~\ref{lem:geometry}(iii), a codimension-one Lie triple system in
+$\mathfrak{su}(N)$, contradicting Lemma~\ref{lem:LTS}.  The second
+statement follows because Theorem~\ref{thm:master}(b) produces
+exactly such a hypersurface from any FK-compatible nontrivial
+involution.
+\end{proof}
+
+\begin{remark}[relation to classical theorems, and why the curvature
+heuristic is correct]
+\label{rem:classical}
+The Cartan subalgebra of $\mathfrak{su}(N)$ (traceless imaginary
+diagonal matrices) has dimension $N-1\ge2$ for $N\ge3$; two
+orthonormal commuting directions span a flat plane, $K=0$ by
+Lemma~\ref{lem:geometry}(ii), while any $\mathfrak{su}(2)$-plane has
+$K>0$.  So $\mathrm{SU}(N\ge3)$ has nonconstant sectional curvature,
+whereas $\mathrm{SU}(2)\cong S^{3}$ is round.  (That
+$\mathfrak{su}(2)$ contains no two-dimensional abelian subalgebra is
+immediate: a nonzero $X\in\mathfrak{su}(2)$ has distinct eigenvalues
+$\pm i\lambda$, so any commuting traceless $Y$ is diagonal in the
+same basis and hence proportional to $X$.  Thus the argument
+correctly does not exclude $\mathrm{SU}(2)$.)  The precise classical
+statement connecting this to reflection hypersurfaces is:
+\emph{a simply connected irreducible Riemannian symmetric space
+admits a totally geodesic hypersurface if and only if it has constant
+sectional curvature} (Chen--Nagano \cite{ChenNagano1978}; extended to
+irreducible naturally reductive homogeneous spaces by Tsukada
+\cite{Tsukada1996}); the version for involutive isometries with
+codimension-one fixed manifolds (``mirrors'') on irreducible
+symmetric spaces is due to Iwahori \cite{Iwahori1966}, and is the
+theorem invoked by CEPS \cite{CEPS1993} (their Theorem~3.3).
+$\mathrm{SU}(N)$ is a simply connected irreducible symmetric space,
+so these theorems apply directly; Lemma~\ref{lem:LTS} is the
+self-contained root-space instance and keeps the appendix
+independent of the classification literature.  CEPS's Appendix~B
+classifies all involutive isometries of $\mathrm{SU}(N)$ explicitly
+(see also Leung \cite{Leung1974}) and finds smallest fixed-point
+codimension $\ge2$ for $N\ge3$, consistent with
+Theorem~\ref{thm:geometric}.
+\end{remark}
+
+\subsubsection{Algebraic proof, by direct exclusion of ambient
+reflections}
+
+The geometric route used the intrinsic structure of
+$R|_{\mathcal{M}}$.  The following independent argument excludes
+$k=1$ ambient reflections outright, with no appeal to fixed-point
+sets, to frustration, or to any classification of preservers; this
+closes, in one stroke, the ``general $Q$'' gap discussed after
+Lemma~\ref{lem:conjlinear} below.  It is the more elementary of the
+two arguments; the geometric one is the more fundamental, since it
+also excludes intrinsic reflections that do not extend to ambient
+linear maps.
+
+\begin{theorem}[no ambient hyperplane reflection preserves
+$\mathrm{SU}(N\ge3)$]
+\label{thm:noreflection}
+Let $N\ge3$ and let $r\in M_{N}(\mathbb{C})$ with $\langle
+r,r\rangle=1$.  Then the hyperplane reflection
+$\Phi_{r}(X)=X-2\langle r,X\rangle\,r$ (the general isometric
+involution of $M_{N}(\mathbb{C})$ with $k=1$) does not map
+$\mathrm{SU}(N)$ into $\mathrm{U}(N)$, let alone into
+$\mathrm{SU}(N)$.
+\end{theorem}
+
+\begin{proof}
+Suppose $\Phi_{r}(\mathrm{SU}(N))\subseteq\mathrm{U}(N)$ and write
+$c(U)=\langle r,U\rangle\in\mathbb{R}$.  Unitarity of
+$\Phi_{r}(U)=U-2c(U)\,r$ for $U\in\mathrm{SU}(N)$ expands to
+\begin{equation}
+  -2c(U)\bigl(r^{\dagger}U+U^{\dagger}r\bigr)+4c(U)^{2}\,
+  r^{\dagger}r=0 .
+  \label{eq:unitarity-expand}
+\end{equation}
+\emph{Step 1 (linearization).}  Let
+$O=\{U\in\mathrm{SU}(N):c(U)\neq0\}$; $O$ is open in
+$\mathrm{SU}(N)$ and nonempty, for otherwise $r\perp
+\operatorname{span}_{\mathbb{R}}\mathrm{SU}(N)=M_{N}(\mathbb{C})$
+(Lemma~\ref{lem:span}) would force $r=0$.  On $O$,
+Eq.~\eqref{eq:unitarity-expand} gives the \emph{linear} relation
+\begin{equation}
+  L(U):=r^{\dagger}U+U^{\dagger}r-2\langle r,U\rangle\,
+  r^{\dagger}r=0 .
+  \label{eq:linear-relation}
+\end{equation}
+Each real coordinate of $L$ is an $\mathbb{R}$-linear functional $f$
+on $M_{N}(\mathbb{C})$ such that $c\cdot f$ vanishes identically on
+$\mathrm{SU}(N)$.  Both $c$ and $f$ restrict to real-analytic
+functions on the connected real-analytic manifold $\mathrm{SU}(N)$,
+and $c\not\equiv0$; by the identity theorem the zero set of $c$ has
+empty interior, so $f$ vanishes on a dense subset and hence on all of
+$\mathrm{SU}(N)$, hence on
+$\operatorname{span}_{\mathbb{R}}\mathrm{SU}(N)=M_{N}(\mathbb{C})$.
+Thus \eqref{eq:linear-relation} holds for \emph{every}
+$X\in M_{N}(\mathbb{C})$:
+\begin{equation}
+  r^{\dagger}X+X^{\dagger}r
+  =2\,\langle r,X\rangle\,P,\qquad P:=r^{\dagger}r\succeq0,\quad
+  \operatorname{tr}P=1 .
+  \label{eq:master-linear}
+\end{equation}
+\emph{Step 2 ($P$ is a multiple of the identity).}  Insert $X=rA$:
+$PA+A^{\dagger}P=2\operatorname{Re}\operatorname{tr}(PA)\,P$ for all
+$A$.  Taking $A=P$ gives $P^{2}=\operatorname{tr}(P^{2})\,P$, so $P$
+has spectrum $\{0,1/m\}$ with $m=\operatorname{rank}P$ and
+$P=(1/m)\Pi$ for an orthogonal projector $\Pi$.  If $m<N$, pick unit
+vectors $u\in\operatorname{ran}\Pi$, $v\in\ker\Pi$ and
+$A=uv^{\dagger}+vu^{\dagger}$; then $PA+AP=(1/m)A\neq0$ while
+$\operatorname{tr}(PA)=0$, contradicting the displayed identity.
+Hence $m=N$ and $P=\openone/N$, i.e.\ $W:=\sqrt{N}\,r$ is unitary.
+\emph{Step 3 (contradiction).}  With $r=W/\sqrt N$,
+Eq.~\eqref{eq:master-linear} becomes, after substituting
+$Y=W^{\dagger}X$ (a bijection of $M_{N}(\mathbb{C})$),
+\begin{equation}
+  Y+Y^{\dagger}
+  =\tfrac{2}{N}\,\bigl(\operatorname{Re}\operatorname{tr}Y\bigr)\,
+  \openone
+  \qquad\text{for all }Y\in M_{N}(\mathbb{C}),
+  \label{eq:final-identity}
+\end{equation}
+which fails already for $Y=E_{11}$ when $N\ge2$.
+\end{proof}
+
+\begin{remark}[where $\mathrm{SU}(2)$ escapes]
+\label{rem:su2escape}
+For $N=2$ the only step that fails is the linearization: the span is
+$\mathbb{H}$, not $M_{2}(\mathbb{C})$, so
+Eq.~\eqref{eq:final-identity} need only hold for
+$Y\in\mathbb{H}$ -- and there, with $2/N=1$, it is precisely the
+quaternionic Cayley--Hamilton identity
+$Y+Y^{\dagger}=(\operatorname{tr}Y)\openone$ used in
+Lemma~\ref{lem:su2reflection}.  The proof thus pinpoints the exact
+algebraic mechanism that singles out $N=2$.
+\end{remark}
+
+\begin{lemma}[eigenspace parity within the standard classes]
+\label{lem:conjlinear}
+Let $J$ be an isometric involution of
+$M_{N}(\mathbb{C})\cong\mathbb{R}^{2N^{2}}$.
+(i) If $J$ is $\mathbb{C}$-linear, its $(\pm1)$-eigenspaces are
+complex subspaces, so $k=\dim_{\mathbb{R}}V_{-}$ is \emph{even}.
+(ii) If $J$ is conjugate-linear, then $V_{-}=i\,V_{+}$ and
+$k=\dim_{\mathbb{R}}V_{-}=N^{2}$ exactly.
+In particular $k=1$ is impossible in either class for $N\ge2$.
+\end{lemma}
+
+\begin{proof}
+(i) If $JX=\pm X$ then $J(iX)=iJX=\pm iX$.  (ii) If $JX=X$ then
+$J(iX)=-iJX=-iX$, so $iV_{+}\subseteq V_{-}$ and symmetrically
+$iV_{-}\subseteq V_{+}$; hence $V_{-}=iV_{+}$ and
+$k=\dim_{\mathbb{R}}V_{+}=\tfrac12\cdot2N^{2}=N^{2}$.
+\end{proof}
+
+\begin{remark}[classification picture, the $\mu QU^{\dagger}Q$ family,
+and the odd-$N$ determinant illustration]
+\label{rem:classification}
+Marcus \cite{Marcus1959} proved that the $\mathbb{C}$-linear maps of
+$M_{N}(\mathbb{C})$ preserving the unitary group are exactly
+$X\mapsto PXQ$ and $X\mapsto PX^{\mathsf T}Q$ with $P,Q$ unitary
+(scalar phases $\mu$ may be absorbed into $P$); composing with
+entrywise conjugation gives the conjugate-linear families
+$X\mapsto P\bar XQ$ and $X\mapsto PX^{\dagger}Q$.  A general
+$\mathbb{R}$-linear preserver need not a priori be $\mathbb{C}$-linear
+or conjugate-linear -- which is precisely why
+Theorem~\ref{thm:noreflection} was proved without invoking any
+classification.  Within the classes, Lemma~\ref{lem:conjlinear}
+settles everything; the following details are nevertheless
+instructive.
+(1) \emph{Involutivity forces the symmetric form.}  If
+$R(U)=\mu PU^{\dagger}Q$ is an involution on $M_{N}(\mathbb{C})$
+($N\ge3$, so the relation extends from $\mathrm{SU}(N)$ to the full
+matrix space by Lemma~\ref{lem:span}), then
+$R^{2}(U)=PQ^{\dagger}\,U\,P^{\dagger}Q=U$ for all $U$ forces
+$PQ^{\dagger}=c\,\openone$, $|c|=1$, i.e.\ $P=cQ$ and
+$R(U)=\nu\,QU^{\dagger}Q$ with $\nu=\mu c$.
+(2) \emph{$\mathrm{SU}(3)$ count.}  For $Q=\openone$,
+$\det(\nu U^{\dagger})=\nu^{N}$ forces $\nu^{N}=1$ ($\nu^{3}=1$ for
+$N=3$); the $(-1)$-eigenspace is
+$\{X:\nu X^{\dagger}=-X\}=\zeta\,\mathfrak{u}(N)$ for any phase
+$\zeta$ with $\zeta^{2}=\nu$, of real dimension $N^{2}$ ($=9$ for
+$\mathrm{SU}(3)$): the anti-Hermitian matrices up to a phase.
+(3) \emph{General $Q$.}  The substitution $X=QY$ is a bijection
+intertwining $\{X:\nu QX^{\dagger}Q=-X\}$ with
+$\{Y:\nu Y^{\dagger}=-Y\}$, so $k=N^{2}$ for every admissible $Q$
+and $\nu$ -- the general-$Q$ case reduces to $Q=\openone$, as it
+must by Lemma~\ref{lem:conjlinear}(ii).
+(4) \emph{Illustration, not proof:} the $\mathrm{SU}(2)$ flip uses
+$U\mapsto-U^{\dagger}$, and $\det(-U^{\dagger})=(-1)^{N}
+\overline{\det U}=(-1)^{N}$, so $-U^{\dagger}\notin\mathrm{SU}(N)$
+for \emph{odd} $N$.  This parity remark explains at a glance why the
+$N=2$ recipe does not even parse for $\mathrm{SU}(3)$, but the actual
+obstruction is Theorem~\ref{thm:geometric}/\ref{thm:noreflection}:
+for even $N\ge4$ the map $-U^{\dagger}$ \emph{does} preserve
+$\mathrm{SU}(N)$, yet $k=N^{2}\neq1$.
+\end{remark}
+
+\subsection{Gauge theories: a plaquette-level obstruction}
+\label{app:sub:gauge}
+
+Wilson-type gauge actions couple four link variables per plaquette.
+This produces an obstruction that has nothing to do with the target
+manifold and survives even in the simplest possible case,
+$\mathbb{Z}_{2}$ gauge theory, where the link variables
+$\varepsilon_{\ell}\in\{\pm1\}$ \emph{are} Ising spins and the
+plaquette weight is exactly
+\begin{equation}
+  w_{K}(\varepsilon_{1},\varepsilon_{2},\varepsilon_{3},
+  \varepsilon_{4})
+  = e^{K\varepsilon_{1}\varepsilon_{2}\varepsilon_{3}\varepsilon_{4}}
+  = \cosh K+\sinh K\;\varepsilon_{1}\varepsilon_{2}\varepsilon_{3}
+  \varepsilon_{4}.
+  \label{eq:plaquette-weight}
+\end{equation}
+
+The defining structural property of an FK/Edwards--Sokal cluster
+representation is that each interaction factor is decomposed into
+nonnegative weights multiplying \emph{gluing constraints}, such that
+conditionally on the auxiliary variables the spins are uniform over
+independent flips of glued blocks
+\cite{FortuinKasteleyn1972,EdwardsSokal1988}.  For a plaquette factor
+the natural gluings are partitions of the four links:
+
+\begin{definition}[FK-type plaquette decomposition]
+\label{def:fk-plaquette}
+Let $\mathcal{P}_{4}$ be the set of partitions $P$ of
+$\{1,2,3,4\}$, and for $P\in\mathcal{P}_{4}$ let
+$\delta_{P}(\varepsilon)=\prod_{B\in P}\openone[\varepsilon_{i}
+=\varepsilon_{j}\ \forall\, i,j\in B]$.  An \emph{FK-type
+decomposition} of $w$ is an identity
+$w(\varepsilon)=\sum_{P\in\mathcal{P}_{4}}c_{P}\,
+\delta_{P}(\varepsilon)$ with all $c_{P}\ge0$.
+\end{definition}
+
+\begin{lemma}[character expansion of the constraint cone]
+\label{lem:cone}
+For $S\subseteq\{1,2,3,4\}$ let $\chi_{S}(\varepsilon)
+=\prod_{i\in S}\varepsilon_{i}$ and
+$\hat f(S)=2^{-4}\sum_{\varepsilon}\chi_{S}(\varepsilon)
+f(\varepsilon)$.  Then
+\begin{equation}
+  \hat\delta_{P}(S)\;=\;2^{\,|P|-4}\;
+  \openone\bigl[\,|S\cap B|\ \text{is even for every block }
+  B\in P\,\bigr],
+  \label{eq:deltahat}
+\end{equation}
+where $|P|$ is the number of blocks.  In particular
+$\hat\delta_{P}(S)\ge0$ for all $P,S$, and
+$\hat\delta_{P}(\{1,2,3,4\})>0$ exactly for the four
+\emph{even-blocked} partitions $\{1234\}$, $\{12\}\{34\}$,
+$\{13\}\{24\}$, $\{14\}\{23\}$.
+\end{lemma}
+
+\begin{proof}
+For a single block, $\openone[\varepsilon\ \text{const on}\ B]
+=2^{1-|B|}\sum_{T\subseteq B,\ |T|\ \mathrm{even}}\chi_{T}$
+(both sides are $1$ on constant assignments; for a nonconstant
+assignment the even-subset character sum vanishes, as one checks by
+pairing $T\leftrightarrow T\,\triangle\,\{i,j\}$ for two sites
+$i,j\in B$ with opposite spins).  Multiplying over blocks, each
+$P$-even $S$ arises from the unique choice $T_{B}=S\cap B$, with
+coefficient $\prod_{B}2^{1-|B|}=2^{|P|-4}$.
+\end{proof}
+
+\begin{theorem}[no FK-type decomposition of the plaquette factor]
+\label{thm:gaugecone}
+For every $K\neq0$ the weight \eqref{eq:plaquette-weight} admits no
+FK-type decomposition in the sense of
+Definition~\ref{def:fk-plaquette}.
+\end{theorem}
+
+\begin{proof}
+The Fourier coefficients of $w_{K}$ are
+$\hat w(\emptyset)=\cosh K$,
+$\hat w(\{1,2,3,4\})=\sinh K$, and $\hat w(S)=0$ for the fourteen
+remaining $S$.  Suppose $w_{K}=\sum_{P}c_{P}\delta_{P}$ with
+$c_{P}\ge0$.  Since every $\hat\delta_{P}(S)\ge0$
+(Lemma~\ref{lem:cone}), each vanishing coefficient forces
+$c_{P}\hat\delta_{P}(S)=0$ for every $P$.  Now each of the four
+even-blocked partitions makes some \emph{pair} coefficient positive:
+$\hat\delta_{\{1234\}}(\{1,2\})>0$,
+$\hat\delta_{\{12\}\{34\}}(\{1,2\})>0$,
+$\hat\delta_{\{13\}\{24\}}(\{1,3\})>0$,
+$\hat\delta_{\{14\}\{23\}}(\{1,4\})>0$; since
+$\hat w(\{1,2\})=\hat w(\{1,3\})=\hat w(\{1,4\})=0$, all four
+even-blocked $c_{P}$ vanish.  But then
+$\hat w(\{1,2,3,4\})=\sum_{P\ \text{even-blocked}}c_{P}
+\hat\delta_{P}(\{1,2,3,4\})=0\neq\sinh K$.  (For $K<0$ one can stop
+earlier: $\hat w(\{1,2,3,4\})<0$ is impossible for a nonnegative
+combination.)
+\end{proof}
+
+\begin{remark}[exact boundary of the no-go: signed gluings and
+duality]
+\label{rem:signed-escape}
+Theorem~\ref{thm:gaugecone} is sharp in the following sense.  If one
+enlarges the constraint class to \emph{signed} block gluings
+$\openone[\varepsilon_{i}=s_{ij}\varepsilon_{j}]$ (as is standard
+for antiferromagnetic pair couplings), a decomposition suddenly
+exists: with $p=1-e^{-2K}$, $K>0$,
+\begin{equation}
+  e^{K\varepsilon_{1}\varepsilon_{2}\varepsilon_{3}\varepsilon_{4}}
+  \;=\;
+  e^{K}(1-p)\;+\;e^{K}p\,\Bigl[
+  \openone[\varepsilon_{1}=\varepsilon_{2}]\,
+  \openone[\varepsilon_{3}=\varepsilon_{4}]
+  +\openone[\varepsilon_{1}=-\varepsilon_{2}]\,
+  \openone[\varepsilon_{3}=-\varepsilon_{4}]\Bigr],
+  \label{eq:signed-decomposition}
+\end{equation}
+as one verifies on the three sign patterns of
+$(\varepsilon_{1}\varepsilon_{2},\varepsilon_{3}\varepsilon_{4})$.
+Two comments prevent wrong conclusions from being drawn.
+First, \eqref{eq:signed-decomposition} requires an arbitrary
+\emph{pairing} of the four links (here $(12)(34)$) and constrains
+relative signs of paired links: it glues the plaquette variable
+$\varepsilon_{1}\varepsilon_{2}$ to $\varepsilon_{3}\varepsilon_{4}$.
+This is the plaquette-level shadow of Kramers--Wannier-type duality
+(in $d=3$, $\mathbb{Z}_{2}$ gauge theory is dual to the Ising model,
+and cluster methods exist for the \emph{dual} spins) rather than a
+cluster representation of the gauge field itself: the glued objects
+are link differences along a fixed pairing, not gauge-covariant
+degrees of freedom, and the resulting clusters have no relation to
+the physical (surface-like) excitations of the gauge theory.
+Second, and decisively for the non-abelian case: for
+$G=\mathrm{SU}(N)$ there is no reduction to $\varepsilon$ variables
+in the first place, because the global flip is not even a symmetry
+of the Wilson action --
+$\operatorname{Re}\operatorname{tr}(U_{1}U_{2}U_{3}U_{4})\neq
+\operatorname{Re}\operatorname{tr}(U_{1}^{\dagger}U_{2}^{\dagger}
+U_{3}^{\dagger}U_{4}^{\dagger})$ in general -- so the embedded model
+acquires odd ($\varepsilon$-linear) terms of bulk strength, as
+observed by CEPS \cite{CEPS1993}.  The gauge obstruction
+(four-body coupling structure) is therefore independent of, and
+additional to, the target-space obstruction of
+Sec.~\ref{app:sub:sun}, which applies on top of it whenever
+$G=\mathrm{SU}(N\ge3)$.
+\end{remark}
+
+\subsection{Subgroup embeddings do not rescue $\mathrm{SU}(3)$}
+\label{app:sub:subgroup}
+
+The Cabibbo--Marinari strategy \cite{CabibboMarinari1982} updates
+$U_{x}\to U_{x}g_{x}$ with $g_{x}=\operatorname{diag}(h_{x},
+\openone_{N-2})$, $h_{x}\in\mathrm{SU}(2)$, embedded as a
+$2\times2$ block.  Under this update the bond term of the principal
+chiral action becomes
+\begin{equation}
+  \operatorname{Re}\operatorname{tr}\bigl(g_{x}^{\dagger}
+  \widetilde M_{xy}\,g_{y}\bigr)
+  =\operatorname{Re}\operatorname{tr}_{2}\bigl(h_{x}^{\dagger}
+  M_{xy}h_{y}\bigr)+\text{($h$-independent)},
+  \label{eq:subgroup-bond}
+\end{equation}
+where $\widetilde M_{xy}=U_{x}^{\dagger}U_{y}\in\mathrm{SU}(N)$ and
+$M_{xy}$ is its upper-left $2\times2$ block, a generic contraction.
+The question is whether a Wolff reflection applied to the $h$'s at
+both ends of every bond can be organized into a cluster update.
+
+\begin{lemma}[structure of the induced bond form]
+\label{lem:subgroup-form}
+Decompose $M_{2}(\mathbb{C})=\mathbb{H}\oplus i\mathbb{H}$ and let
+$P_{\mathbb{H}}(M)=\tfrac12\bigl(M+\sigma_{2}\bar M\sigma_{2}\bigr)$
+be the projection onto the quaternion part.  For
+$h,h'\in\mathrm{SU}(2)$ with quaternion coordinates
+$q,q'\in S^{3}\subset\mathbb{R}^{4}$,
+\begin{equation}
+  \operatorname{Re}\operatorname{tr}_{2}\bigl(h^{\dagger}Mh'\bigr)
+  \;=\;2\,q^{\mathsf T}L_{A}\,q',
+  \qquad A:=P_{\mathbb{H}}(M),
+  \label{eq:LA-form}
+\end{equation}
+where $L_{A}\in M_{4}(\mathbb{R})$ is left quaternion multiplication
+by $A$.  Writing $A=a_{0}\openone+i\vec a\cdot\vec\sigma$,
+\begin{equation}
+  L_{A}=a_{0}\openone_{4}+\textstyle\sum_{k}a_{k}L_{k},
+  \qquad L_{k}=L_{i\sigma_{k}}\ \text{antisymmetric},\qquad
+  L_{A}^{\mathsf T}L_{A}=\bigl(a_{0}^{2}+|\vec a|^{2}\bigr)
+  \openone_{4}.
+  \label{eq:LA-structure}
+\end{equation}
+In particular the matrices $Q_{xy}:=2L_{A(M_{xy})}$ realized by the
+embedding form a \emph{four}-parameter conformal family, not the
+sixteen-parameter set of general real $4\times4$ matrices; the
+$i\mathbb{H}$ component of $M$ drops out of
+\eqref{eq:subgroup-bond} identically.
+\end{lemma}
+
+\begin{proof}
+$\mathbb{H}$ is closed under multiplication and $\dagger$, and
+quaternions have real trace, so for $A\in\mathbb{H}$,
+$\operatorname{Re}\operatorname{tr}(h^{\dagger}Ah')
+=\langle h,Ah'\rangle=2\,q\cdot(L_{A}q')$.  For the complementary
+part $iB$, $B\in\mathbb{H}$: $h^{\dagger}(iB)h'=i\,(h^{\dagger}Bh')
+\in i\mathbb{H}$ has purely imaginary trace, so its real part
+vanishes.  The formula $P_{\mathbb{H}}(M)=\frac12(M+\sigma_{2}\bar
+M\sigma_{2})$ holds because $M\mapsto\sigma_{2}\bar M\sigma_{2}$ is
+the conjugate-linear involution with fixed set $\mathbb{H}$ (check on
+the basis $\openone,i\sigma_{k},i\openone,\sigma_{k}$).
+Equation~\eqref{eq:LA-structure} is the standard representation of
+left multiplication; orthogonality of $L$ for unit quaternions gives
+the conformal property.
+\end{proof}
+
+\begin{proposition}[when the reflection survives at both ends]
+\label{prop:subgroup-reflection}
+Fix a unit $r\in\mathbb{R}^{4}$ and the reflection
+$R_{r}=\openone-2rr^{\mathsf T}$ acting on the quaternion
+coordinates of the $h$'s.  For a given bond, the substitution
+$q\to q^{+}+\varepsilon q^{-}$ at both ends turns
+\eqref{eq:LA-form} into an Ising form free of $\varepsilon$-linear
+terms if and only if $R_{r}^{\mathsf T}Q_{xy}R_{r}=Q_{xy}$, which
+holds if and only if
+\begin{equation}
+  A(M_{xy})\in\mathbb{R}\,\openone
+  \qquad\Longleftrightarrow\qquad
+  \operatorname{Re}\operatorname{tr}_{2}(h^{\dagger}M_{xy}h')
+  =a_{0}\operatorname{Re}\operatorname{tr}_{2}(h^{\dagger}h')
+  \ \ \forall h,h',
+  \label{eq:compat-condition}
+\end{equation}
+i.e.\ if and only if the bond term is proportional to the
+$\mathrm{SU}(2)$ principal-chiral (round-$S^{3}$) form.  For
+$\mathrm{SU}(N\ge3)$ this fails on a set of configurations of full
+measure; the induced $\varepsilon$-model then carries
+configuration-dependent single-site fields in addition to
+sign-indefinite couplings, and no Fortuin--Kasteleyn structure
+exists.
+\end{proposition}
+
+\begin{proof}
+$R_{r}^{\mathsf T}QR_{r}=Q$ for $Q=2L_{A}$ is equivalent to
+$[rr^{\mathsf T},L_{A}]=0$, i.e.\ $L_{A}r\in\mathbb{R}r$.  In
+quaternion language $L_{A}r=Ar$, and $Ar=\lambda r$ with
+$\lambda\in\mathbb{R}$ forces, by right multiplication with
+$r^{-1}$, $A=\lambda\openone$.  Conversely $A=\lambda\openone$
+gives $Q=2\lambda\openone_{4}$, which commutes with every $R_{r}$
+and reduces \eqref{eq:LA-form} to $2\lambda\,q\cdot q'
+=\lambda\operatorname{Re}\operatorname{tr}_{2}(h^{\dagger}h')$.
+If $[rr^{\mathsf T},L_{A}]\neq0$, the decomposition
+$q=q^{+}+\varepsilon q^{-}$ produces cross terms
+$2\varepsilon_{x}\,(q_{x}^{-})^{\mathsf T}Q\,q_{y}^{+}$ and
+$2\varepsilon_{y}\,(q_{x}^{+})^{\mathsf T}Q\,q_{y}^{-}$, which are
+single-site fields of order unity.  Failure for $N\ge3$: already the
+configurations $U_{x}=\openone$,
+$U_{y}=\operatorname{diag}(V,\openone_{N-2})$ with $V\in
+\mathrm{SU}(2)$ give $M_{xy}=V$ and $A=V\notin\mathbb{R}\openone$
+unless $V=\pm\openone$; an open neighborhood of such
+configurations does the same.
+\end{proof}
+
+\begin{remark}[two corrections to the folklore version]
+\label{rem:Q-correction}
+(1) The often-repeated statement that $Q_{xy}$ is ``a general real
+$4\times4$ matrix'' is wrong: by Lemma~\ref{lem:subgroup-form} the
+realizable $Q$'s form the four-dimensional conformal family
+$a_{0}\openone+\sum_{k}a_{k}L_{k}$, because the
+$i\mathbb{H}$-part of $M$ decouples identically.  The conclusion --
+generic failure of $R^{\mathsf T}QR=Q$ -- survives, since already
+$\vec a\neq0$ breaks it.
+(2) The condition $Q\propto\openone_{4}$ is \emph{not} equivalent
+to ``$M$ proportional to a unitary'': $M=\openone+iB$ with
+$B\in\mathbb{H}$ has $A=\openone$, hence $Q=2\,\openone_{4}$,
+without being proportional to a unitary; conversely a generic
+$V\in\mathrm{SU}(2)$ is unitary with $Q=2L_{V}$ far from
+$\openone_{4}$.  The correct invariant statement is
+Eq.~\eqref{eq:compat-condition}: the bond form must equal the
+round-sphere form -- this is the precise ``algebraic shadow'' of the
+geometric criterion of Theorem~\ref{thm:master}, since the update
+then acts exactly as a Wolff reflection of an embedded
+$\mathrm{O}(4)$ model.
+\end{remark}
+
+\begin{remark}[why heat baths generalize and cluster moves do not]
+\label{rem:heatbath}
+The Cabibbo--Marinari \emph{heat bath} needs only the one-site
+conditional law, which by \eqref{eq:subgroup-bond} is
+$\propto\exp[\beta\operatorname{Re}\operatorname{tr}_{2}
+(h^{\dagger}W_{x})]$ with $W_{x}$ the projected staple sum.  Since
+$\operatorname{Re}\operatorname{tr}_{2}(h^{\dagger}W)=2\,q\cdot
+w$ with $w=q(P_{\mathbb{H}}W_{x})$ is \emph{linear} in $q$, this is
+the exactly sampleable von Mises--Fisher-type distribution on
+$S^{3}$ \cite{CabibboMarinari1982,KennedyPendleton1985}: linearity
+in the group element is all that is required, and it holds for every
+$N$.  A cluster update instead requires the \emph{joint} bilinear
+structure across all bonds to be simultaneously reducible to a
+ferromagnetic Ising model -- by
+Proposition~\ref{prop:subgroup-reflection} a property equivalent to
+every bond seeing a round sphere, which
+Theorem~\ref{thm:geometric} forbids for $N\ge3$.  This is the
+sharpest way to answer the referee question ``why does the subgroup
+trick work for heat baths but not for Wolff'': the heat bath uses
+linearity of the action in a single variable; the cluster algorithm
+uses positivity of a global pairwise decomposition, which is a
+geometric property of the target.
+\end{remark}
+
+\subsection{Consequences for two-dimensional testbeds and relation
+to the literature}
+\label{app:sub:consequences}
+
+\begin{corollary}[the ladder of two-dimensional models]
+\label{cor:ladder}
+Wolff-type cluster algorithms with a full FK structure exist for
+XY $=\mathrm{O}(2)$, for $\mathrm{O}(3)$, and for the
+$\mathrm{SU}(2)$ principal chiral model $=\mathrm{O}(4)$
+(Corollary~\ref{cor:spheres}, Theorem~\ref{thm:su2algo}).  They do
+not exist -- as a theorem, not as an open problem -- for the
+$\mathrm{SU}(N)$ principal chiral models with $N\ge3$
+(Theorems~\ref{thm:geometric} and \ref{thm:noreflection}), for
+$\mathbb{CP}^{N-1}$ with $N\ge3$ (no involutive isometry of
+$\mathbb{CP}^{N-1}$ has a codimension-one fixed manifold: CEPS
+\cite{CEPS1993}, Sec.~3.1, Example~3, using Wigner's theorem; the
+requirement itself is Theorem~\ref{thm:master}(b); note
+$\mathbb{CP}^{1}=S^{2}$ is again spherical), and for
+plaquette-coupled gauge fields (Theorem~\ref{thm:gaugecone},
+Remark~\ref{rem:signed-escape}).
+\end{corollary}
+
+\begin{remark}[two-dimensional pure gauge theory is not a testbed]
+\label{rem:2dgauge}
+Two-dimensional pure gauge theory is not merely hard to accelerate
+-- it is trivial to sample and therefore useless as a benchmark.  In
+axial (or temporal) gauge on the plane the Wilson action factorizes
+over plaquettes, so the plaquette variables are independent and can
+be drawn i.i.d.; the model is exactly solvable by character
+expansion, as in the large-$N$ solution of Gross and Witten
+\cite{GrossWitten1980}.  There is no correlation length to grow and
+no critical slowing down to fight.  The meaningful two-dimensional
+testbeds for sampler development are the asymptotically free sigma
+models -- $\mathrm{O}(N\ge3)$, $\mathrm{SU}(N)$ principal chiral,
+$\mathbb{CP}^{N-1}$ -- which share with four-dimensional Yang--Mills
+the exponentially growing correlation length; the XY model is not
+asymptotically free (it has a BKT transition), and its role in this
+manuscript is different: it is the model where the Wolff algorithm
+\emph{does} exist and therefore provides exact reference samples
+against which a learned sampler can be validated.
+\end{remark}
+
+\paragraph*{Honest placement in the literature.}
+The criterion ``codimension-one fixed manifold of an involutive
+isometry'' was formulated by CEPS \cite{CEPS1993}, who (i) argued
+heuristically that a Wolff-type embedding algorithm can beat
+critical slowing down only if this criterion holds, (ii) proved that
+non-frustration of the induced Ising model essentially forces it
+(their Theorem~A.10, paralleling our
+Theorem~\ref{thm:master}(b)), (iii) classified the involutive
+isometries of $S^{N-1}$, $\mathbb{RP}^{N-1}$, $\mathbb{CP}^{N-1}$
+and $\mathrm{SU}(N)$ (their Sec.~3.1 and Appendix~B; also
+\cite{Leung1974}), and (iv) invoked Iwahori's theorem
+\cite{Iwahori1966} that an irreducible symmetric space admits such a
+``mirror'' only if it has constant curvature (see also Chen--Nagano
+\cite{ChenNagano1978} and Tsukada \cite{Tsukada1996} for the
+totally geodesic hypersurface statement).  Numerically, their
+idealized codimension-two $\mathrm{O}(4)$ algorithm gave
+$z_{\mathrm{int},\mathcal{M}^{2}}=1.5\pm0.5$, and Jansen and Wiese
+\cite{JansenWiese1992} found that single-cluster embedding updates
+in $\mathbb{CP}^{3}$ and $\mathbb{CP}^{4}$ do not reduce
+$z_{\exp,\mathcal{M}^{2}}\approx2$ relative to local Metropolis --
+with the caveat, stressed by CEPS, that part of the observed
+slowing down may come from simulating the frustrated embedded model
+imperfectly rather than from the embedding itself.  Embedded-Ising
+updates for other systems appeared in
+\cite{Wolff1989,WolffNPB1989,BrowerTamayo1989}.  The appendix above
+upgrades the frustration part of this picture to a sharp
+equivalence (FK representability $\Leftrightarrow$ switchability
+$\Rightarrow$ reflection hypersurface), gives self-contained proofs
+for $\mathrm{SU}(N)$ that do not rely on the classification, and
+adds the plaquette cone obstruction and the subgroup-embedding
+analysis.
+
+Conversely, cluster algorithms \emph{do} exist for some
+$\mathrm{SU}(N)$ and $\mathbb{CP}^{N-1}$ systems -- via meron-cluster
+methods and the D-theory/quantum-link reformulation
+\cite{BietenholzPochinskyWiese1995,ChandrasekharanWiese1997,
+BrowerChandrasekharanWiese1999,ChandrasekharanWiese1999,
+BeardPepeRiedererWiese2005}.  There is no tension with the theorems
+above: those constructions \emph{change the configuration space},
+replacing the classical fields with values in $\mathcal{M}$ by
+discrete quantum variables (world lines, loop or link occupation
+numbers) whose Boltzmann weights are again of nonnegative
+constraint type.  Theorem~\ref{thm:master} is a statement about
+embedding updates acting on $\mathcal{M}^{\Lambda}$ itself; once the
+state space is discretized by a D-theory construction, its
+hypotheses simply do not apply.  Indeed
+Ref.~\cite{BeardPepeRiedererWiese2005} cites the embedding no-go
+explicitly as the motivation for the detour.
+
+\paragraph*{Suggested wording for the introduction.}
+The following sentences summarize this appendix for the main text.
+\begin{quote}
+Whether a Wolff-type cluster algorithm exists is a geometric
+property of the target space: it requires an involutive isometry
+whose fixed-point set contains a codimension-one (totally geodesic)
+hypersurface, and this exists for the spheres underlying
+$\mathrm{O}(N)$ and $\mathrm{SU}(2)$ but provably not for
+$\mathrm{SU}(N\ge3)$, for $\mathbb{CP}^{N-1\ge2}$, or for
+plaquette-coupled gauge fields
+[Appendix~\ref{app:cluster-obstruction}; CEPS].  The absence of
+cluster methods for $\mathrm{SU}(3)$ is therefore a proved
+non-existence rather than a gap in algorithmic ingenuity, which is
+precisely why samplers whose applicability does not depend on
+target-space geometry -- such as the transport-based methods studied
+here -- are worth developing.  Validating them on a model where the
+Wolff algorithm \emph{does} exist, as we do for the XY model, is
+then the natural controlled experiment: the cluster algorithm
+supplies exact reference dynamics precisely where learned samplers
+can be held to the highest standard.
+\end{quote}
+
+% ----------------------------------------------------------------------
+% References.  BibTeX versions of all entries are collected in
+% cluster_obstruction_notes.md next to this file.  All entries below
+% were verified against the published record (journal, volume, first
+% page, year) at the time of writing.
+% ----------------------------------------------------------------------
+\begin{thebibliography}{99}
+
+\bibitem{Wolff1989}
+U.~Wolff,
+``Collective Monte Carlo updating for spin systems,''
+Phys.\ Rev.\ Lett.\ \textbf{62}, 361 (1989).
+
+\bibitem{WolffNPB1989}
+U.~Wolff,
+``Asymptotic freedom and mass generation in the O(3) nonlinear
+sigma-model,''
+Nucl.\ Phys.\ B \textbf{322}, 759 (1989).
+
+\bibitem{SwendsenWang1987}
+R.~H.~Swendsen and J.-S.~Wang,
+``Nonuniversal critical dynamics in Monte Carlo simulations,''
+Phys.\ Rev.\ Lett.\ \textbf{58}, 86 (1987).
+
+\bibitem{FortuinKasteleyn1972}
+C.~M.~Fortuin and P.~W.~Kasteleyn,
+``On the random-cluster model. I. Introduction and relation to other
+models,''
+Physica \textbf{57}, 536 (1972).
+
+\bibitem{EdwardsSokal1988}
+R.~G.~Edwards and A.~D.~Sokal,
+``Generalization of the Fortuin--Kasteleyn--Swendsen--Wang
+representation and Monte Carlo algorithm,''
+Phys.\ Rev.\ D \textbf{38}, 2009 (1988).
+
+\bibitem{BrowerTamayo1989}
+R.~C.~Brower and P.~Tamayo,
+``Embedded dynamics for $\varphi^{4}$ theory,''
+Phys.\ Rev.\ Lett.\ \textbf{62}, 1087 (1989).
+
+\bibitem{CEPS1993}
+S.~Caracciolo, R.~G.~Edwards, A.~Pelissetto, and A.~D.~Sokal,
+``Wolff-type embedding algorithms for general nonlinear
+$\sigma$-models,''
+Nucl.\ Phys.\ B \textbf{403}, 475 (1993)
+[arXiv:hep-lat/9205005].
+
+\bibitem{JansenWiese1992}
+K.~Jansen and U.-J.~Wiese,
+``Cluster algorithms and scaling in CP(3) and CP(4) models,''
+Nucl.\ Phys.\ B \textbf{370}, 762 (1992).
+
+\bibitem{CabibboMarinari1982}
+N.~Cabibbo and E.~Marinari,
+``A new method for updating SU(N) matrices in computer simulations
+of gauge theories,''
+Phys.\ Lett.\ B \textbf{119}, 387 (1982).
+
+\bibitem{KennedyPendleton1985}
+A.~D.~Kennedy and B.~J.~Pendleton,
+``Improved heatbath method for Monte Carlo calculations in lattice
+gauge theories,''
+Phys.\ Lett.\ B \textbf{156}, 393 (1985).
+
+\bibitem{GrossWitten1980}
+D.~J.~Gross and E.~Witten,
+``Possible third-order phase transition in the large-$N$ lattice
+gauge theory,''
+Phys.\ Rev.\ D \textbf{21}, 446 (1980).
+
+\bibitem{BietenholzPochinskyWiese1995}
+W.~Bietenholz, A.~Pochinsky, and U.-J.~Wiese,
+``Meron-cluster simulation of the $\theta$ vacuum in the 2D O(3)
+model,''
+Phys.\ Rev.\ Lett.\ \textbf{75}, 4524 (1995).
+
+\bibitem{ChandrasekharanWiese1997}
+S.~Chandrasekharan and U.-J.~Wiese,
+``Quantum link models: A discrete approach to gauge theories,''
+Nucl.\ Phys.\ B \textbf{492}, 455 (1997).
+
+\bibitem{BrowerChandrasekharanWiese1999}
+R.~C.~Brower, S.~Chandrasekharan, and U.-J.~Wiese,
+``QCD as a quantum link model,''
+Phys.\ Rev.\ D \textbf{60}, 094502 (1999).
+
+\bibitem{ChandrasekharanWiese1999}
+S.~Chandrasekharan and U.-J.~Wiese,
+``Meron-cluster solution of fermion sign problems,''
+Phys.\ Rev.\ Lett.\ \textbf{83}, 3116 (1999).
+
+\bibitem{BeardPepeRiedererWiese2005}
+B.~B.~Beard, M.~Pepe, S.~Riederer, and U.-J.~Wiese,
+``Study of CP($N-1$) $\theta$-vacua by cluster simulation of SU($N$)
+quantum spin ladders,''
+Phys.\ Rev.\ Lett.\ \textbf{94}, 010603 (2005).
+
+\bibitem{Marcus1959}
+M.~Marcus,
+``All linear operators leaving the unitary group invariant,''
+Duke Math.\ J.\ \textbf{26}, 155 (1959).
+
+\bibitem{Harary1953}
+F.~Harary,
+``On the notion of balance of a signed graph,''
+Michigan Math.\ J.\ \textbf{2}, 143 (1953).
+
+\bibitem{Kobayashi1972}
+S.~Kobayashi,
+\emph{Transformation Groups in Differential Geometry}
+(Springer, Berlin, 1972), Theorem II.5.1.
+
+\bibitem{ChenNagano1978}
+B.-Y.~Chen and T.~Nagano,
+``Totally geodesic submanifolds of symmetric spaces, II,''
+Duke Math.\ J.\ \textbf{45}, 405 (1978).
+
+\bibitem{Tsukada1996}
+K.~Tsukada,
+``Totally geodesic hypersurfaces of naturally reductive homogeneous
+spaces,''
+Osaka J.\ Math.\ \textbf{33}, 697 (1996).
+
+\bibitem{Iwahori1966}
+N.~Iwahori,
+in \emph{Proceedings of the United States--Japan Seminar on
+Differential Geometry} (Nippon Hyoronsha, Tokyo, 1966), pp.~57--62.
+
+\bibitem{Leung1974}
+D.~S.~P.~Leung,
+``On the classification of reflective submanifolds of Riemannian
+symmetric spaces,''
+Indiana Univ.\ Math.\ J.\ \textbf{24}, 327 (1974);
+erratum \textbf{24}, 1199 (1975).
+
+\bibitem{Milnor1976}
+J.~Milnor,
+``Curvatures of left invariant metrics on Lie groups,''
+Adv.\ Math.\ \textbf{21}, 293 (1976).
+
+\bibitem{Helgason1978}
+S.~Helgason,
+\emph{Differential Geometry, Lie Groups, and Symmetric Spaces}
+(Academic Press, New York, 1978), Ch.~IV.
+
+\end{thebibliography}
+% ====================== end of cluster_obstruction.tex =============

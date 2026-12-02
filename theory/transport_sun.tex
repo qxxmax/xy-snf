@@ -1,0 +1,971 @@
+% transport_sun.tex --- equivariant geodesic-staple transport on a general
+% compact group, with the exact solution of the SU(N) determinant-phase
+% problem, the exact log-Jacobian w.r.t. Haar, the SU(2) and U(1) reductions,
+% the injectivity radius and cut locus of SU(3), and the var(W) outlook.
+%
+% Self-contained; amsmath only; \input-able into a revtex4-2 appendix or into
+% theory/su2_note.tex.  Macros and theorem environments are guarded so this
+% file can be included after (or without) the wrapper's definitions.
+% Verified references: see transport_sun_refs.bib (merge into su2_note.bib).
+%
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\providecommand{\su}[1]{\mathfrak{su}(#1)}
+\providecommand{\SU}[1]{\mathrm{SU}(#1)}
+\providecommand{\Or}[1]{\mathrm{O}(#1)}
+\makeatletter
+\@ifundefined{c@proposition}{%
+  \newtheorem{proposition}{Proposition}%
+  \newtheorem{lemma}[proposition]{Lemma}%
+  \newtheorem{corollary}[proposition]{Corollary}%
+  \newtheorem{theorem}[proposition]{Theorem}%
+  \newtheorem{remark}[proposition]{Remark}}{}
+\makeatother
+
+\section{Equivariant transport on a general compact group and on
+  \texorpdfstring{$\SU3$}{SU(3)}}
+\label{sec:sun-transport}
+
+\subsection{Setting and summary}
+\label{sec:sun-setting}
+
+Let $G=\SU N$ with Lie algebra $\su N=\{X:X^\dagger=-X,\ \Tr X=0\}$, real
+inner product
+\begin{equation}
+  \langle X,Y\rangle=-\Tr(XY)=\Retr\!\big(XY^\dagger\big),
+  \qquad \|X\|^2=-\Tr X^2 ,
+  \label{eq:sun-metric}
+\end{equation}
+and $d=\dim\su N=N^2-1$.  On the $L\times L$ periodic lattice the principal
+chiral action is
+$S=-(\beta/N)\sum_{x,\mu}\Retr\big(U_x^\dagger U_{x+\hat\mu}\big)$ with
+global symmetry $U_x\mapsto VU_xW^\dagger$, $(V,W)\in\SU N\times\SU N$.  The
+deterministic layer of the stochastic normalizing flow (SNF) acts on one
+checkerboard sublattice while the other is frozen:
+\begin{align}
+  \Sigma_x&=\sum_\mu\big(U_{x+\hat\mu}+U_{x-\hat\mu}\big),\qquad
+  \Omega_x=\arg\max_{U\in\SU N}\Retr\big(U^\dagger\Sigma_x\big),
+  \label{eq:sun-staple}\\
+  U_x&\longmapsto U_x'=\Omega_x\exp\!\Big(\tfrac{\varphi(r_x)}{r_x}X_x\Big),
+  \quad X_x=\log\big(\Omega_x^\dagger U_x\big),\quad r_x=\|X_x\|,
+  \label{eq:sun-map}
+\end{align}
+for $r_x<r_{\max}$, and $U_x'=U_x$ otherwise.  Here $\log$ is the
+minimal-norm logarithm and $\varphi:[0,r_{\max}]\to[0,r_{\max}]$ is a learned
+strictly increasing profile with $\varphi(0)=0$, $\varphi(r_{\max})=r_{\max}$,
+$\varphi'(0)=\varphi'(r_{\max})=1$, conditioned only on two-sided invariants
+(Sec.~\ref{sec:sun-conditioning}).  Because $\Sigma_x$ involves only frozen
+sites, the update is triangular and its Jacobian is block diagonal over
+active sites.  The results below are: the exact construction of $\Omega$
+including the determinant phase (Sec.~\ref{sec:sun-polar}); the exact
+log-Jacobian of \eqref{eq:sun-map} with respect to Haar measure
+(Sec.~\ref{sec:sun-jacobian}),
+\begin{equation}
+  \log J
+  =\log\varphi'(r)+(d-1)\log\frac{\varphi(r)}{r}
+   +\log\det\mathrm{d}\exp_{h(X)}-\log\det\mathrm{d}\exp_{X},
+  \label{eq:sun-logJ}
+\end{equation}
+with $h(X)=\frac{\varphi(r)}{r}X$ and
+\begin{equation}
+  \det\mathrm{d}\exp_X
+  =\prod_{j<k}\left(\frac{\sin\frac{\theta_j-\theta_k}{2}}
+                       {\frac{\theta_j-\theta_k}{2}}\right)^{\!2},
+  \label{eq:sun-dexp}
+\end{equation}
+$i\theta_1,\dots,i\theta_N$ the eigenvalues of $X$, $\sum_j\theta_j=0$; the
+$\SU2$ and $\mathrm U(1)$ reductions (Sec.~\ref{sec:sun-reductions}); the
+injectivity radius $\pi\sqrt2$ and the cut locus of $\SU3$ together with the
+precise domain statement (Sec.~\ref{sec:sun-cutlocus}); the monotone profile
+family with derived constraints (Sec.~\ref{sec:sun-profile}); cost and
+work-variance estimates (Secs.~\ref{sec:sun-cost}--\ref{sec:sun-varw}).  All
+Jacobian identities are validated numerically to near machine precision
+(Sec.~\ref{sec:sun-numerics}).
+
+\subsection{The staple reference point: \texorpdfstring{$\SU N$}{SU(N)}
+  Procrustes with a determinant phase}
+\label{sec:sun-polar}
+
+For $\SU2$ the real span of the group in $M_2(\mathbb C)$ is the quaternion
+algebra, so $\Sigma=\rho\,\Omega$ with $\rho\ge0$ and $\Omega\in\SU2$; the
+staple direction is free and the heat bath is exact
+\cite{Creutz1980,KennedyPendleton1985}.  For $N\ge3$ the real span of $\SU N$
+is all of $M_N(\mathbb C)$ and no such factorization exists;
+$\Omega$ must be defined variationally, as in the trace-maximization
+projection used in link smearing \cite{HasenfratzKnechtli2001}.  Since
+$\|\Sigma-U\|_F^2=\|\Sigma\|_F^2+N-2\Retr(U^\dagger\Sigma)$ for unitary $U$,
+the maximizer \eqref{eq:sun-staple} is equivalently the closest point of
+$\SU N$ to $\Sigma$ in the Frobenius (equivalently, bi-invariant) geometry:
+an $\SU N$ Procrustes problem.  Its real orthogonal analogue is classical
+\cite{Kabsch1976,Umeyama1991}; the critical-point structure on $\SU N$ was
+analyzed in Ref.~\cite{BirteaCasuComanescu2022}.  We need the explicit global
+solution and its equivariance.
+
+Let $\Sigma=A\,D\,B^\dagger$ be a singular value decomposition,
+$D=\mathrm{diag}(d_1\ge d_2\ge\cdots\ge d_N\ge0)$, $A,B\in\mathrm U(N)$, and
+\begin{equation}
+  \delta=\arg\det\big(AB^\dagger\big)\in(-\pi,\pi].
+  \label{eq:sun-delta}
+\end{equation}
+Over $\mathrm U(N)$ the maximizer of $\Retr(U^\dagger\Sigma)$ is the unitary
+polar factor $AB^\dagger$ with value $\sum_id_i$; imposing $\det U=1$ forces
+a phase redistribution.
+
+\begin{lemma}[reduction to diagonal phases]\label{lem:sun-diagonal}
+Write $U=A\,M\,B^\dagger$ with $M\in\mathrm U(N)$, $\det M=e^{-i\delta}$;
+then $\Retr(U^\dagger\Sigma)=\Retr(DM)$.  Assume $d_1>\cdots>d_N>0$.  Every
+critical point of $M\mapsto\Retr(DM)$ on the coset
+$\{\det M=e^{-i\delta}\}$ is diagonal, $M=\mathrm{diag}(e^{i\phi_1},\dots,
+e^{i\phi_N})$ with
+\begin{equation}
+  d_i\sin\phi_i=\lambda\quad\text{for all }i
+  \label{eq:sun-stationarity}
+\end{equation}
+for some $\lambda\in\mathbb R$.  Hence the global maximum equals
+\begin{equation}
+  \max\Big\{\sum_i d_i\cos\phi_i\ :\ \sum_i\phi_i\equiv-\delta
+  \ (\mathrm{mod}\ 2\pi)\Big\}.
+  \label{eq:sun-phaseproblem}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$\Retr(U^\dagger\Sigma)=\Retr(B M^\dagger A^\dagger A D B^\dagger)
+=\Retr(M^\dagger D)=\Retr(DM)$.  Stationarity along the coset means
+$\frac{d}{dt}\Retr(DMe^{tZ})|_{t=0}=\Retr(DMZ)=0$ for all $Z\in\su N$.
+Split $C=DM$ into Hermitian and anti-Hermitian parts; for Hermitian $H$ and
+anti-Hermitian $Z$, $\overline{\Tr(HZ)}=\Tr(Z^\dagger H^\dagger)=-\Tr(HZ)$,
+so $\Tr(HZ)$ is purely imaginary and drops from the real part, while for
+anti-Hermitian $C_{-}=(C-C^\dagger)/2$ the trace $\Tr(C_{-}Z)$ is real.
+Vanishing of the real linear functional $Z\mapsto\Tr(C_{-}Z)$ on all
+traceless anti-Hermitian $Z$ forces $C_{-}\in i\mathbb R\,\mathbf 1$:
+\begin{equation}
+  DM-M^\dagger D=2i\lambda\mathbf 1 .
+  \label{eq:sun-critical}
+\end{equation}
+Thus $DM=H+i\lambda\mathbf 1$ with $H$ Hermitian, and unitarity of $M$ gives
+$D^2=(DM)(DM)^\dagger=H^2+\lambda^2$, so $H^2=D^2-\lambda^2$ commutes with
+$H$, and $H$ commutes with $D^2$.  For distinct $d_i$ the matrix $D^2$ has
+simple spectrum, so $H$ is diagonal, hence $M=D^{-1}(H+i\lambda\mathbf 1)$ is
+diagonal, $M_{ii}=e^{i\phi_i}$ with $d_i\cos\phi_i=H_{ii}$ and
+$d_i\sin\phi_i=\lambda$.  The global maximum is attained (compact manifold)
+and is critical, so it is of this form.
+\end{proof}
+
+For the reduced problem choose representatives $\phi_i\in[-\pi,\pi]$.
+
+\begin{lemma}[structure of the maximizer]\label{lem:sun-structure}
+At a global maximizer of \eqref{eq:sun-phaseproblem}:
+(i) $(d_i-d_j)(\cos\phi_i-\cos\phi_j)\ge0$, i.e.\ larger singular values
+carry larger cosines; (ii) at most one angle has $\cos\phi_i<0$, and by (i)
+it is the angle of the smallest $d_i$; (iii) the representative sum
+$s=\sum_i\phi_i$ may be taken with $|s|\le\pi$, $s\equiv-\delta$.
+\end{lemma}
+
+\begin{proof}
+(i) Swapping $\phi_i\leftrightarrow\phi_j$ preserves the constraint and
+changes the value by $(d_i-d_j)(\cos\phi_j-\cos\phi_i)$, which would be
+positive if the ordering were violated.
+(ii) If $\cos\phi_i<0$ and $\cos\phi_j<0$, replace
+$(\phi_i,\phi_j)\to(\phi_i-\pi,\phi_j+\pi)$: the sum is unchanged and both
+cosines flip sign, strictly increasing the value.
+(iii) Define $V^*(s)=\max\{\sum d_i\cos\phi_i:\sum\phi_i=s,\
+\phi_i\in[-\pi,\pi]\}$.  $V^*$ is even, and for $0\le s_1\le s_2$ scaling a
+maximizer of $V^*(s_2)$ by $t=s_1/s_2\in[0,1]$ keeps every
+$|t\phi_i|\le|\phi_i|\le\pi$ and increases every cosine ($\cos$ is even and
+decreasing on $[0,\pi]$), so $V^*(s_1)\ge V^*(s_2)$: $V^*$ is nonincreasing
+in $|s|$.  Among the representatives $s\in\{-\delta+2\pi k\}$ the one with
+$|s|\le\pi$ therefore dominates.
+\end{proof}
+
+Set $\sigma=|s|=|\delta|\in[0,\pi]$ (the maximizer for $s<0$ is the negative
+of the one for $|s|$), let $d_{\min}=d_N$, and define
+\begin{align}
+  F(\lambda)&=\sum_{i=1}^N\arcsin\frac{\lambda}{d_i},
+  &&\lambda\in[0,d_{\min}],
+  \label{eq:sun-F}\\
+  G(\lambda)&=\sum_{i<N}\arcsin\frac{\lambda}{d_i}
+   +\pi-\arcsin\frac{\lambda}{d_{\min}},
+  &&\lambda\in[0,d_{\min}],
+  \label{eq:sun-G}\\
+  s_c&=F(d_{\min})=\sum_{i}\arcsin\frac{d_{\min}}{d_i}.
+  \label{eq:sun-sc}
+\end{align}
+$F$ collects all-acute stationary configurations
+$\phi_i=\arcsin(\lambda/d_i)$; $G$ the configurations with the single
+allowed obtuse angle at $d_{\min}$,
+$\phi_N=\pi-\arcsin(\lambda/d_{\min})$.  Both satisfy
+\eqref{eq:sun-stationarity}.
+
+\begin{lemma}[unimodality of $G$]\label{lem:sun-unimodal}
+$G'$ changes sign at most once on $(0,d_{\min})$, from $+$ to $-$.
+Consequently $G$ increases from $G(0)=\pi$ to a single peak and then
+decreases to $G(d_{\min})=s_c$ (one of the two monotone pieces may be
+empty).
+\end{lemma}
+
+\begin{proof}
+With $u_i(\lambda)=(d_i^2-\lambda^2)^{-1/2}$,
+$G'=\sum_{i<N}u_i-u_N$.  Divide by $u_{N-1}>0$.  For $a\le b$ the ratio
+$(a^2-\lambda^2)/(b^2-\lambda^2)$ has derivative
+$2\lambda(a^2-b^2)/(b^2-\lambda^2)^2\le0$, so each
+$u_i/u_{N-1}=\sqrt{(d_{N-1}^2-\lambda^2)/(d_i^2-\lambda^2)}$ with
+$d_i\ge d_{N-1}$ is nonincreasing, while
+$u_N/u_{N-1}=\sqrt{(d_{N-1}^2-\lambda^2)/(d_N^2-\lambda^2)}$ with
+$d_N\le d_{N-1}$ is nondecreasing.  Hence $G'/u_{N-1}$ is nonincreasing, and
+$G'$ has at most one sign change, necessarily $+\to-$ because
+$G'\to-\infty$ as $\lambda\to d_{\min}^-$.
+\end{proof}
+
+\begin{lemma}[second-order condition]\label{lem:sun-secondorder}
+Let $\phi$ be critical with $c_i=d_i\cos\phi_i$ and at most one $c_j<0$.
+Necessary for a local maximum of $\sum d_i\cos\phi_i$ on
+$\{\sum\delta\phi_i=0\}$ is that $q(\delta\phi)=\sum_ic_i\,\delta\phi_i^2\ge0$
+on the hyperplane, which holds automatically if all $c_i\ge0$ and, when
+exactly one $c_j<0$, if and only if $\sum_i 1/c_i\le0$.  On the branch
+\eqref{eq:sun-G} one has identically $\sum_i1/c_i=G'(\lambda)$, so the
+second-order condition selects precisely the decreasing segment of $G$.
+\end{lemma}
+
+\begin{proof}
+The constrained Hessian of the objective is $-\mathrm{diag}(c)$ restricted
+to $\mathbf 1^\perp$.  Eliminate $\delta\phi_j=-\sum_{i\ne j}\delta\phi_i$:
+$q=\delta\phi^\top\big(\mathrm{diag}(c')+c_j\mathbf 1\mathbf 1^\top\big)
+\delta\phi$ with $c'=(c_i)_{i\ne j}\succ0$.  Writing
+$\mathrm{diag}(c')+c_j\mathbf 1\mathbf 1^\top
+=\mathrm{diag}(c')^{1/2}\big(\mathbf 1+c_j vv^\top\big)\mathrm{diag}(c')^{1/2}$
+with $v=\mathrm{diag}(c')^{-1/2}\mathbf 1$, positive semidefiniteness is
+$1+c_j\|v\|^2=1+c_j\sum_{i\ne j}1/c_i\ge0$; dividing by $c_j<0$ gives
+$\sum_i1/c_i\le0$.  On branch \eqref{eq:sun-G},
+$c_i=\sqrt{d_i^2-\lambda^2}$ for $i<N$ and
+$c_N=-\sqrt{d_{\min}^2-\lambda^2}$, so $\sum_i1/c_i=G'(\lambda)$ by
+inspection of \eqref{eq:sun-G}.
+\end{proof}
+
+\begin{theorem}[exact determinant-phase solution]\label{thm:sun-polar}
+Let $d_1>\cdots>d_N>0$ and $\sigma=|\delta|\in[0,\pi]$.
+\begin{enumerate}
+\item If $\sigma\le s_c$: the unique maximizer (up to the measure-zero ties
+below) is all acute,
+$\phi_i^*=-\mathrm{sgn}(\delta)\arcsin(\lambda^*/d_i)$, with $\lambda^*$ the
+unique root of $F(\lambda)=\sigma$ in $[0,d_{\min}]$ ($F$ is strictly
+increasing onto $[0,s_c]$).
+\item If $\sigma>s_c$: the angle of the smallest singular value is obtuse,
+$\phi_N^*=-\mathrm{sgn}(\delta)\big(\pi-\arcsin(\lambda^*/d_{\min})\big)$,
+$\phi_{i<N}^*=-\mathrm{sgn}(\delta)\arcsin(\lambda^*/d_i)$, with $\lambda^*$
+the unique root of $G(\lambda)=\sigma$ on the decreasing segment of $G$
+(which exists because $G(\mathrm{peak})\ge G(0)=\pi\ge\sigma>s_c=G(d_{\min})$).
+\item The maximizer is
+$\Omega=A\,\mathrm{diag}(e^{i\phi^*})\,B^\dagger$: the unitary polar factor
+$AB^\dagger$ times the phase correction
+$B\,\mathrm{diag}(e^{i\phi^*})B^\dagger$, with value $\sum_id_i\cos\phi_i^*$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemmas~\ref{lem:sun-diagonal}--\ref{lem:sun-structure} the global maximum
+is a stationary phase configuration with representative sum $s$, $|s|\le\pi$,
+all angles acute except possibly the one at $d_{\min}$.  Stationary
+configurations are exhausted by the two families \eqref{eq:sun-F} and
+\eqref{eq:sun-G} together with their reflections $\phi\to-\phi$ (covered by
+$\mathrm{sgn}(\delta)$) and $\lambda\to-\lambda$ (covered by evenness).  For
+$\sigma\le s_c$ branch $F$ has exactly one solution; branch-$G$ solutions on
+the decreasing segment require $\sigma\ge s_c$, and solutions on the
+increasing segment require $\sigma\ge G(0)=\pi$, i.e.\ only the boundary case
+$\sigma=\pi$; when they exist there, Lemma~\ref{lem:sun-secondorder} rules
+them out as maxima (there $G'>0$).  For $\sigma>s_c$ branch $F$ is
+infeasible, and the decreasing-segment root is the unique surviving
+candidate; existence follows from continuity and the quoted boundary values.
+At $\sigma=s_c$ the two branches coincide at $\lambda=d_{\min}$
+($\phi_N=\pi/2$), so the maximizer moves continuously.  Degenerate or
+singular $d$ are handled by continuity of the maximum value; see
+Proposition~\ref{prop:sun-degenerate}.
+\end{proof}
+
+\begin{corollary}[when the naive $\det^{1/N}$ branch is correct]
+\label{cor:sun-naive}
+Dividing $AB^\dagger$ by $\det(AB^\dagger)^{1/N}$, i.e.\ the uniform choice
+$\phi_i=-\delta/N$, satisfies the constraint but not the stationarity
+condition \eqref{eq:sun-stationarity} unless $\delta=0$ or all $d_i$ are
+equal; only then is it exactly optimal.  For small $|\delta|$ its value
+deficit is
+\begin{equation}
+  V_{\rm opt}-V_{\rm naive}
+  =\frac{\delta^2}{2}\left[\frac{\sum_id_i}{N^2}
+  -\Big(\sum_i\frac1{d_i}\Big)^{-1}\right]+O(\delta^4)\ \ge 0,
+  \label{eq:sun-naive-gap}
+\end{equation}
+nonnegative by the Cauchy--Schwarz inequality
+$(\sum d_i)(\sum d_i^{-1})\ge N^2$, with equality iff all $d_i$ coincide.
+For $\sigma>s_c$ the naive branch is qualitatively wrong: the optimum has an
+obtuse angle on the smallest singular value, degenerating for
+$\sigma\to\pi$ and $\sum_{i<N}d_i^{-1}\le d_{\min}^{-1}$ into the pure flip
+$\phi=(0,\dots,0,\mp\pi)$, the complex analogue of the sign flip of the
+smallest singular value in the real special-orthogonal Procrustes solution
+\cite{Kabsch1976,Umeyama1991}.
+\end{corollary}
+
+Numerically (Sec.~\ref{sec:sun-numerics}), for
+$d=(2,1.5,0.05)$ and $\delta=0.98\pi$ the obtuse branch beats the naive
+phase division by $1.61$ in the trace value, while for $d=(1,0.98,0.96)$ the
+naive value is optimal to $5.8\times10^{-4}$.
+
+\begin{proposition}[degenerate set]\label{prop:sun-degenerate}
+$\Omega(\Sigma)$ is single valued and real analytic outside the closed,
+Haar-null set
+$\mathcal Z=\{\det\Sigma=0\}\cup\{\delta(\Sigma)=\pi\}$.
+Repeated singular values do \emph{not} obstruct well-definedness: if
+$d_i=d_j$ then $\phi_i^*=\phi_j^*$ by \eqref{eq:sun-stationarity} with a
+common branch, so the ambiguity $A\to AQ$, $B\to BQ$ ($Q$ unitary on the
+degenerate block) cancels,
+$AQ\,\mathrm{diag}(e^{i\phi^*})Q^\dagger B^\dagger
+=A\,\mathrm{diag}(e^{i\phi^*})B^\dagger$; likewise the diagonal-phase
+ambiguity at simple $d_i$.  On $\{\delta=\pi\}$ the two reflected maximizers
+$\pm\phi^*$ tie (the analogue of the antipode ambiguity of the $\SU2$ heat
+bath); on $\{d_{\min}=0\}$ with $\sigma>0$ the null direction absorbs the
+phase at no cost and $\Omega$ is non-unique.  Both are of real codimension
+$\ge1$ in $\Sigma$, hence measure zero for any absolutely continuous law of
+$\Sigma$; a fixed tie-breaking (the $\mathrm{sgn}(+)$ branch) keeps the
+layer a well-defined measurable function there.  The transport
+\eqref{eq:sun-map} remains an exact bijection for every configuration
+because $\Omega_x$ is a frozen parameter of the active-site map, whichever
+branch is selected.
+\end{proposition}
+
+\begin{proposition}[equivariance, including the phase step]
+\label{prop:sun-equivariance}
+For $V,W\in\SU N$: $\Sigma\mapsto V\Sigma W^\dagger$ has SVD
+$(VA)D(WB)^\dagger$, and $\det\big(VA(WB)^\dagger\big)
+=\det V\,\det(AB^\dagger)\,\overline{\det W}=\det(AB^\dagger)$, so $\delta$,
+the $d_i$, hence $\lambda^*$ and $\phi^*$ are invariant, and
+$\Omega\mapsto V\Omega W^\dagger$.  (For $V,W\in\mathrm U(N)$ the phases
+$\det V\overline{\det W}$ shift $\delta$; equivariance in the strict sense
+holds for the symmetry group $\SU N\times\SU N$ of the action.)
+\end{proposition}
+
+\subsection{The transport map and its exact log-Jacobian}
+\label{sec:sun-jacobian}
+
+Throughout this subsection fix a site $x$, drop the index, and let
+$U_0=\Omega^\dagger U$.  With $X=\log U_0\in\su N$ (minimal-norm branch,
+well defined for $r=\|X\|<\pi\sqrt2$ by
+Sec.~\ref{sec:sun-cutlocus}) the map \eqref{eq:sun-map} is
+$U\mapsto\Omega\exp(h(X))$, $h(X)=\frac{\varphi(r)}{r}X$.  The inverse is
+explicit: given $U'$, recompute $\Omega$ from the frozen shell, set
+$X'=\log(\Omega^\dagger U')$, $r'=\|X'\|=\varphi(r)$, and
+\begin{equation}
+  U=\Omega\exp\!\Big(\tfrac{\varphi^{-1}(r')}{r'}X'\Big):
+  \label{eq:sun-inverse}
+\end{equation}
+only the scalar strictly monotone equation $\varphi(r)=r'$ must be
+inverted (in closed form for a rational-quadratic spline profile
+\cite{Durkan2019NSF}, or by safeguarded Newton iteration to machine
+precision for the Fourier profile of Sec.~\ref{sec:sun-profile}).
+
+\begin{lemma}[differential of $\exp$]\label{lem:sun-dexp}
+For $X,Y\in\mathfrak g$,
+\begin{equation}
+  \exp(-X)\,\frac{d}{ds}\Big|_{s=0}\exp(X+sY)
+  =T(X)\,Y,\qquad
+  T(X)=\frac{1-e^{-\operatorname{ad}_X}}{\operatorname{ad}_X}
+  =\sum_{k\ge0}\frac{(-\operatorname{ad}_X)^k}{(k+1)!}.
+  \label{eq:sun-T}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $A(t)=e^{-tX}\,\partial_s e^{t(X+sY)}|_{s=0}$, so $A(0)=0$ and
+$A(1)$ is the left-hand side.  Differentiating in $t$,
+\begin{align}
+  \dot A(t)&=-Xe^{-tX}\partial_s e^{t(X+sY)}\big|_{0}
+  +e^{-tX}\partial_s\big[(X+sY)e^{t(X+sY)}\big]\big|_{0}\notag\\
+  &=-XA(t)+e^{-tX}Ye^{tX}+e^{-tX}X\,\partial_s e^{t(X+sY)}\big|_{0}
+  =e^{-t\operatorname{ad}_X}Y,
+\end{align}
+because $e^{-tX}X=Xe^{-tX}$ cancels the first term, and
+$e^{-tX}Ye^{tX}=e^{-t\operatorname{ad}_X}Y$.  Integrating,
+$A(1)=\int_0^1e^{-t\operatorname{ad}_X}dt\,Y=T(X)Y$, an everywhere-convergent
+power series in $\operatorname{ad}_X$.
+\end{proof}
+
+\begin{lemma}[Haar density in exponential charts]\label{lem:sun-haar}
+Let $\mu$ be the bi-invariant Haar measure on compact $G$, normalized by an
+orthonormal frame of $\mathfrak g$ at the identity.  In the chart
+$\Phi_\Omega(X)=\Omega\exp X$,
+\begin{equation}
+  \Phi_\Omega^*\,\mu = \big|\det T(X)\big|\;dX,
+  \label{eq:sun-haar}
+\end{equation}
+independently of the base point $\Omega$, with density $1$ at $X=0$.
+\end{lemma}
+
+\begin{proof}
+The differential of $\Phi_\Omega$ at $X$, left translated to the identity,
+is $dL_{(\Omega e^{X})^{-1}}\circ d(\Phi_\Omega)_X
+=dL_{e^{-X}}\circ d(\exp)_X=T(X)$ by Lemma~\ref{lem:sun-dexp}; left
+invariance of $\mu$ removes $\Omega$ and evaluates the volume form at the
+identity, producing $|\det T(X)|$.  $T(0)=\mathbf 1$.
+\end{proof}
+
+\begin{proposition}[spectral evaluation of $\det T$ on $\su N$]
+\label{prop:sun-spectral}
+Let $X\in\su N$ have eigenvalues $i\theta_1,\dots,i\theta_N$,
+$\sum_j\theta_j=0$.  Then, with $\omega_{jk}=\theta_j-\theta_k$,
+\begin{equation}
+  \det T(X)=\prod_{j<k}
+  \left(\frac{\sin(\omega_{jk}/2)}{\omega_{jk}/2}\right)^{\!2},
+  \label{eq:sun-detT}
+\end{equation}
+which is strictly positive for $\max_{jk}|\omega_{jk}|<2\pi$ and vanishes
+exactly at the first conjugate points.  The $N-1$ Cartan directions
+contribute $1$.
+\end{proposition}
+
+\begin{proof}
+$\det T$ is conjugation invariant
+($T(gXg^{-1})=\mathrm{Ad}_g\,T(X)\,\mathrm{Ad}_g^{-1}$), so take
+$X=i\,\mathrm{diag}(\theta)$.  The determinant of the real operator $T$ on
+$\su N$ equals the determinant of its complex-linear extension to
+$\su N\otimes\mathbb C=\mathfrak{sl}(N,\mathbb C)$ (the matrix is the same).
+On the elementary matrices, $\operatorname{ad}_X E_{jk}=i\omega_{jk}E_{jk}$
+for $j\ne k$, and $\operatorname{ad}_X=0$ on the $N-1$ dimensional Cartan
+subalgebra of traceless diagonal matrices.  Hence with
+$f(z)=(1-e^{-z})/z$, $f(0)=1$,
+\begin{equation}
+  \det T(X)=\prod_{j\ne k}f\big(i\omega_{jk}\big)\cdot 1^{N-1}
+  =\prod_{j<k}f(i\omega_{jk})\,f(-i\omega_{jk}) .
+\end{equation}
+For real $\omega$,
+\begin{equation}
+  f(i\omega)=\frac{1-e^{-i\omega}}{i\omega}
+  =e^{-i\omega/2}\,\frac{e^{i\omega/2}-e^{-i\omega/2}}{i\omega}
+  =e^{-i\omega/2}\,\frac{\sin(\omega/2)}{\omega/2},
+\end{equation}
+and $f(-i\omega)=\overline{f(i\omega)}$, so each unordered pair contributes
+$|f(i\omega_{jk})|^2=[\sin(\omega_{jk}/2)/(\omega_{jk}/2)]^2$: this fixes the
+exponent $2$ in \eqref{eq:sun-detT}, the phases $e^{\mp i\omega/2}$
+canceling.  The product is positive until the first factor vanishes at
+$|\omega_{jk}|=2\pi$.
+\end{proof}
+
+\begin{lemma}[radial map on $\mathbb R^d$, with direction-dependent profile]
+\label{lem:sun-radial}
+Let $h(X)=\frac{\varphi(r,u)}{r}X$ on the ball $\{r=\|X\|<r_{\max}\}$, with
+$u=X/r\in S^{d-1}$ and $\varphi(\cdot,u):[0,r_{\max}]\to[0,r_{\max}]$
+strictly increasing.  In polar coordinates the map is
+$(r,u)\mapsto(\varphi(r,u),u)$, so its differential in the
+$(dr,\text{sphere})$ splitting is block triangular,
+\begin{equation}
+  \begin{pmatrix}\partial_r\varphi&\partial_u\varphi\\[2pt]
+  0&\mathbf 1_{d-1}\end{pmatrix},
+\end{equation}
+and the Lebesgue volume ratio is
+\begin{equation}
+  \frac{\varphi^{d-1}\,d\varphi\,du}{r^{d-1}\,dr\,du}
+  =\partial_r\varphi(r,u)\left(\frac{\varphi(r,u)}{r}\right)^{d-1}:
+  \label{eq:sun-radialJ}
+\end{equation}
+the derivatives of $\varphi$ along the sphere do not enter the determinant.
+For $u$-independent $\varphi$ this is the familiar
+$\varphi'(r)(\varphi(r)/r)^{d-1}$, equivalently the eigenvalues of
+$Dh=\frac{\varphi}{r}P_\perp+\varphi' P_{\|}$ ($P_{\|}=uu^\top$): $\varphi'$
+once and $\varphi/r$ with multiplicity $d-1$.
+\end{lemma}
+
+\begin{theorem}[log-Jacobian with respect to Haar]\label{thm:sun-logJ}
+Let the active site satisfy $r<r_{\max}\le\pi\sqrt2$.  The map
+\eqref{eq:sun-map} has, with respect to Haar measure on $\SU N$, the
+log-Jacobian \eqref{eq:sun-logJ}: writing $c=\varphi(r)/r$, the eigenvalues
+of $h(X)=cX$ are $ic\theta_j$ (same eigenvectors), so explicitly
+\begin{equation}
+  \log J=\log\varphi'(r)+(d-1)\log c
+  +\sum_{j<k}2\left[\ell\Big(\frac{c\,\omega_{jk}}{2}\Big)
+                   -\ell\Big(\frac{\omega_{jk}}{2}\Big)\right],
+  \qquad \ell(x)=\log\frac{\sin x}{x}.
+  \label{eq:sun-logJ-explicit}
+\end{equation}
+The full checkerboard half-step has block-diagonal Jacobian and
+$\log J_{\rm layer}=\sum_{x\ \rm active}\log J_x$; the frozen sublattice and
+sites with $r\ge r_{\max}$ contribute $0$.
+\end{theorem}
+
+\begin{proof}
+Write the map in the chart of Lemma~\ref{lem:sun-haar} at base point
+$\Omega$: it is $X\mapsto h(X)$ on the ball.  For measures
+$\mu=\rho\,dX$ with $\rho(X)=\det T(X)$ (positive on the ball by
+Proposition~\ref{prop:sun-spectral} since
+$\max_{jk}|\omega_{jk}|\le\sqrt2\,r<2\pi$; see
+Sec.~\ref{sec:sun-cutlocus} for the bound), the Jacobian of $h$ from
+$\mu$ to $\mu$ is
+\begin{equation}
+  J=\frac{\rho\big(h(X)\big)}{\rho(X)}\;\big|\det Dh(X)\big| ,
+\end{equation}
+which is \eqref{eq:sun-logJ} by Lemma~\ref{lem:sun-radial} and
+Proposition~\ref{prop:sun-spectral}, using that $h$ rescales the spectrum,
+$\omega_{jk}\mapsto c\,\omega_{jk}$.  Chart independence: any other
+exponential chart (left or right translated) has Haar density $1$ at its
+origin, so the intrinsic Jacobian at $U$ equals the chart expression.
+Since $\Sigma_x$, hence $\Omega_x$, depends only on frozen sites, active
+sites decouple and the layer Jacobian is block diagonal; the identity
+outside the ball contributes $\log J=0$, and with the $C^1$ conditions of
+Sec.~\ref{sec:sun-profile} the Jacobian is continuous ($J\to1$) across
+$r=r_{\max}$.  For the merge into the SNF work accounting: $\log J$ enters
+the generalized work with coefficient $1$, exactly as the $\Or2$ layer of
+the manuscript; no factor $2$ (the intrinsic real coordinates already count
+each of the $d$ modes once).
+\end{proof}
+
+\subsection{Conditioning on local invariants}
+\label{sec:sun-conditioning}
+
+The profile $\varphi$ may depend on any quantity that is (i) invariant under
+the global symmetry, so the layer stays equivariant, and (ii) computable
+identically before and after the map, so the layer stays invertible.
+
+\begin{proposition}[invariance of the conditioning variables]
+\label{prop:sun-invariants}
+Under $U_y\mapsto VU_yW^\dagger$ (all $y$): $\Sigma\mapsto V\Sigma W^\dagger$
+and $\Omega\mapsto V\Omega W^\dagger$
+(Proposition~\ref{prop:sun-equivariance}), hence
+$\Omega^\dagger U\mapsto W(\Omega^\dagger U)W^\dagger$ and
+$X\mapsto WXW^\dagger$ (conjugation preserves the spectrum, hence also the
+minimal-norm branch selection).  Therefore:
+(a) the singular values $d_i(\Sigma)$ are invariant;
+(b) $r=\|X\|$ is invariant;
+(c) the eigen-angle spectrum $\{\theta_j\}$ of $X$, in particular the
+normalized spectrum $\hat\theta=\theta/r$ and its symmetric functions such
+as $w_3=\sum_j\hat\theta_j^3=\mathrm{Re}\big[\,i\Tr(\hat X^3)\big]$, are
+invariant.  Consequently the layer built from
+$\varphi\big(r;\,d_i(\Sigma),\hat\theta\big)$ commutes with the global
+symmetry and its $\log J$ is invariant.
+\end{proposition}
+
+\begin{proposition}[layer-invariance, hence invertibility, of the
+conditioner]\label{prop:sun-cond-invert}
+The forward map fixes $\Sigma$ (frozen shell) and maps
+$X\mapsto cX$ with $c>0$: the direction $\hat X$, hence $\hat\theta$, is
+unchanged, and $r\mapsto\varphi(r;\cdot)$.  So the inverse can evaluate the
+conditioner on $(d_i(\Sigma),\hat\theta)$ computed from the \emph{output}
+and recover $r=\varphi^{-1}(r';\cdot)$ by a one-dimensional inversion:
+conditioning on $(d_i,\hat\theta)$ is exactly the triangular structure of
+Lemma~\ref{lem:sun-radial}.  ($r$ itself is the transformed variable, not a
+conditioner input.)  For $\SU2$, $\Tr\hat X^3\equiv0$, so the direction
+carries no invariant and the conditioner reduces to functions of the staple
+invariants alone, consistent with the pure $S^3$ radial construction.
+\end{proposition}
+
+\subsection{Reductions to \texorpdfstring{$\SU2$}{SU(2)} and
+\texorpdfstring{$\mathrm U(1)$}{U(1)}}
+\label{sec:sun-reductions}
+
+\emph{$\SU2$, $d=3$.}  The spectrum is $\theta=(\alpha,-\alpha)$ with
+$r^2=2\alpha^2$: under the metric \eqref{eq:sun-metric}, $\SU2$ is the round
+three-sphere of radius $\sqrt2$ and the geodesic polar angle from the
+identity is $\alpha=r/\sqrt2$.  There is one pair, $\omega_{12}=2\alpha$,
+so $\det\mathrm d\exp_X=(\sin\alpha/\alpha)^2$, and
+\eqref{eq:sun-logJ-explicit} collapses:
+with $g(\alpha)=\varphi(\sqrt2\,\alpha)/\sqrt2$ (so $c=g/\alpha$ and
+$g'(\alpha)=\varphi'(r)$),
+\begin{align}
+  J&=\varphi'(r)\Big(\frac{\varphi}{r}\Big)^{2}
+  \left(\frac{\sin g}{g}\right)^{2}\left(\frac{\alpha}{\sin\alpha}\right)^{2}
+  =\varphi'(r)\Big(\frac{g}{\alpha}\Big)^{2}
+   \left(\frac{\sin g}{g}\,\frac{\alpha}{\sin\alpha}\right)^{2}\notag\\
+  &=g'(\alpha)\left(\frac{\sin g(\alpha)}{\sin\alpha}\right)^{2},
+  \label{eq:sun-su2-reduction}
+\end{align}
+the round-$S^3$ radial Jacobian $g'(\theta)(\sin g/\sin\theta)^{d-1}$ with
+$d-1=2$ --- the formula derived independently in the $\SU2$ note.  The only
+bookkeeping is the fixed normalization $\theta_{\rm geo}=r/\sqrt2$.
+Verified numerically to $4.4\times10^{-15}$
+(Sec.~\ref{sec:sun-numerics}).
+
+\emph{$\mathrm U(1)$, $d=1$.}  The algebra is abelian:
+$\operatorname{ad}_X=0$, $\det\mathrm d\exp\equiv1$, and the $(d-1)$ term is
+absent, so \eqref{eq:sun-logJ} degenerates to $\log J=\log\varphi'$.  The
+existing $\Or2$ layer of the manuscript is, per site with frozen staple
+$Z_x=R\,e^{i\alpha}$,
+$\theta'=\arg\big(e^{i\theta}+Z_x\big)$; in the staple frame
+$\Delta=\theta-\alpha$ this is $\Delta'=g(\Delta)$ with the particular
+monotone circle profile $g(\Delta)=\arg\big(e^{i\Delta}+R\big)$, fixing
+$g(0)=0$ and $g(\pm\pi)=\pm\pi$ for $R<1$: precisely the map
+\eqref{eq:sun-map} with $\Omega=e^{i\alpha}$, $r_{\max}=\pi$, and a
+one-parameter M\"obius profile in place of the learned $\varphi$.  Its
+source-code Jacobian
+\begin{equation}
+  \frac{d\theta'}{d\theta}
+  =\frac{1+R\cos\Delta}{1+2R\cos\Delta+R^2}=g'(\Delta)
+  \label{eq:sun-u1}
+\end{equation}
+is exactly $\log J=\log g'$, i.e.\ the $d=1$ case of
+\eqref{eq:sun-logJ}; the identity \eqref{eq:sun-u1} is verified numerically
+to $4.4\times10^{-16}$.  Both reductions hold; neither required repair.
+
+\subsection{Injectivity radius and cut locus of \texorpdfstring{$\SU3$}
+{SU(3)}; domain of validity}
+\label{sec:sun-cutlocus}
+
+\emph{Minimal-norm logarithm.}  Eigen-angle representatives of
+$U\in\SU N$ satisfy $\sum_j\theta_j\in2\pi\mathbb Z$ and are unique up to
+$\theta_j\to\theta_j+2\pi n_j$ with $\sum_jn_j=0$ (the affine Weyl lattice).
+The squared norm changes by
+\begin{equation}
+  \|\theta+2\pi n\|^2-\|\theta\|^2=4\pi\sum_jn_j\theta_j+4\pi^2\|n\|^2 ,
+  \label{eq:sun-branch}
+\end{equation}
+so the minimal-norm branch exists always and, for sorted representatives
+with $\sum\theta_j=0$, is unique iff the extreme spread obeys
+$\theta_1-\theta_N<2\pi$ \emph{and}, when the spectrum is degenerate, the
+degenerate angles are not split across the $2\pi$ shift (see below).  The
+sorted trace-zero representatives with $\theta_1-\theta_N\le2\pi$ form the
+fundamental alcove; its Weyl walls $\theta_j=\theta_{j+1}$ are harmless
+(the log is still unique and $\exp$ is still a local diffeomorphism there;
+only naive eigenvector-wise algorithms are ill-conditioned), while the
+affine wall $\theta_1-\theta_N=2\pi$ is where the logarithm genuinely
+becomes multivalued.
+
+\emph{First conjugate locus and injectivity radius.}  Along the ray
+$t\mapsto\exp(tX)$, $\|X\|=1$, $\det\mathrm d\exp$ first vanishes at
+$t^*=2\pi/\max_{jk}|\hat\theta_j-\hat\theta_k|$
+(Proposition~\ref{prop:sun-spectral}).  Maximizing the spread over unit
+$\hat\theta$ ($\sum\hat\theta_j=0$, $\sum\hat\theta_j^2=1$) by Lagrange
+multipliers gives $\hat\theta^*=(1,0,\dots,0,-1)/\sqrt2$, spread $\sqrt2$,
+so the first conjugate point is never closer than
+\begin{equation}
+  r_{\rm inj}=\frac{2\pi}{\sqrt2}=\pi\sqrt2
+  \qquad\text{for every }\SU{N\ge2}.
+  \label{eq:sun-rinj}
+\end{equation}
+For compact simply connected symmetric spaces the cut locus coincides with
+the first conjugate locus \cite{Crittenden1962,CheegerEbin1975}; $\SU N$
+with the bi-invariant metric is such a space, so
+$r_{\rm inj}$ is the injectivity radius, and $\exp$ is an analytic
+diffeomorphism of the open ball $B(\pi\sqrt2)\subset\su N$ onto its image.
+Two useful consequences inside the ball: (i) the minimal log is unique and
+analytic, \emph{including} at degenerate spectra; (ii)
+$\max_{jk}|\omega_{jk}|\le\sqrt2\,\|\theta\|<2\pi$, so every $\sin x/x$
+factor in \eqref{eq:sun-logJ-explicit} is strictly positive
+(the bound $\max|\omega|\le\sqrt2\|\theta\|$ is the same extremization as
+above).
+
+\emph{Cut locus of $\SU3$, explicitly.}  Parameterize the affine wall:
+sorted, trace-free, $\theta_1-\theta_3=2\pi$ means
+$\theta=(\pi+s,\,-2s,\,-\pi+s)$, $|s|\le\pi/3$.  The corresponding group
+elements have eigenvalues
+\begin{equation}
+  \big\{-e^{is},\,-e^{is},\,e^{-2is}\big\},\qquad s\in[-\pi/3,\pi/3]:
+  \label{eq:sun-cutlocus}
+\end{equation}
+a \emph{degenerate pair} whose two copies sit at angles $s\mp\pi$, split
+across the branch boundary.  The cut locus of the identity is exactly this
+set: for such $U$ the assignment of the two angles $s\pm\pi$ within the
+two-dimensional eigenspace is free, giving a $\mathbb{CP}^1$ of minimal
+logarithms (an $S^2$ of minimizing geodesics, the direct analogue of the
+antipode on $S^3\cong\SU2$, which is the case $s=0$ forced by
+$\det=1$ at $N=2$).  Its distance is
+$\|\theta\|=\sqrt{2\pi^2+6s^2}$, ranging from $\pi\sqrt2$ at $s=0$ --- the
+conjugacy class of $\mathrm{diag}(-1,-1,1)$, a copy of
+$\mathbb{CP}^2=\SU3/\mathrm S(\mathrm U(2)\times\mathrm U(1))$ --- to the
+diameter $2\pi\sqrt{2/3}$ at $s=\pm\pi/3$, the two nontrivial center
+elements $e^{\mp2\pi i/3}\mathbf 1$.  The cut locus is therefore a
+five-dimensional (codimension-three) cone over $\mathbb{CP}^2$ collapsing
+to two points; in particular, unlike $\SU2$, the region
+$\{d(\Omega,U)\ge\pi\sqrt2\}$ beyond the injectivity radius has
+\emph{positive} Haar measure.  By Weyl-measure Monte Carlo it is small:
+$7\times10^{-4}$ of Haar measure lies beyond $\pi\sqrt2$, and
+$1.1\times10^{-3}$ beyond the default $r_{\max}=0.99\,\pi\sqrt2$
+(Sec.~\ref{sec:sun-numerics}); at equilibrium couplings the relevant
+distance $r=d(\Omega_x,U_x)$ concentrates far below $r_{\max}$, so the
+frozen fraction is much smaller still.
+
+\emph{Domain statement.}  Let $r_{\max}\le\pi\sqrt2$ and let $\varphi$
+satisfy the conditions of Sec.~\ref{sec:sun-profile}.  Then on the geodesic
+ball $\{d(\Omega,U)<r_{\max}\}$ the map \eqref{eq:sun-map} is
+$\exp\circ\,h\circ\log$ with $\exp$ an analytic diffeomorphism and $h$ a
+$C^1$ diffeomorphism of the ball in $\su N$ (Lemma~\ref{lem:sun-radial};
+$C^1$ at the origin because $\varphi'(0)=1$ forces
+$h(X)=X+O(\|X\|^3)$ uniformly in the direction even with a
+direction-dependent conditioner, and $C^1$ at the boundary because
+$\varphi(r_{\max})=r_{\max}$, $\varphi'(r_{\max})=1$ give $Dh\to\mathbf 1$).
+Extended by the identity outside the ball, each site map is a
+homeomorphism of $\SU3$ and a $C^1$ diffeomorphism with Jacobian continuous
+across the seam (where $J=1$); the eigenvalues of $\Omega^\dagger U$ on the
+boundary of the fundamental alcove are never touched, because those points
+lie at $r\ge r_{\rm inj}\ge r_{\max}$, inside the frozen region.  Choosing
+$r_{\max}<\pi\sqrt2$ strictly gives a uniform margin to the conjugate
+points, at the cost of freezing the measured $\sim10^{-3}$ Haar fraction.
+
+\emph{Does freezing the far region sacrifice exactness?}  No.  The SNF
+correction (the manuscript's one-step identity) requires of the
+deterministic layer only that it be a bijection of the configuration space
+with an almost-everywhere defined Jacobian entering the generalized work;
+the change of variables in
+$\int dx\,p(x)\,e^{-\Delta W(x)}K(y|g(x))$ then cancels $|\det J_g|$
+pointwise, for any bijection that is a piecewise-$C^1$ homeomorphism.  A map
+equal to the identity outside a ball satisfies this with $J\equiv1$ there.
+What is lost is \emph{expressivity}: no mass is transported across the
+sphere $r=r_{\max}$ or beyond it, a restriction whose Haar weight is the
+$\sim10^{-3}$ above (and exponentially less at the couplings of interest).
+For $\mathrm U(1)$ and $\SU2$ the analogous restriction is invisible: there
+the complement of the injectivity ball (the antipode) has measure zero,
+which is another face of the $N\ge3$ obstruction theme.  The $C^1$ matching
+is enforced by construction of $\varphi$
+(Sec.~\ref{sec:sun-profile}); it is needed not for exactness but to keep
+$\log J$ bounded and continuous, which is what training and the work
+variance care about.
+
+\emph{Numerical branch prescription.}  Principal angles
+$\theta_j\in(-\pi,\pi]$ of $\Omega^\dagger U$ sum to $2\pi m$,
+$m\in\{-1,0,1\}$ for $N=3$; subtracting $2\pi$ from the $m$ largest
+(adding to the $|m|$ smallest for $m<0$) restores the trace-zero branch.
+Inside $B(r_{\max})$ this is the unique minimal log; the tests verify
+minimality against explicit enumeration of shifts $\|n\|_\infty\le2$ (larger
+shifts are excluded by \eqref{eq:sun-branch}, whose quadratic term
+dominates).  Near Weyl walls ($\theta_j\to\theta_k$) the factors
+$\ell(x)=\log(\sin x/x)$ are evaluated by the series
+$\ell(x)=-\frac{x^2}{6}\big(1+\frac{x^2}{30}(1+\frac{2x^2}{21})\big)+O(x^8)$
+for $|x|<10^{-2}$, removing the $0/0$; the map itself needs no special
+handling there (spectral functions of a normal matrix are well conditioned;
+the implementation reconstructs $V f(\Lambda)V^{-1}$ with a linear solve, so
+even exactly degenerate eigenvectors are harmless).
+
+\subsection{Monotone profile: derived constraints}
+\label{sec:sun-profile}
+
+Take
+\begin{equation}
+  \varphi(r)=r+\sum_{k=1}^{K}c_k\,\sin\frac{k\pi r}{r_{\max}},
+  \qquad r\in[0,r_{\max}].
+  \label{eq:sun-fourier}
+\end{equation}
+Endpoints $\varphi(0)=0$ and $\varphi(r_{\max})=r_{\max}$ hold identically.
+Since $\varphi'(r)=1+\sum_kc_k\frac{k\pi}{r_{\max}}\cos\frac{k\pi r}{r_{\max}}$
+and $|\cos|\le1$,
+\begin{equation}
+  \Big|\varphi'(r)-1\Big|\le\frac{\pi}{r_{\max}}\sum_k k|c_k|=:t,
+  \qquad\text{so}\qquad t<1\ \Longrightarrow\ \varphi'>0 :
+  \label{eq:sun-monotone}
+\end{equation}
+the sufficient monotonicity condition, derived, not asserted.  Then
+$\varphi$ is a strictly increasing bijection of $[0,r_{\max}]$ (endpoints
+fixed, image an interval).  The $C^1$ gluing conditions are linear:
+\begin{equation}
+  \varphi'(0)=1\ \Leftrightarrow\ \sum_k k\,c_k=0,\qquad
+  \varphi'(r_{\max})=1\ \Leftrightarrow\ \sum_k(-1)^k k\,c_k=0,
+  \label{eq:sun-c1}
+\end{equation}
+equivalently $\sum_{k\ \rm odd}kc_k=0$ and $\sum_{k\ \rm even}kc_k=0$; the
+implementation solves the two constraints for $c_1,c_2$ and rescales all
+coefficients by $\alpha/(\alpha+t)$ with $\alpha=0.9$, which enforces
+$t\mapsto t\alpha/(\alpha+t)<\alpha<1$ smoothly (both constraints are
+homogeneous, hence preserved), giving the uniform margin
+$\varphi'\ge1-\alpha$.  Near $r=0$, $\varphi(r)/r$ is an even analytic
+function of $r$ (each $\sin(k\pi r/r_{\max})/r$ is), so $h$ is analytic on
+the whole ball; numerically $\varphi(r)/r$ is evaluated through
+$\sin(k\pi r/r_{\max})/r=(k\pi/r_{\max})\,\mathrm{sinc}(kr/r_{\max})$.  The
+coefficients are functions of the invariants of
+Proposition~\ref{prop:sun-invariants} through a small conditioner network;
+with \eqref{eq:sun-c1} enforced, $\varphi'(0)=1$ for every conditioner
+output, so the direction dependence of the conditioner cannot break
+$C^1$ smoothness at the origin.  An alternative with a closed-form inverse
+is a monotone rational-quadratic spline in $r$ on $[0,r_{\max}]$ with
+boundary knots pinned to the identity and boundary derivatives set to $1$
+\cite{Durkan2019NSF}; the Fourier family above instead requires a
+one-dimensional safeguarded Newton/bisection inversion, which converges to
+machine precision since $\varphi'\ge1-\alpha>0$ (the tests reach
+$2\times10^{-15}$ round-trip accuracy through it).
+
+\subsection{Cost per site}
+\label{sec:sun-cost}
+
+Per active site and half-step, the layer needs one complex $3\times3$ SVD
+($\sim5\times10^2$ flops), the determinant-phase root-find (a vectorized
+scalar bisection, $\sim10^3$ flops), one $3\times3$ eigendecomposition
+($\sim5\times10^2$ flops), and about five $3\times3$ products
+($\sim10^3$ flops): $(3$--$5)\times10^3$ flops against $\sim20$ for the
+$\Or2$ layer, a factor $\sim10^2$, still $O(V)$ per layer, embarrassingly
+parallel, and subleading to the stochastic kernels at equal update counts.
+The inverse adds one scalar root-find per site.  No iteration is needed for
+$\exp$ or $\log$ beyond the eigendecomposition already in hand (both are
+spectral functions of the same matrix).
+
+\subsection{Work-variance outlook: what is derived and what is conjectured}
+\label{sec:sun-varw}
+
+Let $W$ be the generalized work of the SNF path
+\cite{Jarzynski1997,WuKohlerNoe2020SNF,Caselle2022NE}, with
+$\mathbb E[e^{-(W-\Delta F)}]=1$, and let $q$ denote the forward path
+measure.
+
+\emph{Derived (i): $\mathrm{var}(W)\approx2\,\mathrm{KL}$.}  Expanding the
+Jarzynski identity to second order in the fluctuation $W-\Delta F$,
+$0=\log\mathbb E\,e^{-(W-\Delta F)}
+=-\mathrm{KL}+\tfrac12\mathrm{var}(W)+O(\kappa_3)$ where
+$\mathrm{KL}=\mathbb E_q[W]-\Delta F\ge0$ is the path Kullback--Leibler
+divergence; hence $\mathrm{var}(W)=2\,\mathrm{KL}+O(\kappa_3)$ for
+near-perfect flows.  For log-normal $W$ the effective-sample-size fraction
+is exactly $\mathrm{ESS}/N_{\rm cfg}
+=(\mathbb E e^{-W})^2/\mathbb E e^{-2W}=e^{-\mathrm{var}(W)}$: the variance
+sits in the exponent.
+
+\emph{Derived (ii): extensivity in $V$.}  $W=\sum_x w_x$ with $w_x$ local
+(local action differences, local $\log J_x$, local heat), so
+$\mathrm{var}(W)=\sum_{x,y}\mathrm{cov}(w_x,w_y)\le V\sum_z|C(z)|$.
+\emph{Under the assumption} of exponential clustering of the path measure
+with correlation length $\xi$, $\sum_z|C(z)|\le c_0\,\xi^2$ in 2D and
+$\mathrm{var}(W)\propto V$ with a $\xi$-dependent constant.  This is the
+regime seen empirically in the XY study and in the $\SU3$ SNF scaling
+study \cite{BulgarelliCelliniNada2025}; it degrades as $\xi$ grows (for the
+asymptotically free principal chiral models, exponentially in $\beta$
+toward the continuum limit).
+
+\emph{Derived (iii), under a Gaussian local approximation: linearity in
+$d=\dim\mathfrak g$.}  In the spin-wave/large-$\beta$ regime the local
+conditional distributions are approximately Gaussian in exponential
+coordinates, and KL is additive over the $d$ Lie-algebra modes per site:
+if mode $m$ carries a relative mismatch $\epsilon_m$ between the flowed and
+target local widths, each contributes
+$\mathrm{KL}_m=\tfrac12\epsilon_m^2+O(\epsilon^3)$, so
+\begin{equation}
+  \mathrm{var}(W)\ \approx\ 2\,V\sum_{m=1}^{d}\mathrm{KL}_m
+  \ \approx\ V\,d\,\bar\epsilon^{\,2},
+  \label{eq:sun-varw}
+\end{equation}
+with $\bar\epsilon^2$ the mean squared per-mode mismatch, and the annealing
+protocol supplying the usual extra factor $\propto(\Delta\beta)^2/n_{\rm
+step}$ from linear response.
+
+\emph{Conjectured.}  That $\bar\epsilon$ is roughly group independent at
+matched architecture, training budget, and protocol.  Under that
+conjecture, moving $S^1\to S^3\to\SU3$ multiplies $\mathrm{var}(W)$ by
+$d=1\!:\!3\!:\!8$, i.e.\ the log-ESS penalty and the onset of the heavy
+weight tail worsen by a factor $3$ and $8$ respectively; equivalently the
+number of annealing steps must grow proportionally to $d\,V$ to hold
+$\mathrm{ESS}$ fixed, consistent with the degrees-of-freedom scaling
+advocated for $\SU3$ SNFs in Ref.~\cite{BulgarelliCelliniNada2025}.  We
+emphasize what is \emph{not} claimed: no statement about how well a given
+architecture trains on the larger group ($\bar\epsilon$ could grow with $d$
+at fixed parameter budget, making the above a lower bound on the
+degradation), and no claim near criticality where the clustering constant
+blows up.  The transport layer's role, exactly as in the XY study, is to
+reduce $\bar\epsilon^2$ at fixed protocol; the dimension factor $d$ is
+structural and cannot be removed by a deterministic layer.
+
+\subsection{Relation to prior work}
+\label{sec:sun-prior}
+
+The variational projection $\max_{U}\Retr(U^\dagger\Sigma)$ is the standard
+$\SU3$ projection of link smearing \cite{HasenfratzKnechtli2001}, there
+implemented iteratively (stout smearing was invented precisely to avoid
+its nondifferentiability \cite{MorningstarPeardon2004}; here the SVD form
+restores smoothness away from the measure-zero set of
+Proposition~\ref{prop:sun-degenerate}).  The determinant-constrained
+maximization is the unitary sibling of the special-orthogonal Procrustes
+problem solved by Kabsch and Umeyama \cite{Kabsch1976,Umeyama1991}, whose
+discrete sign flip of the smallest singular value becomes the continuous
+obtuse branch of Theorem~\ref{thm:sun-polar}; the critical-point equations
+\eqref{eq:sun-critical} also appear in the quantum-control landscape
+analysis of Ref.~\cite{BirteaCasuComanescu2022}, so
+Theorem~\ref{thm:sun-polar} is best read as an explicit, globally resolved,
+equivariant form of known stationarity structure rather than a new
+optimization result.  The exponential-chart Jacobian
+\eqref{eq:sun-T}--\eqref{eq:sun-detT} is classical Lie theory and is used
+for reparameterized densities on Lie groups in
+Ref.~\cite{Falorsi2019Lie}; Ref.~\cite{Rezende2020ToriSpheres} noted that
+exponential-map flows on a group are in general neither bijective nor
+cheap --- both objections are resolved here by centering the chart at the
+staple point and warping only the radius inside the injectivity ball, at
+the price of the frozen far region quantified in
+Sec.~\ref{sec:sun-cutlocus}.  Gauge-theory flows
+\cite{Kanwar2020Equivariant,Boyda2021SUN,Abbott2023ArbitraryDim} are built
+from single-variable kernels equivariant under matrix \emph{conjugation}
+acting on plaquette spectra; the present layer is equivariant under the
+\emph{two-sided} $\SU N\times\SU N$ symmetry of the chiral model and acts
+on the geodesic radius toward a field-dependent reference, a different
+mechanism.  Stochastic normalizing flows are due to
+Ref.~\cite{WuKohlerNoe2020SNF}, identified with Jarzynski-based
+nonequilibrium simulations in Ref.~\cite{Caselle2022NE}, and realized for
+$\SU3$ lattice gauge theory with stout-like layers in
+Ref.~\cite{BulgarelliCelliniNada2025}.  To our knowledge the composite
+object --- exact $\SU N$ staple projection with the determinant phase
+resolved, radial exponential-chart warp about it, closed-form Haar
+log-Jacobian \eqref{eq:sun-logJ-explicit}, exact scalar inverse, identity
+continuation outside the injectivity ball --- has not been published as an
+SNF layer for the principal chiral model; we claim the composition and its
+complete analysis, not the ingredients, and we flag
+Theorem~\ref{thm:sun-polar} explicitly as a completion/rediscovery risk
+given Refs.~\cite{BirteaCasuComanescu2022,Umeyama1991}.
+
+\subsection{Numerical validation}
+\label{sec:sun-numerics}
+
+All identities above are exercised by
+\texttt{su3/tests\_transport\_su3.py} (float64, CPU, $4\times4$ lattice,
+batch 2; the layer implementation is \texttt{su3/transport\_su3.py}).
+Measured maxima over the test ensembles:
+(i) $\Omega$: feasibility $9.5\times10^{-15}$; value gap to an exhaustive
+torus search over diagonal phases $1.3\times10^{-14}$ (170 staples,
+including tiny-$d_{\min}$ and near-equal-$d$ regimes and $\delta$ near
+$\pi$); never exceeded by $4\times10^3$ random $\SU3$ trials; equivariance
+$7.1\times10^{-15}$.
+(ii) minimal log: reconstruction $2.6\times10^{-15}$; trace-zero branch
+$1.5\times10^{-15}$; minimality vs.\ enumeration exact.
+(iii) $\det\mathrm d\exp$: formula \eqref{eq:sun-detT} vs.\ brute-force
+series evaluation of $(1-e^{-\operatorname{ad}})/\operatorname{ad}$ in an
+explicit orthonormal basis of $\su2$ and $\su3$, including nearly
+coinciding eigen-angles: $7.6\times10^{-15}$.
+(iv) round trip $\mathrm{inverse}(\mathrm{forward}(U))=U$ on Haar
+configurations: $2.3\times10^{-15}$; $\log J_{\rm fwd}+\log J_{\rm inv}$:
+$7.1\times10^{-15}$; degenerate-spectrum sites and beyond-$r_{\max}$ sites
+included.
+(v) \emph{decisive test}: analytic $\log J$ vs.\ the log-determinant of the
+full autograd Jacobian in intrinsic tangent coordinates (orthonormal
+left-translated bases at source and target; $64\times64$ for $\SU3$,
+$24\times24$ for $\SU2$): agreement $3.6\times10^{-14}$ ($\SU2$) and
+$5.0\times10^{-14}$ ($\SU3$), and $5.2\times10^{-9}$ against second-order
+finite differences at a full Haar configuration including frozen sites.
+(vi) reductions: \eqref{eq:sun-su2-reduction} to $4.4\times10^{-15}$;
+\eqref{eq:sun-u1} to $4.4\times10^{-16}$.
+(vii) equivariance of the full layer (map and $\log J$) under random global
+$(V,W)$: $7.3\times10^{-15}$.
+(viii) stability: $r\to0$ gives $|\log J|=O(r)$ with no loss of precision;
+Haar fractions beyond $\pi\sqrt2$ and $r_{\max}$ as quoted in
+Sec.~\ref{sec:sun-cutlocus}.
+
+\subsection{What is not proved}
+\label{sec:sun-unproved}
+
+(a) Lemma~\ref{lem:sun-diagonal} assumes distinct positive singular values;
+the extension of Theorem~\ref{thm:sun-polar} to the degenerate strata is by
+continuity of the maximum value, and uniqueness there is not claimed (it
+fails on the measure-zero set of Proposition~\ref{prop:sun-degenerate}).
+(b) The minimal-norm branch prescription (shift the $m$ extreme principal
+angles) is proved to land on \emph{a} trace-zero branch and verified
+minimal by explicit enumeration for $N=2,3$; a general-$N$ minimality proof
+is not written out.
+(c) The extensivity of $\mathrm{var}(W)$ assumes exponential clustering of
+the path measure; near criticality (or toward the continuum limit of the
+asymptotically free models) the constant grows and the estimate is not
+uniform.
+(d) The mode-additivity step in \eqref{eq:sun-varw} is derived only in the
+Gaussian (spin-wave) approximation, and the group-independence of the
+per-mode mismatch $\bar\epsilon$ is a conjecture about training, not a
+theorem; the $1\!:\!3\!:\!8$ ratio inherits that status.
+(e) No trained $\SU3$ flow is evaluated here; all numerics are correctness
+tests of the map, its inverse, and its Jacobian, not performance
+measurements.
+(f) The claim of novelty for the composite layer rests on the literature
+search summarized in Sec.~\ref{sec:sun-prior} and could be invalidated by
+work we did not find.
+
+% ---------------------------------------------------------------------------
+% BibTeX for the citations above (verified 2026-08-12); the entries live in
+% theory/transport_sun_refs.bib and should be merged into su2_note.bib or the
+% manuscript bibliography.  Keys: Jarzynski1997, WuKohlerNoe2020SNF,
+% Caselle2022NE, BulgarelliCelliniNada2025, Kanwar2020Equivariant,
+% Boyda2021SUN, Rezende2020ToriSpheres, Abbott2023ArbitraryDim,
+% Falorsi2019Lie, Durkan2019NSF, Crittenden1962, CheegerEbin1975,
+% BirteaCasuComanescu2022, HasenfratzKnechtli2001, MorningstarPeardon2004,
+% CabibboMarinari1982, KennedyPendleton1985, Creutz1980, Kabsch1976,
+% Umeyama1991.
+% ---------------------------------------------------------------------------

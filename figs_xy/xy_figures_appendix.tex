@@ -1,0 +1,60 @@
+% ======================================================================
+% XY-SNF kernel-comparison & training-trajectory figures (appendix).
+% Usage: \input{figs_xy/xy_figures_appendix.tex}
+% Requires: \usepackage{graphicx}  (and subcaption if you prefer subfigures)
+% Adjust the graphics path / \includegraphics paths to your project layout.
+% ======================================================================
+
+\appendix
+\section{Inner-kernel comparison and SNF training trajectories (XY)}
+\label{app:xy-kernel-traj}
+
+We compare two inner Monte-Carlo kernels inside the $O(2)$-equivariant SNF for
+the 2D XY model---local Metropolis$+$overrelaxation versus single-cluster
+Wolff---across lattice sizes $L=16,32,64,128$ at three target couplings
+straddling the BKT point $\beta_{\rm BKT}\!\approx\!1.12$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figs_xy/ess_b112.pdf}
+  \caption{Effective sample size (ESS fraction) versus lattice size $L$ at the
+  BKT point $\beta_{\rm tar}=1.12$, for the local (circles, solid) and Wolff
+  (squares, dashed) inner kernels. The local-kernel ESS collapses with volume
+  ($0.92\!\to\!0.011$ from $L=16$ to $128$), whereas the cluster kernel sustains
+  a markedly higher ESS where it matters most (e.g.\ $+58\%$ at $L=64$).}
+  \label{fig:xy-ess-b112}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figs_xy/ess_b125.pdf}
+  \caption{ESS fraction versus $L$ at $\beta_{\rm tar}=1.25$ (local vs Wolff).}
+  \label{fig:xy-ess-b125}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figs_xy/ess_b140.pdf}
+  \caption{ESS fraction versus $L$ at $\beta_{\rm tar}=1.40$ (local vs Wolff).}
+  \label{fig:xy-ess-b140}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figs_xy/train_varw.pdf}
+  \caption{Work variance $\mathrm{var}(W)$ as a function of training era for the
+  BKT cell $\beta=1.12$ at each $L$. The variance falls by one to two orders of
+  magnitude and plateaus, confirming stable SNF convergence at every volume; the
+  plateau height grows mildly with $L$.}
+  \label{fig:xy-train-varw}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figs_xy/train_rho.pdf}
+  \caption{Nearest-neighbour smearing coupling $\rho_{\rm NN1}$ versus training
+  era (BKT cell $\beta=1.12$). The learned coupling settles to a small,
+  approximately $L$-independent value ($\sim\!10^{-4}$), indicating the smearing
+  acts as a light correction on top of the local stochastic kernel.}
+  \label{fig:xy-train-rho}
+\end{figure}

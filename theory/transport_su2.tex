@@ -1,0 +1,975 @@
+% ======================================================================
+% transport_su2.tex
+%
+% SU(2)-equivariant geodesic transport on S^3 for the 2D principal
+% chiral model: equivariance requirement, staple polar decomposition,
+% the transport map, its exact inverse, and its analytic log-Jacobian,
+% with monotone parameterizations, boundary cases, cost, and a
+% work-variance outlook.
+%
+% Generalizes the O(2)-equivariant angular transport of the XY-model
+% manuscript (main.tex, Sec. "Symmetry-preserving deterministic
+% transport", Eqs. (angular-transport) and (jacobian)) to the SU(2)
+% principal chiral model.
+%
+% Self-contained: requires amsmath (+ amssymb for \mathbb).  Designed
+% to be \input either into theory/su2_note.tex (which already defines
+% the macros and theorem environments guarded below) or into a
+% revtex4-2 manuscript as an appendix section.
+%
+% Reference implementation and numerical validation:
+%   xy_snf/su2/transport_su2.py, xy_snf/su2/tests_transport_su2.py
+%
+% Citation keys reused from main.tex where they exist; new keys are
+% listed with full bibliographic data in the commented blocks at the
+% end of this file (both \bibitem and BibTeX forms).
+%
+% Cross-references \eqref{eq:angular-transport}, \eqref{eq:jacobian},
+% \eqref{eq:kernel-heat}, \eqref{eq:snf-work}, \ref{app:map-proof}
+% resolve when this file is included in main.tex; in the standalone
+% su2_note.tex wrapper they render as "??" without breaking the build.
+%
+% Encoding: pure ASCII (valid UTF-8, no null bytes).
+% ======================================================================
+
+% ---- guarded macros (su2_note.tex defines the same ones) -------------
+\providecommand{\Tr}{\operatorname{Tr}}
+\providecommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\providecommand{\su}[1]{\mathfrak{su}(#1)}
+\providecommand{\SU}[1]{\mathrm{SU}(#1)}
+\providecommand{\Or}[1]{\mathrm{O}(#1)}
+\providecommand{\SO}[1]{\mathrm{SO}(#1)}
+\providecommand{\Mfld}{\mathcal{M}}
+% ---- guarded theorem environments ------------------------------------
+\makeatletter
+\@ifundefined{c@proposition}{%
+  \newtheorem{proposition}{Proposition}%
+  \newtheorem{lemma}[proposition]{Lemma}%
+  \newtheorem{corollary}[proposition]{Corollary}%
+  \newtheorem{remark}[proposition]{Remark}%
+}{}
+\@ifundefined{proof}{%
+  \newenvironment{proof}[1][Proof]{\par\noindent\emph{#1.}\ \ignorespaces}%
+  {\hspace*{\fill}$\square$\par}%
+}{}
+\makeatother
+
+\section{\texorpdfstring{$\SU2$}{SU(2)}-equivariant geodesic transport on
+  \texorpdfstring{$S^3$}{S3}: map, inverse, and log-Jacobian}
+\label{app:su2t}
+
+This appendix generalizes the manuscript's $\Or2$-equivariant circle
+transport [Eqs.~\eqref{eq:angular-transport} and \eqref{eq:jacobian} of
+the main text] from the 2D XY model to the 2D $\SU2$ principal chiral
+model (PCM).  All statements about the existing $\Or2$ layer refer to
+the implemented map
+$\theta_x' = \arg(e^{i\theta_x} + Z_x)$ with frozen-sublattice local
+field $Z_x = R_x e^{i\alpha_x}$, diagonal active-site Jacobian
+$(1 + R_x\cos(\theta_x-\alpha_x))/(1 + 2R_x\cos(\theta_x-\alpha_x)
++ R_x^2)$, and closed-form inverse, applied on even/odd checkerboard
+sublattices.  The construction below reproduces that layer exactly in
+its $d=1$ reduction (Sec.~\ref{app:su2t-d1}).
+
+\subsection{Setting and symmetry group}
+\label{app:su2t-symmetry}
+
+Configurations are $U_x \in \SU2$ on an $L\times L$ periodic lattice
+with action
+\begin{equation}
+  S_\beta(U) \;=\; -\frac{\beta}{2}\sum_{x,\mu}
+  \Retr\!\left(U_x^\dagger U_{x+\hat\mu}\right).
+  \label{eq:su2t-action}
+\end{equation}
+Writing $U = u_0\mathbb{1} + i\,\vec u\cdot\vec\sigma$ with
+$u = (u_0,\vec u)\in\mathbb{R}^4$, one has $\det U = |u|^2$, so
+$\SU2 \cong S^3$, and a direct computation gives
+$\tfrac12\Tr(U^\dagger V) = u\cdot v$ (real automatically).  Hence
+\begin{equation}
+  S_\beta(U) \;=\; -\beta \sum_{x,\mu} u_x\cdot u_{x+\hat\mu},
+  \label{eq:su2t-o4action}
+\end{equation}
+the $\Or4$ nonlinear sigma model.  The global PCM symmetry
+$U_x \mapsto V U_x W^\dagger$, $(V,W)\in\SU2_L\times\SU2_R$, acts
+linearly on $u$; the resulting homomorphism
+$\Phi:\SU2\times\SU2\to\SO4$ is surjective with kernel
+$\{(\mathbb{1},\mathbb{1}),(-\mathbb{1},-\mathbb{1})\}\cong\mathbb{Z}_2$
+(take $U=\mathbb{1}$ to force $V=W$, then $VUV^\dagger=U$ for all $U$
+forces $V$ central).  Thus
+\begin{equation}
+  \SO4 \;\cong\; \bigl(\SU2_L\times\SU2_R\bigr)/\mathbb{Z}_2 ,
+  \label{eq:su2t-so4}
+\end{equation}
+i.e.\ $\SU2\times\SU2 = \mathrm{Spin}(4)$ is the double cover, and the
+group acting faithfully on configurations is $\SO4$.  In addition the
+action \eqref{eq:su2t-o4action} is invariant under the improper element
+$\kappa: u \mapsto \bar u = (u_0,-\vec u)$, i.e.\ $U\mapsto U^\dagger$
+applied at every site ($\det\kappa = -1$ on $\mathbb{R}^4$).  Since
+every improper orthogonal map is $R\kappa$ with $R\in\SO4$, the full
+internal symmetry group is
+$\Or4 = \SO4 \rtimes \mathbb{Z}_2^{\kappa}$, the exact analogue of
+$\Or2 = \SO2\rtimes\mathbb{Z}_2$ in the XY case.
+
+A deterministic transport $u \mapsto f(u)$,
+$f = (f_x)_{x}$, is \emph{equivariant} iff, in the two equivalent
+formulations,
+\begin{align}
+  &\text{(vector form)} &
+  f_x(R u) &= R\, f_x(u)
+  \quad \forall R \in \SO4 \ \ [\text{resp.\ } \Or4],
+  \label{eq:su2t-equiv-vec}\\
+  &\text{(matrix form)} &
+  f_x(V U W^\dagger) &= V\, f_x(U)\, W^\dagger
+  \quad \forall V,W \in \SU2,
+  \label{eq:su2t-equiv-mat}
+\end{align}
+where $Ru$ and $VUW^\dagger$ act simultaneously on all sites; the
+improper part of \eqref{eq:su2t-equiv-vec} is equivalent to the matrix
+statement $f_x(U^\dagger\text{-config}) = f_x(U)^\dagger$.
+
+\subsection{The \texorpdfstring{$\SU2$}{SU(2)} staple and its polar
+  decomposition}
+\label{app:su2t-staple}
+
+For each site define the (site) staple
+\begin{equation}
+  \Sigma_x \;=\; \sum_{\mu}\bigl(U_{x+\hat\mu} + U_{x-\hat\mu}\bigr),
+  \qquad
+  s_x \;=\; \sum_{\mu}\bigl(u_{x+\hat\mu} + u_{x-\hat\mu}\bigr)
+  \in\mathbb{R}^4 .
+  \label{eq:su2t-staple}
+\end{equation}
+
+\begin{lemma}[polar decomposition of $\SU2$ staples]
+\label{lem:su2t-polar}
+Let $\mathbb{H} = \{\,a_0\mathbb{1} + i\,\vec a\cdot\vec\sigma :
+a\in\mathbb{R}^4\,\} \subset M_2(\mathbb{C})$, the real span of
+$\{\mathbb{1}, i\sigma_1, i\sigma_2, i\sigma_3\}$.  Then:
+(i) $\mathbb{H}$ is a real subalgebra of $M_2(\mathbb{C})$ isomorphic
+to the quaternions, and $\SU2 = \{A\in\mathbb{H}:\det A = 1\}$;
+(ii) $\det(a_0\mathbb{1} + i\vec a\cdot\vec\sigma) = |a|^2 \ge 0$;
+(iii) every real linear combination
+$\Sigma = \sum_j c_j U_j$ of $\SU2$ elements lies in $\mathbb{H}$,
+with $\det\Sigma = |s|^2$, $s = \sum_j c_j u_j$; if $s\neq0$,
+\begin{equation}
+  \Sigma = \rho\,\Omega,\qquad
+  \rho = \sqrt{\det\Sigma} = |s| > 0,\qquad
+  \Omega = \Sigma/\rho \in \SU2 .
+  \label{eq:su2t-polar}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+(i) Closure under multiplication follows from
+$(i\sigma_a)(i\sigma_b) = -\delta_{ab}\mathbb{1}
+- \epsilon_{abc}(i\sigma_c)\in\mathbb{H}$, and the induced product on
+$\mathbb{R}^4$ obeys the quaternion relations.  An element of
+$\mathbb{H}$ has the form
+$\bigl(\begin{smallmatrix} \alpha & \beta\\ -\bar\beta & \bar\alpha
+\end{smallmatrix}\bigr)$ with $\alpha = a_0 + ia_3$,
+$\beta = a_2 + ia_1$; unitarity with unit determinant is exactly
+$|\alpha|^2 + |\beta|^2 = 1$.
+(ii) $\det = |\alpha|^2 + |\beta|^2 = a_0^2 + |\vec a|^2$.
+(iii) $\mathbb{H}$ is a real vector space, so $\Sigma\in\mathbb{H}$
+with coordinate vector $s$; apply (ii).  If $s \neq 0$ then
+$\Omega = \Sigma/\rho \in \mathbb{H}$ has unit coordinate norm, hence
+$\det\Omega = 1$ and $\Omega\in\SU2$ by (i).
+\end{proof}
+
+Lemma~\ref{lem:su2t-polar} is special to $\SU2$: for $N\ge3$ a sum of
+$\SU{N}$ matrices is generally not proportional to a unitary matrix
+(e.g.\ $\mathbb{1} + \mathrm{diag}(1,\omega,\bar\omega)$ with
+$\omega = e^{2\pi i/3}$ equals $\mathrm{diag}(2,1+\omega,1+\bar\omega)$,
+whose singular values are not equal).  This is the same linear
+structure that makes the $\SU2$ heat bath exact---the conditional
+density $p(U_x\mid\text{nbrs}) \propto
+\exp[\tfrac{\beta}{2}\rho_x\Retr(\Omega_x^\dagger U_x)]$ depends on
+$U_x$ only through the single invariant angle introduced below, so
+exact sampling reduces to one
+dimension~\cite{Creutz1980,KennedyPendleton1985}---while $\SU{N\ge3}$
+requires the Cabibbo--Marinari decomposition into $\SU2$
+subgroups~\cite{CabibboMarinari1982}.  It is also the ambient-linear
+(``sphere'') structure exploited by the Wolff embedded-reflection
+cluster update~\cite{Wolff1989}.  The transport below inherits its
+equivariance and its analytic tractability from exactly this fact.
+
+\subsection{General form of an equivariant single-site map}
+\label{app:su2t-general}
+
+\begin{proposition}[radial maps exhaust equivariant staple maps]
+\label{prop:su2t-general}
+Let $F: S^3\times(\mathbb{R}^4\setminus\{0\})\to S^3$ satisfy
+$F(Ru,Rs) = R\,F(u,s)$ for all $R\in\SO4$.  Then, with
+$\omega = s/|s|$, $\rho = |s|$, $\cos\theta = u\cdot\omega$,
+$\theta\in[0,\pi]$, there is a function $g(\theta;\rho)$ such that for
+$u\neq\pm\omega$
+\begin{equation}
+  F(u,s) \;=\; \cos g(\theta;\rho)\,\omega
+  \;+\; \frac{\sin g(\theta;\rho)}{\sin\theta}
+  \,\bigl(u - \cos\theta\,\omega\bigr).
+  \label{eq:su2t-radial}
+\end{equation}
+Moreover any such $F$ is automatically equivariant under all of
+$\Or4$, in particular under $\kappa$.
+\end{proposition}
+
+\begin{proof}
+Fix $(u,s)$ with $u\neq\pm\omega$ and let $P = \mathrm{span}(u,\omega)$
+(a 2-plane).  The stabilizer
+$H = \{R\in\SO4: Ru = u,\ Rs = s\}$ is the $\SO2$ of rotations of the
+orthogonal 2-plane $P^\perp$.  Equivariance gives
+$F(u,s) = R F(u,s)$ for all $R\in H$, so
+$F(u,s)\in\mathrm{Fix}(H) = P$: $F = A\,u + B\,\omega$.  Since $\SO4$
+acts transitively on pairs $(u,s)$ with fixed invariants
+$(\rho,\cos\theta)$, the coefficients $A,B$ depend only on
+$(\rho,\cos\theta)$.  Unit norm allows the reparameterization
+\eqref{eq:su2t-radial} with
+$A = \sin g/\sin\theta$, $B = \cos g - \cos\theta\,\sin g/\sin\theta$.
+For the improper part: $\Or4$ orbits of pairs coincide with $\SO4$
+orbits (the invariants agree---with only two vectors no
+pseudo-invariant can be formed in four dimensions), and
+\eqref{eq:su2t-radial} is manifestly covariant under any linear
+isometry, proper or not.
+\end{proof}
+
+\begin{remark}[contrast with $d=1$]
+\label{rem:su2t-d1-contrast}
+On $S^1\subset\mathbb{R}^2$ the stabilizer of a generic pair $(u,s)$ in
+$\SO2$ is trivial, and the $90^\circ$ rotation $J$ commutes with
+$\SO2$; hence $\SO2$-equivariance alone admits the extra covariants
+$Ju, J\omega$, and full $\Or2$ equivariance is an additional constraint
+--- equivalent to the oddness $g(-\Delta) = -g(\Delta)$ of the circle
+map.  The implemented XY map
+$\Delta' = \arg(e^{i\Delta} + R_x)$ is odd in $\Delta$, so the
+production layer is $\Or2$-equivariant, as stated in the manuscript.
+On $S^3$ (indeed on $S^{d\geq2}$) reflection equivariance is automatic
+for radial maps, by Proposition~\ref{prop:su2t-general}.
+\end{remark}
+
+\subsection{Geodesic transport along the staple: definition and matrix
+  forms}
+\label{app:su2t-map}
+
+Guided by Proposition~\ref{prop:su2t-general} we define the transport,
+per site, as the radial map \eqref{eq:su2t-radial} with a learned
+monotone profile $g$:
+\begin{equation}
+  \boxed{\;
+  u_x' \;=\; \cos g(\theta_x;\rho_x)\,\omega_x
+  + \frac{\sin g(\theta_x;\rho_x)}{\sin\theta_x}
+  \bigl(u_x - \cos\theta_x\,\omega_x\bigr),
+  \qquad \cos\theta_x = u_x\cdot\omega_x .\;}
+  \label{eq:su2t-map}
+\end{equation}
+The point $u_x$ moves along the great circle through $\omega_x$ and
+$u_x$, its geodesic distance from the staple direction changing from
+$\theta_x$ to $g(\theta_x;\rho_x)$; the two invariants available to
+condition $g$ are exactly $\rho_x$ and
+$\cos\theta_x = \tfrac12\Retr(U_x^\dagger\Omega_x)$, with the
+$\theta$-dependence carried by the profile itself.  In matrix form,
+with $X_x = \Omega_x^\dagger U_x = \exp(i\theta_x\,\hat n_x\cdot
+\vec\sigma)$ and $c_x = g(\theta_x;\rho_x)/\theta_x$,
+three equivalent expressions are
+\begin{equation}
+  U_x' \;=\; \Omega_x\,\bigl(\Omega_x^\dagger U_x\bigr)^{c_x}
+  \;=\; U_x\,\bigl(U_x^\dagger \Omega_x\bigr)^{1-c_x}
+  \;=\; \exp\!\bigl[-(1-c_x)\,\log\!\bigl(U_x\Omega_x^\dagger\bigr)\bigr]
+  \,U_x ,
+  \label{eq:su2t-matrixforms}
+\end{equation}
+where $X^t := \exp(t\log X)$ uses the principal logarithm
+($\log X = i\theta\,\hat n\cdot\vec\sigma \in \su2$ automatically for
+$\theta<\pi$; a numerical projection onto $\su2$ only removes rounding
+drift).  The constant-fraction case $g(\theta) = (1-\alpha)\theta$
+reproduces the form $U' = \Omega(\Omega^\dagger U)^{1-\alpha}$ proposed
+in the task statement.
+
+\begin{remark}[a pitfall in the projected-log form]
+\label{rem:su2t-pitfall}
+The left-translate form must use $\log(U\Omega^\dagger)$
+[equivalently $\log(\Omega U^\dagger) = -\log(U\Omega^\dagger)$],
+\emph{not} $\log(U^\dagger\Omega)$.  Indeed
+$U\Omega^\dagger = \Omega X \Omega^\dagger$, so
+$\exp[-(1-c)\log(U\Omega^\dagger)]\,U
+= \Omega X^{c-1}\Omega^\dagger\,\Omega X = \Omega X^{c}$, on the
+geodesic; whereas
+$\exp[\alpha\log(U^\dagger\Omega)]\,U = X^{-\alpha}U$ differs from
+$U X^{-\alpha} = \Omega X^{1-\alpha}$ unless $U$ and $\Omega$ commute,
+and leaves the geodesic:
+$\tfrac12\Retr[\Omega^\dagger X^{-\alpha}U]
+= \cos\alpha\theta\cos\theta
++ \sin\alpha\theta\sin\theta\,(\mathrm{Ad}_{\Omega^{-1}}\hat n)
+\cdot\hat n \neq \cos[(1-\alpha)\theta]$ in general.
+\end{remark}
+
+Equivariance of \eqref{eq:su2t-map}--\eqref{eq:su2t-matrixforms} is
+immediate in either language: under $U\to VUW^\dagger$ one has
+$\Sigma_x\to V\Sigma_x W^\dagger$, $\rho_x$ invariant
+($\det$ is unchanged), $\Omega_x\to V\Omega_x W^\dagger$,
+$X_x \to W X_x W^\dagger$, $\theta_x$ invariant, hence
+$U_x' \to V\Omega_x W^\dagger\,W X_x^{c}W^\dagger = V U_x' W^\dagger$;
+under $\kappa$ ($U\to U^\dagger$ everywhere),
+$\Omega\to\Omega^\dagger$, $X\to\Omega X^\dagger\Omega^\dagger$,
+$\theta$ invariant, and $U'\to U'^\dagger$.  In vector form all
+ingredients of \eqref{eq:su2t-map} are dot products, norms and linear
+combinations of $u_x$ and $s_x$, so \eqref{eq:su2t-equiv-vec} holds
+for every $R\in\Or4$.
+
+\paragraph*{Stout special case.}
+The direct analogue of the manuscript's XY map (``add the scaled local
+field and reproject'') is
+\begin{equation}
+  u_x' \;=\; \frac{u_x + \lambda\,s_x}{\|u_x + \lambda\,s_x\|},
+  \qquad \lambda \ge 0,
+  \label{eq:su2t-stout}
+\end{equation}
+which is exactly \eqref{eq:su2t-map} with the one-parameter profile
+family
+\begin{equation}
+  g_a(\theta) \;=\; \operatorname{atan2}\!\bigl(\sin\theta,\;
+  \cos\theta + a\bigr),
+  \qquad
+  a = \lambda\rho_x \in [0,1),
+  \qquad
+  g_a'(\theta) \;=\;
+  \frac{1 + a\cos\theta}{1 + 2a\cos\theta + a^2} .
+  \label{eq:su2t-stout-g}
+\end{equation}
+For $d=1$ this is literally the implemented XY layer with
+$R_x \to a$: the map $\Delta' = \arg(e^{i\Delta}+R_x)$ and the Jacobian
+Eq.~\eqref{eq:jacobian} of the main text coincide with
+\eqref{eq:su2t-stout-g}.  Invertibility requires $a<1$, i.e.\
+$\lambda < 1/(2d) = 1/4$ on the nearest-neighbour staple
+($\rho_x\le 2d = 4$), the same bound as the XY code's
+$\rho_{\max} = 0.24 < 1/4$.  The name recalls stout
+smearing~\cite{MorningstarPeardon2004}, which is likewise an analytic,
+staple-driven deformation, but---unlike \eqref{eq:su2t-stout}---is not
+invertible and is used there for observables, not as a flow layer.
+
+\subsection{Inverse}
+\label{app:su2t-inverse}
+
+Within one masked substep the staple $(\rho_x,\Omega_x)$ is built from
+the frozen sublattice only, so it is known exactly during inversion.
+Given $u_x'$, compute
+$\cos\theta_x' = u_x'\cdot\omega_x$, set
+$\theta_x = g^{-1}(\theta_x';\rho_x)$, and
+\begin{equation}
+  u_x \;=\; \cos\theta_x\,\omega_x
+  + \frac{\sin\theta_x}{\sin\theta_x'}
+  \bigl(u_x' - \cos\theta_x'\,\omega_x\bigr).
+  \label{eq:su2t-inverse}
+\end{equation}
+The map is therefore exactly invertible iff $g(\cdot;\rho)$ is a
+strictly increasing bijection of $[0,\pi]$; for the rational-quadratic
+spline of Sec.~\ref{app:su2t-param} the inverse $g^{-1}$ is available
+in closed form (a quadratic root per bin), and for the stout family
+\eqref{eq:su2t-stout-g} it is
+$g_a^{-1}(\Delta') = \operatorname{atan2}\bigl(r\sin\Delta',\,
+r\cos\Delta' - a\bigr)$ with
+$r = a\cos\Delta' + \sqrt{1 - a^2\sin^2\Delta'}$, the same algebra as
+the XY inverse [Appendix~\ref{app:map-proof} of the main text].
+Substeps are inverted in reverse sublattice order, exactly as in the
+XY code.
+
+\subsection{Log-Jacobian}
+\label{app:su2t-jacobian}
+
+\begin{proposition}[radial Jacobian on $S^d$]
+\label{prop:su2t-jacobian}
+Let $f:S^d\to S^d$ be the radial map
+$(\theta,\nu)\mapsto(g(\theta),\nu)$ in geodesic polar coordinates
+around a pole $\omega$ [$u = \cos\theta\,\omega + \sin\theta\,\nu$,
+$\nu\in S^{d-1}\subset\omega^\perp$], with
+$g:[0,\pi]\to[0,\pi]$, $g(0)=0$, $g(\pi)=\pi$, $g'>0$.  Then the
+Jacobian determinant of $f$ with respect to the round (Haar) volume is
+\begin{equation}
+  J(\theta) \;=\; g'(\theta)
+  \left(\frac{\sin g(\theta)}{\sin\theta}\right)^{d-1} \;>\;0 .
+  \label{eq:su2t-J}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Adapted frames.  At $u=(\theta,\nu)$ an orthonormal basis of $T_uS^d$
+is the radial vector
+$e_r = -\sin\theta\,\omega + \cos\theta\,\nu = \partial_\theta u$
+together with $d-1$ transverse vectors $\{w_i\}$,
+$w_i \perp \{\omega,\nu\}$: indeed a curve $\nu(t)\subset S^{d-1}$
+with $\dot\nu = w$ moves $u$ by $\partial_t u = \sin\theta\,w$, so the
+unit transverse directions at $u$ are the $w_i$ themselves after
+normalizing by $\sin\theta$.  The differential maps
+\begin{equation}
+  Df(e_r) = g'(\theta)\,e_r'\,,\qquad
+  Df\bigl(\tfrac{1}{\sin\theta}\,\partial_t u\bigr)
+  = \frac{\sin g}{\sin\theta}\,
+  \Bigl(\tfrac{1}{\sin g}\,\partial_t u'\Bigr),
+\end{equation}
+where primes denote the corresponding unit vectors at
+$u' = (g(\theta),\nu)$: the radial coordinate is stretched by
+$g'(\theta)$ and each of the $d-1$ transverse unit directions by
+$\sin g/\sin\theta$, with orthonormality preserved.  Hence
+$Df = \mathrm{diag}\bigl(g',\,r,\dots,r\bigr)$,
+$r = \sin g/\sin\theta$, in these frames, and
+$\det Df = g'\,r^{d-1}$.  Equivalently, the pullback of the volume form
+$dV = \sin^{d-1}\!\theta\,d\theta\,d\nu$ is
+$f^*dV = \sin^{d-1}\!g(\theta)\,g'(\theta)\,d\theta\,d\nu = J\,dV$.
+Positivity: $g'>0$ and $0<g(\theta)<\pi$ for $0<\theta<\pi$ (from the
+endpoint conditions and monotonicity), so $r>0$.
+\end{proof}
+
+For $\SU2 \cong S^3$, $d=3$:
+\begin{equation}
+  \log J_x \;=\; \log g'(\theta_x;\rho_x)
+  \;+\; 2\,\log\frac{\sin g(\theta_x;\rho_x)}{\sin\theta_x}\,.
+  \label{eq:su2t-logJx}
+\end{equation}
+
+\paragraph*{Checkerboard structure and the lattice log-determinant.}
+Because $\Omega_x$ and $\rho_x$ depend on the neighbours, the
+simultaneous update of all sites has a Jacobian with off-diagonal
+blocks $\partial u_x'/\partial u_y \neq 0$ ($y$ a neighbour of $x$) and
+no closed-form determinant.  The masked update restores exact
+tractability: partition the sites by parity
+$p(x) = (x_1+x_2)\bmod 2$ into even/odd sublattices and update one
+sublattice while the other is frozen.  Every nearest-neighbour offset
+changes parity (the square lattice is bipartite), so within a substep
+$(\rho_x,\Omega_x)$ of every active site is a function of frozen sites
+only, and
+\begin{equation}
+  \frac{\partial u_x'}{\partial u_y}\bigg|_{\text{active }x\neq y}
+  = 0 ,
+  \qquad
+  \log\bigl|\det J\bigr|_{\text{substep}}
+  \;=\; \sum_{x\,\in\,\text{active}}
+  \Bigl[\log g'(\theta_x;\rho_x)
+  + 2\log\frac{\sin g(\theta_x;\rho_x)}{\sin\theta_x}\Bigr].
+  \label{eq:su2t-logdet}
+\end{equation}
+The tangent Jacobian is not merely block-triangular but exactly
+block-diagonal over active sites, and each $3\times3$ block is
+$\mathrm{diag}(g',r,r)$ in the adapted frames of
+Proposition~\ref{prop:su2t-jacobian}.  In this precise sense the
+even/odd checkerboard by site parity is the scheme that makes the
+Jacobian ``exactly diagonal''; longer staple shells are admissible iff
+every offset connects opposite parities ($|\delta_1|+|\delta_2|$ odd),
+the same rule as the XY multi-shell code (its shells NN1, NN4, NN5,
+NN6).  Log-determinants add over substeps, passes, and layers.
+
+\subsubsection{$d=1$ reduction and consistency with the XY layer}
+\label{app:su2t-d1}
+
+Setting $d=1$ in \eqref{eq:su2t-J} removes the transverse factor:
+$J = g'(\theta)$, the circle result.  Concretely, on $S^1$ with pole
+$\alpha_x = \arg Z_x$ the XY map is
+$\Delta \mapsto \Delta' = g_{R_x}(\Delta)$ with
+$g_a(\Delta) = \arg(e^{i\Delta} + a)$, an odd function, and
+\begin{equation}
+  \frac{d\Delta'}{d\Delta} = g_a'(\Delta)
+  = \frac{1 + a\cos\Delta}{1 + 2a\cos\Delta + a^2}\,,
+  \label{eq:su2t-xy-check}
+\end{equation}
+which is Eq.~\eqref{eq:jacobian} of the main text: the $d=1$ case of
+\eqref{eq:su2t-J} reproduces the existing formula \emph{identically},
+with no leftover factor, because $d-1 = 0$.  The consistency check has
+a second, sharper form on $S^3$ itself: a great circle through
+$\omega_x$ is invariant under \eqref{eq:su2t-map}, the restricted map
+is the odd extension $\phi\mapsto \mathrm{sgn}(\phi)\,g(|\phi|)$ (the
+sign is preserved because radial maps keep the direction $\nu$ fixed),
+and the tangential block of the $3\times3$ site Jacobian equals
+$g'(\theta_x)$, i.e.\ exactly the XY log-Jacobian; the full $S^3$
+log-Jacobian carries in addition the transverse factor
+$2\log(\sin g/\sin\theta)$, which has no $S^1$ counterpart.  Both
+statements are verified numerically in
+\texttt{tests\_transport\_su2.py} (great-circle configurations,
+autograd tangential derivative vs.\ \eqref{eq:su2t-xy-check}, and full
+log-determinant vs.\ \eqref{eq:su2t-logdet}).
+
+For the stout family \eqref{eq:su2t-stout-g} everything is closed
+form: $\sin g_a = \sin\theta/\sqrt{1+2a\cos\theta+a^2}$, so on $S^d$
+\begin{equation}
+\begin{split}
+  J^{\rm stout}_d(\theta)
+  &= \frac{1 + a\cos\theta}
+         {\bigl(1 + 2a\cos\theta + a^2\bigr)^{(d+1)/2}}\;,
+  \\
+  J^{\rm stout}_1
+  &= \text{Eq.~\eqref{eq:jacobian} of the main text},
+  \qquad
+  J^{\rm stout}_3
+  = \frac{1 + a\cos\theta}{(1+2a\cos\theta+a^2)^{2}} .
+\end{split}
+  \label{eq:su2t-stoutJ}
+\end{equation}
+
+\subsection{Boundary cases and failure modes}
+\label{app:su2t-boundary}
+
+\paragraph*{Poles $\theta\to0,\pi$.}
+With $g(0)=0$, $g\in C^1$: $\sin g(\theta)/\sin\theta \to g'(0)$ as
+$\theta\to0$ (both vanish linearly), so
+\begin{equation}
+  J \;\xrightarrow{\ \theta\to0\ }\; g'(0)^{\,d}\,,
+  \qquad
+  J \;\xrightarrow{\ \theta\to\pi\ }\; g'(\pi)^{\,d}\,,
+  \label{eq:su2t-polelimits}
+\end{equation}
+the second limit by the substitution $t=\pi-\theta$,
+$g(\pi - t) = \pi - \tilde g(t)$, $\tilde g'(0) = g'(\pi)$.  Both
+limits are finite and positive: the map is locally a linear isotropic
+scaling by $g'$ at each fixed point $\pm\omega$.  Numerically the
+ratio $r=\sin g/\sin\theta$ is a $0/0$ form whose direct evaluation
+carries rounding noise $O(\varepsilon_{\rm mach}/\sin\theta)$, while
+the limit form $g'(\theta)$ deviates from $r$ by $O(\sin^2\theta)$;
+the implementation switches between them at
+$\sin\theta \sim \varepsilon_{\rm mach}^{1/3}\approx 3\times10^{-6}$,
+which keeps the reported log-Jacobian equal to the Jacobian of the map
+as implemented to $\sim10^{-10}$ uniformly (and to
+$\sim10^{-14}$ away from the crossover shell); ambient-coordinate
+rounding near the poles is otherwise benign
+because $r$ and $g'$ are smooth, even-in-$\theta$ functions of the
+pole distance there [$r(\theta) = g'(0) + O(\theta^2)$ for a profile
+with an odd $C^3$ extension], so an $O(\varepsilon_{\rm mach}/\theta)$
+relative error in $\theta$ propagates only to
+$O(\varepsilon_{\rm mach})$ absolute error in $\log J$.  The angle
+itself is computed as
+$\theta = \operatorname{atan2}(\|u - (u\cdot\omega)\omega\|,\,
+u\cdot\omega)$, accurate at both poles.
+
+\paragraph*{Vanishing staple $\rho\to0$.}
+The set $\{s_x = 0\}$ is the zero set of a real-analytic (linear in
+the ambient coordinates) map on the compact connected real-analytic
+manifold $(S^3)^{\times V}$ and is a proper subset; proper analytic
+subsets have zero Haar measure, so the pole direction $\omega_x$ is
+defined almost everywhere.  Two conventions are used:
+(i) [\emph{gated conditioning}, default] the profile parameters are
+multiplied by the smooth gate
+$h(\rho) = \rho^2/(\rho^2 + \rho_0^2)$, so
+$g(\cdot;\rho)\to\mathrm{id}$ and $f_x\to\mathrm{id}$ continuously as
+$\rho\to0$; since $h = O(|s|^2)$ while $\|\partial\omega/\partial s\| =
+O(|s|^{-1})$, the deviation from the identity and its first derivative
+with respect to the frozen neighbours vanish as $O(|s|)$, so the gated
+layer extends $C^1$-continuously across $s=0$ (scaling argument), and
+the active-site Jacobian there is exactly $1$;
+(ii) [\emph{global parameters}] the map is left undefined on the null
+set and the implementation forces the identity for
+$\rho < \varepsilon_\rho$, which is harmless for the flow (an
+a.e.-defined diffeomorphism suffices for the change-of-variables
+identity) but introduces a discontinuity across the measure-zero shell
+$\rho=\varepsilon_\rho$, which we state explicitly rather than hide.
+When $u_x = \pm\omega_x$ exactly ($\theta = 0$ or $\pi$), the map
+fixes the point and no direction is needed.
+
+\paragraph*{Diffeomorphism and orientation.}
+\begin{proposition}
+\label{prop:su2t-diffeo}
+Fix the frozen sublattice and a site $x$ with $s_x\neq0$.  If
+$g(\cdot;\rho_x):[0,\pi]\to[0,\pi]$ is $C^1$ with $g' > 0$,
+$g(0) = 0$ and $g(\pi) = \pi$, then $f_x$ is an orientation-preserving
+$C^1$ diffeomorphism of $S^3$ with everywhere-positive Jacobian
+\eqref{eq:su2t-J}.  The endpoint conditions are necessary for
+continuity: if $g(0)\neq0$ [resp.\ $g(\pi)\neq\pi$], approaching the
+pole $\omega$ [resp.\ $-\omega$] along different directions $\nu$
+yields the distinct limits $\cos g(0)\,\omega + \sin g(0)\,\nu$, so
+$f_x$ could not be extended continuously.
+\end{proposition}
+
+\begin{proof}
+On the open dense set $0<\theta<\pi$ the map is $C^1$ with positive
+Jacobian by Proposition~\ref{prop:su2t-jacobian}, and bijective
+because $g$ is a bijection of $(0,\pi)$ and the direction $\nu$ is
+preserved.  At the poles, in normal coordinates $y = \theta\,\nu$
+(exponential chart), $f(y) = g(|y|)\,\hat y = g'(0)\,y + o(|y|)$ with
+derivative $Df(y) = g'(|y|)\,\hat y\hat y^{\top} +
+\tfrac{g(|y|)}{|y|}(\mathbb{1}-\hat y\hat y^{\top}) \to
+g'(0)\,\mathbb{1}$, continuous; likewise at the antipode.  Hence $f$
+is a $C^1$ bijection with $C^1$ inverse (the inverse profile
+$g^{-1}$ satisfies the same hypotheses), and $\det Df = J > 0$
+everywhere, so orientation is preserved.  Higher smoothness holds iff
+the odd extensions of $g$ at $0$ and of $\pi - g(\pi-t)$ at $0$ are
+correspondingly smooth (the Fourier profile below is real-analytic;
+the spline profile is $C^1$ at knots and $C^\infty$ inside bins).
+\end{proof}
+
+\subsection{Monotone profiles: spline and Fourier parameterizations}
+\label{app:su2t-param}
+
+\paragraph*{Rational-quadratic spline (used in the reference
+implementation).}
+Following Ref.~\cite{Durkan2019NSF}, choose $K$ bins with knots
+$0 = \theta_0 < \dots < \theta_K = \pi$,
+$0 = y_0 < \dots < y_K = \pi$, and positive knot derivatives
+$\{\delta_k\}_{k=0}^K$.  In bin $k$, with
+$w_k = \theta_{k+1}-\theta_k$, $h_k = y_{k+1}-y_k$,
+$\sigma_k = h_k/w_k$ and $\xi = (\theta - \theta_k)/w_k \in [0,1]$,
+\begin{align}
+  g(\theta) &= y_k + \frac{h_k\bigl[\sigma_k \xi^2
+      + \delta_k\,\xi(1-\xi)\bigr]}
+    {\sigma_k + (\delta_{k+1}+\delta_k-2\sigma_k)\,\xi(1-\xi)}\,,
+  \label{eq:su2t-rqs}\\[2pt]
+  g'(\theta) &= \frac{\sigma_k^2\bigl[\delta_{k+1}\xi^2
+      + 2\sigma_k\,\xi(1-\xi) + \delta_k(1-\xi)^2\bigr]}
+    {\bigl[\sigma_k + (\delta_{k+1}+\delta_k-2\sigma_k)\,
+      \xi(1-\xi)\bigr]^2}\; .
+  \label{eq:su2t-rqs-deriv}
+\end{align}
+Positivity of the denominator---hence strict monotonicity---holds for
+\emph{any} positive $w_k,h_k,\delta_k$: since
+$\xi(1-\xi)\in[0,\tfrac14]$,
+$\sigma_k + (\delta_{k+1}+\delta_k-2\sigma_k)\xi(1-\xi)
+= \sigma_k[1-2\xi(1-\xi)] + (\delta_{k+1}+\delta_k)\xi(1-\xi)
+\ge \tfrac12\sigma_k > 0$, and the numerator of
+\eqref{eq:su2t-rqs-deriv} is a sum of positive terms.  The endpoints
+$g(0)=0$, $g(\pi)=\pi$ hold by construction, and
+$g'(0) = \delta_0$, $g'(\pi) = \delta_K$ control the pole limits
+\eqref{eq:su2t-polelimits}.  The inverse solves a quadratic per bin:
+with $\Delta = \theta' - y_k$ and
+$q = \delta_{k+1}+\delta_k-2\sigma_k$,
+\begin{equation}
+  a_2 = h_k(\sigma_k - \delta_k) + \Delta\,q,\quad
+  b_2 = h_k\delta_k - \Delta\,q,\quad
+  c_2 = -\sigma_k \Delta,\qquad
+  \xi = \frac{2c_2}{-b_2 - \sqrt{b_2^2 - 4a_2c_2}}\,,
+  \label{eq:su2t-rqs-inverse}
+\end{equation}
+the numerically stable root.  Training enforcement is unconstrained:
+widths and heights via a softmax (with a small minimal bin fraction),
+derivatives via a positive link ($\exp$ or softplus); monotonicity is
+then structural, not a penalty.  For $\rho$-conditioning the raw
+parameters are produced by a small network of the invariant $\rho_x$
+and multiplied by the gate $h(\rho_x)$ of
+Sec.~\ref{app:su2t-boundary}, chosen so that $h\to0$ yields exactly
+the identity profile (uniform bins, unit derivatives).
+
+\paragraph*{Fourier profile.}
+An alternative smooth family is
+\begin{equation}
+  g(\theta) \;=\; \theta + \sum_{k=1}^{K} c_k \sin(k\theta),
+  \qquad
+  g(0) = 0,\quad g(\pi) = \pi \ \text{automatically},
+  \label{eq:su2t-fourier}
+\end{equation}
+with $g'(\theta) = 1 + \sum_k k\,c_k\cos(k\theta)$.  Since
+$|\sum_k k\,c_k\cos k\theta| \le \sum_k k|c_k|$,
+\begin{equation}
+  \sum_{k=1}^{K} k\,|c_k| \;\le\; 1-\delta
+  \quad\Longrightarrow\quad
+  g' \ge \delta > 0 ,
+  \label{eq:su2t-fourier-bound}
+\end{equation}
+and the bound is tight: at $\theta = 0$ with all $c_k \le 0$,
+$g'(0) = 1 - \sum_k k|c_k|$, so no uniform weakening of
+\eqref{eq:su2t-fourier-bound} is possible.  During training the
+constraint is enforced by construction, e.g.
+\begin{equation}
+  c_k = (1-\delta)\,\frac{\tanh(\tau_k)\,p_k}{k},
+  \qquad p = \mathrm{softmax}(\eta)\ \Rightarrow\
+  \sum_k k|c_k| = (1-\delta)\sum_k p_k|\tanh\tau_k| \le 1-\delta .
+  \label{eq:su2t-fourier-param}
+\end{equation}
+The profile is real-analytic and odd around both poles
+[$g(\pi+t)-\pi = t + \sum_k c_k(-1)^k\sin(kt)$ is odd in $t$], so
+$f_x$ is a $C^\infty$ diffeomorphism of $S^3$; its inverse, however,
+is only available by monotone root finding (safeguarded Newton,
+globally convergent here since $g' \ge \delta$), which is why the
+spline is preferred when a closed-form inverse is required.
+
+\subsection{Generalized work}
+\label{app:su2t-work}
+
+Densities are defined with respect to the product Haar (round) measure
+on $(S^3)^{\times V}$, and \eqref{eq:su2t-logdet} is the log
+Radon--Nikodym factor of the pushforward under one substep.  The SNF
+accounting is unchanged from the main text
+[Eqs.~\eqref{eq:kernel-heat}--\eqref{eq:snf-work}]:
+\begin{equation}
+  W \;=\; S_{\beta_{\rm tar}}(x_{n})
+  - S_{\beta_0}(x_0) - Q - \sum_{\rm substeps}\log|\det J| ,
+  \label{eq:su2t-work}
+\end{equation}
+with coefficient $1$ on the log-Jacobian: the determinant is computed
+intrinsically on the 3-dimensional tangent spaces (the factor-2
+conventions that appear when complex matrix coordinates are
+differentiated, as in the $\SU3$ code lineage, do not arise).  The
+one-step correction identity and the Jarzynski/Crooks
+relations~\cite{Jarzynski1997,Crooks1999} hold verbatim.
+
+\subsection{Cost relative to the \texorpdfstring{$\Or2$}{O(2)} layer}
+\label{app:su2t-cost}
+
+Per active site and substep (nearest-neighbour staple, $d=2$, so four
+neighbours), counting on the implemented representations (angles for
+XY; unit 4-vectors for $\SU2$):
+\emph{XY}: local field $= 4$ neighbour reads, $8$ transcendental
+evaluations ($\cos,\sin$ per neighbour; $2$ per site if cached per
+pass), one $\operatorname{atan2}$, $O(20)$ flops, $2$ logs.
+\emph{$\SU2$}: staple sum $12$ adds; $\rho$ and $u\cdot\omega$:
+$O(20)$ flops $+$ one $\sqrt{\ }$; $\theta$: one norm ($\sqrt{\ }$)
+and one $\operatorname{atan2}$; profile evaluation: bin search plus
+$O(25)$ flops (spline) and no transcendentals, or $O(K)$
+trigonometric terms (Fourier); reconstruction: one $\sin/\cos$ pair
+and $O(12)$ flops; log-Jacobian: $2$ logs.  Altogether
+$\approx 100$ flops and $\approx 6$ transcendental calls per site
+versus $\approx 30$ flops and $\approx 4$--$10$ transcendental calls:
+a factor $\approx 2$--$4$ per site, i.e.\ roughly parity \emph{per
+degree of freedom} (three angles per site versus one), with identical
+$O(V)$ scaling, an identical checkerboard structure, and $4\times$
+the field memory ($32$ vs $8$ bytes per site in double precision).
+The additional one-time cost of $\rho$-conditioning is one tiny MLP
+evaluation per site per substep.  Cost is therefore not the limiting
+factor; overlap is (next subsection).
+
+\subsection{Work variance, dimension, and volume: what is derived and
+  what is conjectured}
+\label{app:su2t-variance}
+
+\emph{Derived (under stated hypotheses).}
+(i) For local layers and local stochastic kernels the generalized work
+is a sum of local increments, $W = \sum_x w_x$, with $w_x$ depending
+on a bounded neighbourhood of $x$.  If connected correlations of
+$w_x$ decay exponentially at the sampled couplings (true for the PCM,
+which has a mass gap at all $\beta<\infty$), then
+$\operatorname{var}(W) = c\,V\,[1+o(1)]$: the work variance is
+extensive, so $-\log\mathrm{ESS}_{\rm frac}\approx
+\operatorname{var}(W)\propto V$ in the near-Gaussian (log-normal
+weight) regime, $\mathrm{ESS}_{\rm frac} \simeq e^{-\operatorname{var}
+W}$ up to $O(\kappa_3)$ corrections.
+(ii) At fixed protocol, the minimum of $\tfrac12\operatorname{var}(W)$
+over perfect transport is zero (Jarzynski--targeted/escorted
+limit~\cite{JarzynskiTargeted2002,VaikuntanathanJarzynski2008,
+Luescher2010}); for a residual per-degree-of-freedom mismatch of
+size $\epsilon$ (defined through the relative-entropy density per
+degree of freedom accumulated along the path), the leading
+contribution is quadratic,
+$\operatorname{var}(W) \approx 2\,\mathrm{KL}_{\rm path}
+\approx n_{\rm dof}\,V\,\bar\epsilon^{\,2}$, with
+$n_{\rm dof} = \dim\Mfld$ per site.
+Combining (i)+(ii): \emph{at matched per-dof transport quality and
+matched protocol},
+\begin{equation}
+  \frac{\operatorname{var}(W)\big|_{S^3}}
+       {\operatorname{var}(W)\big|_{S^1}}
+  \;\approx\; \frac{\dim S^3}{\dim S^1} \;=\; 3 ,
+  \qquad
+  V^*_{S^3} \approx \tfrac13 V^*_{S^1}
+  \ \Longrightarrow\
+  L^*_{S^3} \approx L^*_{S^1}/\sqrt3 ,
+  \label{eq:su2t-var-scaling}
+\end{equation}
+where $V^*$ denotes the volume at which the ESS fraction crosses a
+fixed threshold.  This sharpens, in the direction of \emph{worse},
+the manuscript's finding that the flow's advantage degrades with
+volume (the $L=128$ heavy-tail regime): on $S^3$ the same breakdown
+is expected at a linear size smaller by about $\sqrt3$, all else
+equal.  The same counting is consistent with the observed
+$n_{\rm step}\propto$ (degrees of freedom) scaling of NE-MCMC and
+SNFs in $\SU3$ lattice gauge theory~\cite{BulgarelliCelliniNada2025}.
+
+\emph{Conjectured (clearly beyond what is derived).}
+The matched-$\bar\epsilon$ assumption is nontrivial: whether a
+staple-radial layer trains to the same per-dof accuracy on $S^3$ as on
+$S^1$ is an empirical question (the target's local conditional on
+$S^3$ is a one-dimensional von Mises--Fisher-like density in
+$\theta$ with an entropic $\sin^2\theta$ factor, which the radial
+profile can represent exactly, so there is no obvious representational
+obstruction at the single-site level).  Physics differences cut both
+ways and are not quantified here: the XY runs anneal toward a BKT
+regime with quasi-long-range order and vortices, while the PCM is
+asymptotically free with $\xi(\beta)$ growing exponentially, so
+matched-$\Delta\beta$ protocols probe different path mismatches.  Any
+statement about the trained values of $\bar\epsilon$, about the
+constant $c$ in $\operatorname{var}(W) = cV$, or about heavy-tail
+(non-Gaussian) corrections on $S^3$ is conjecture until measured.
+
+\subsection{Relation to prior work}
+\label{app:su2t-prior}
+
+Flows on spheres and tori, including recursive/cylindrical and
+Moebius-type constructions and experiments with densities on
+$S^3\cong\SU2$, were built by Rezende
+et al.~\cite{Rezende2020ToriSpheres}; those flows use fixed poles and
+are not equivariant under the global symmetry.  The construction here
+is instead a \emph{radial (geodesic) flow around a field-dependent,
+equivariantly transforming pole}, the staple direction of
+Lemma~\ref{lem:su2t-polar}, with profile parameters conditioned only
+on invariants; Proposition~\ref{prop:su2t-general} shows this is the
+most general site-local equivariant choice given $(u_x,s_x)$.
+Gauge-equivariant flows use the analogous frozen-frame idea for
+plaquettes: Kanwar et al.~\cite{Kanwar2020Equivariant} in $\mathrm{U}(1)$,
+and Boyda et al.~\cite{Boyda2021SUN} for $\SU{N}$ via
+conjugation-equivariant spectral flows acting on plaquette
+eigenvalues.  The present map differs in both the group action (global
+$\SU2_L\times\SU2_R \cong \SO4$ up to $\mathbb{Z}_2$, versus local
+conjugation) and the flowed variable (the group element itself along
+staple geodesics, versus eigenvalues); for $\SU2$ the
+conjugation-invariant angle of Ref.~\cite{Boyda2021SUN} is the polar
+angle of $u$ around the identity, whereas here the polar angle is
+measured from the local staple.  Deterministic-plus-stochastic
+(SNF/NE-MCMC) sampling with equivariant layers between Monte Carlo
+updates is the architecture of
+Refs.~\cite{WuKohlerNoe2020SNF,Caselle2022NE}, realized in $\SU3$
+lattice gauge theory with stout-like gauge-equivariant layers by
+Bulgarelli, Cellini and Nada~\cite{BulgarelliCelliniNada2025}; the XY
+manuscript is the $\Or2$ spin-model member of that family, and this
+appendix supplies the $\SU2$/PCM member with an exactly diagonal
+Jacobian and a closed-form inverse.  Approximate trivializing flows on
+sphere targets have been constructed perturbatively for the 2D
+$\mathrm{O}(3)$ model~\cite{Chamness2024TrivializingO3}, following
+Luescher's trivializing-map program~\cite{Luescher2010}; the map here
+is learned and exactly invertible instead of perturbative.  Flow-based
+MCMC for scalar theories began with
+Ref.~\cite{Albergo2019FlowMCMC}; the monotone spline machinery is from
+Ref.~\cite{Durkan2019NSF}.  The staple polar decomposition and its
+role in exact $\SU2$ sampling go back to the heat-bath
+literature~\cite{Creutz1980,KennedyPendleton1985,CabibboMarinari1982},
+and the ``add-and-reproject'' special case \eqref{eq:su2t-stout} is
+the invertible, unit-determinant-free cousin of stout
+smearing~\cite{MorningstarPeardon2004}.  We are not aware of a
+published flow layer identical to
+\eqref{eq:su2t-map}--\eqref{eq:su2t-logdet} for the $\SU2$ PCM; the
+ingredients (radial sphere maps, staple frames, SNF embedding) all
+exist separately in the references above, and the contribution here is
+their combination with the exactness statements of
+Props.~\ref{prop:su2t-general}--\ref{prop:su2t-diffeo}.
+
+% ======================================================================
+% New references NOT already in main.tex's thebibliography.
+% (main.tex already defines: Wolff1989, Albergo2019FlowMCMC,
+%  Kanwar2020Equivariant, WuKohlerNoe2020SNF, Caselle2022NE,
+%  BulgarelliCelliniNada2025, Luescher2010, Jarzynski1997, Crooks1999,
+%  JarzynskiTargeted2002, VaikuntanathanJarzynski2008.)
+%
+% --- \bibitem form (drop into main.tex's thebibliography) ------------
+% \bibitem{Boyda2021SUN}
+% D. Boyda, G. Kanwar, S. Racani\`ere, D. J. Rezende, M. S. Albergo,
+% K. Cranmer, D. C. Hackett, and P. E. Shanahan, ``Sampling using
+% $SU(N)$ gauge equivariant flows,'' Phys. Rev. D \textbf{103}, 074504
+% (2021), arXiv:2008.05456.
+%
+% \bibitem{Rezende2020ToriSpheres}
+% D. J. Rezende, G. Papamakarios, S. Racani\`ere, M. S. Albergo,
+% G. Kanwar, P. E. Shanahan, and K. Cranmer, ``Normalizing flows on
+% tori and spheres,'' Proceedings of the 37th International Conference
+% on Machine Learning (ICML 2020), PMLR \textbf{119}, 8083 (2020),
+% arXiv:2002.02428.
+%
+% \bibitem{Durkan2019NSF}
+% C. Durkan, A. Bekasov, I. Murray, and G. Papamakarios, ``Neural
+% spline flows,'' Advances in Neural Information Processing Systems 32
+% (NeurIPS 2019), 7511 (2019), arXiv:1906.04032.
+%
+% \bibitem{CabibboMarinari1982}
+% N. Cabibbo and E. Marinari, ``A new method for updating SU(N)
+% matrices in computer simulations of gauge theories,'' Phys. Lett. B
+% \textbf{119}, 387 (1982).
+%
+% \bibitem{KennedyPendleton1985}
+% A. D. Kennedy and B. J. Pendleton, ``Improved heatbath method for
+% Monte Carlo calculations in lattice gauge theories,'' Phys. Lett. B
+% \textbf{156}, 393 (1985).
+%
+% \bibitem{Creutz1980}
+% M. Creutz, ``Monte Carlo study of quantized SU(2) gauge theory,''
+% Phys. Rev. D \textbf{21}, 2308 (1980).
+%
+% \bibitem{MorningstarPeardon2004}
+% C. Morningstar and M. Peardon, ``Analytic smearing of SU(3) link
+% variables in lattice QCD,'' Phys. Rev. D \textbf{69}, 054501 (2004),
+% arXiv:hep-lat/0311018.
+%
+% \bibitem{Chamness2024TrivializingO3}
+% C. Chamness, K. Orginos, and D. Kovner, ``Trivializing flow in 2D
+% O(3) sigma model,'' PoS \textbf{LATTICE2023}, 008 (2023),
+% arXiv:2401.06860.
+%
+% --- BibTeX form (for theory/su2_note.bib) ----------------------------
+% @article{Boyda2021SUN,
+%   author  = {Boyda, Denis and Kanwar, Gurtej and Racani{\`e}re,
+%              S{\'e}bastien and Rezende, Danilo Jimenez and Albergo,
+%              Michael S. and Cranmer, Kyle and Hackett, Daniel C. and
+%              Shanahan, Phiala E.},
+%   title   = {Sampling using {SU(N)} gauge equivariant flows},
+%   journal = {Phys. Rev. D},
+%   volume  = {103},
+%   pages   = {074504},
+%   year    = {2021},
+%   doi     = {10.1103/PhysRevD.103.074504},
+%   eprint  = {2008.05456},
+%   archivePrefix = {arXiv}
+% }
+% @inproceedings{Rezende2020ToriSpheres,
+%   author    = {Rezende, Danilo Jimenez and Papamakarios, George and
+%                Racani{\`e}re, S{\'e}bastien and Albergo, Michael S.
+%                and Kanwar, Gurtej and Shanahan, Phiala E. and
+%                Cranmer, Kyle},
+%   title     = {Normalizing flows on tori and spheres},
+%   booktitle = {Proceedings of the 37th International Conference on
+%                Machine Learning (ICML 2020)},
+%   series    = {Proceedings of Machine Learning Research},
+%   volume    = {119},
+%   pages     = {8083--8092},
+%   year      = {2020},
+%   eprint    = {2002.02428},
+%   archivePrefix = {arXiv}
+% }
+% @inproceedings{Durkan2019NSF,
+%   author    = {Durkan, Conor and Bekasov, Artur and Murray, Iain and
+%                Papamakarios, George},
+%   title     = {Neural spline flows},
+%   booktitle = {Advances in Neural Information Processing Systems 32
+%                (NeurIPS 2019)},
+%   pages     = {7511--7522},
+%   year      = {2019},
+%   eprint    = {1906.04032},
+%   archivePrefix = {arXiv}
+% }
+% @article{CabibboMarinari1982,
+%   author  = {Cabibbo, Nicola and Marinari, Enzo},
+%   title   = {A new method for updating {SU(N)} matrices in computer
+%              simulations of gauge theories},
+%   journal = {Phys. Lett. B},
+%   volume  = {119},
+%   pages   = {387--390},
+%   year    = {1982},
+%   doi     = {10.1016/0370-2693(82)90696-7}
+% }
+% @article{KennedyPendleton1985,
+%   author  = {Kennedy, A. D. and Pendleton, B. J.},
+%   title   = {Improved heatbath method for {Monte Carlo} calculations
+%              in lattice gauge theories},
+%   journal = {Phys. Lett. B},
+%   volume  = {156},
+%   pages   = {393--399},
+%   year    = {1985},
+%   doi     = {10.1016/0370-2693(85)91632-6}
+% }
+% @article{Creutz1980,
+%   author  = {Creutz, Michael},
+%   title   = {Monte {Carlo} study of quantized {SU(2)} gauge theory},
+%   journal = {Phys. Rev. D},
+%   volume  = {21},
+%   pages   = {2308--2315},
+%   year    = {1980},
+%   doi     = {10.1103/PhysRevD.21.2308}
+% }
+% @article{MorningstarPeardon2004,
+%   author  = {Morningstar, Colin and Peardon, Mike},
+%   title   = {Analytic smearing of {SU(3)} link variables in lattice
+%              {QCD}},
+%   journal = {Phys. Rev. D},
+%   volume  = {69},
+%   pages   = {054501},
+%   year    = {2004},
+%   doi     = {10.1103/PhysRevD.69.054501},
+%   eprint  = {hep-lat/0311018},
+%   archivePrefix = {arXiv}
+% }
+% @inproceedings{Chamness2024TrivializingO3,
+%   author    = {Chamness, C. and Orginos, K. and Kovner, D.},
+%   title     = {Trivializing flow in {2D} {O(3)} sigma model},
+%   booktitle = {Proceedings of Science (LATTICE2023)},
+%   pages     = {008},
+%   year      = {2023},
+%   eprint    = {2401.06860},
+%   archivePrefix = {arXiv}
+% }
+% ======================================================================

@@ -1,0 +1,23 @@
+% ======================================================================
+% appendixH_fill_smoketest.tex -- compile check for the staged material.
+% \inputs appendixH_pending_fill.tex (macro block + drafted paragraph) and
+% table_threeway.tex in a revtex4-2 context resembling main.tex, so that
+% syntax errors surface NOW and not while pasting into the manuscript.
+% Undefined-citation warnings are expected here (no bibliography attached);
+% anything printed as "!" (a hard error) is not.
+%   pdflatex -interaction=nonstopmode appendixH_fill_smoketest
+% Created 2026-08-13 (TeX integration round).  New file; edits nothing.
+% ======================================================================
+\documentclass[aps,prd,preprint,nofootinbib,floatfix]{revtex4-2}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\begin{document}
+\title{Smoke test: Appendix H fill material and three-way table}
+\maketitle
+
+\input{appendixH_pending_fill.tex}
+
+\input{table_threeway.tex}
+
+\end{document}

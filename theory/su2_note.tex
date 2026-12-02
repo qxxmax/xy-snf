@@ -1,0 +1,215 @@
+% ======================================================================
+% su2_note.tex -- standalone wrapper for the project's ARCHIVE NOTE.
+%
+% Contents (each \input file is owned by its agent and is NOT edited here):
+%   cluster_obstruction.tex  (A)  why Wolff exists for O(N) and SU(2) PCM
+%                                 and fails for SU(N>=3) and gauge fields
+%   transport_su2.tex        (C)  SU(2)-equivariant geodesic transport on S^3
+%   transport_sun.tex        (E)  transport on a general compact group
+%   gap_closure.tex          (H)  closure of the six round-2 theory gaps
+%
+% Compile (three passes from clean, bibtex after the first):
+%   pdflatex su2_note && bibtex su2_note && pdflatex su2_note && pdflatex su2_note
+%
+% Wrapper-side integration decisions (2026-08-13, TeX integration round).
+% None of these touch the \input files; everything is done from here.
+%
+%  1. ONECOLUMN (preprint) layout.  The twocolumn build had dozens of
+%     overfull hboxes, all from long displays in the agents' files, which
+%     may not be edited.  Archive notes are conventionally onecolumn;
+%     the preprint option removes the overfulls at the source.
+%
+%  2. \appendix before the inputs.  All four files introduce themselves
+%     as appendices, and lettered equations (A1), (B2), ... guarantee that
+%     the companion manuscript's plain equation numbers quoted through the
+%     fallback labels below -- (6), (7), (10), (12) -- can never collide
+%     with a local equation number.
+%
+%  3. BIBLIOGRAPHY: merged BibTeX database su2_note.bib (52+ entries; see
+%     that file's header for the merge and deduplication provenance).
+%     cluster_obstruction.tex carries an ACTIVE inline thebibliography
+%     (25 entries).  All 25 exist in su2_note.bib under identical keys, so
+%     typesetting the inline list as well would print a second reference
+%     list and write duplicate \bibcite entries to the .aux.  Since the
+%     file may not be edited, the wrapper temporarily \lets thebibliography
+%     to the DISCARDING `comment' environment of verbatim.sty for the
+%     duration of that single \input (see the marked block below), then
+%     the group closes and the real thebibliography (needed by the .bbl)
+%     is restored.  transport_su2.tex and gap_closure.tex keep their
+%     reference data in comments / behind \GCstandalone, so only agent A's
+%     file needs this treatment.
+%
+%  4. CROSS-DOCUMENT REFERENCES: transport_su2.tex refers eight times to
+%     objects of the companion manuscript (eq:angular-transport x1,
+%     eq:jacobian x4, eq:kernel-heat x1, eq:snf-work x1, app:map-proof x1).
+%     They are resolved by the \newlabel fallback block after
+%     \begin{document}, frozen from the companion's compiled .aux, and
+%     declared to the reader in an unnumbered footnote on page 1.
+% ======================================================================
+
+\documentclass[aps,prd,preprint,superscriptaddress,nofootinbib,floatfix,longbibliography]{revtex4-2}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{verbatim}% provides the discarding `comment' environment (item 3)
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+% The \input files each guard their own theorem environments so that they stay
+% independently compilable; define here only what is not already there.  All
+% four files share one theorem counter through these guards.
+\ifdefined\proposition\else\newtheorem{proposition}{Proposition}\fi
+\ifdefined\lemma\else\newtheorem{lemma}[proposition]{Lemma}\fi
+\ifdefined\corollary\else\newtheorem{corollary}[proposition]{Corollary}\fi
+\ifdefined\theorem\else\newtheorem{theorem}[proposition]{Theorem}\fi
+\theoremstyle{definition}
+\ifdefined\definition\else\newtheorem{definition}[proposition]{Definition}\fi
+\ifdefined\remark\else\newtheorem{remark}[proposition]{Remark}\fi
+
+% Wrapper-side typography: the input files may not be edited, so give the
+% paragraph builder slack against unbreakable inline math (this is what
+% removes the small text overfulls; oversized *displays* are listed in the
+% build report instead, since no wrapper-level dial can rebreak them), and
+% let amsmath break page-spanning multiline displays (removes the overfull
+% \vbox that a tall unbreakable align block produces at a page boundary).
+\emergencystretch=3em
+\allowdisplaybreaks
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Retr}{\operatorname{Re}\operatorname{Tr}}
+\newcommand{\su}[1]{\mathfrak{su}(#1)}
+\newcommand{\SU}[1]{\mathrm{SU}(#1)}
+\newcommand{\Or}[1]{\mathrm{O}(#1)}
+\newcommand{\SO}[1]{\mathrm{SO}(#1)}
+\newcommand{\Mfld}{\mathcal{M}}
+
+\begin{document}
+
+% ---- cross-document reference fallbacks (wrapper-owned; see header item 4).
+% Values frozen from the companion manuscript's compiled main.aux
+% (26-page build of 2026-08-13, portable package xy_snf_portable_20260811_v1):
+%   eq:angular-transport -> Eq. (6)    eq:jacobian -> Eq. (7)
+%   eq:kernel-heat       -> Eq. (10)   eq:snf-work -> Eq. (12)
+%   app:map-proof        -> Appendix B
+% The hyperlink anchor is Doc-Start (top of this note): the true targets are
+% external.  If the companion is ever recompiled and these numbers move,
+% update ONLY the five lines below.  (\@namedef writes the label records
+% directly; \newlabel itself is preamble-only and cannot be used here.)
+\makeatletter
+\@namedef{r@eq:angular-transport}{{6}{2}{}{Doc-Start}{}}
+\@namedef{r@eq:jacobian}{{7}{2}{}{Doc-Start}{}}
+\@namedef{r@eq:kernel-heat}{{10}{3}{}{Doc-Start}{}}
+\@namedef{r@eq:snf-work}{{12}{3}{}{Doc-Start}{}}
+\@namedef{r@app:map-proof}{{B}{13}{}{Doc-Start}{}}
+% Three further companion targets, needed once varw_criticality.tex was
+% attached; frozen from the same main.aux (27-page build of 2026-08-13,
+% after the varw/sector fold):
+%   eq:incremental-work -> Eq. (11)   eq:varw-exponents -> Eq. (15)
+%   sec:varw-scaling    -> Sec. V C
+\@namedef{r@eq:incremental-work}{{11}{3}{}{Doc-Start}{}}
+\@namedef{r@eq:varw-exponents}{{15}{8}{}{Doc-Start}{}}
+\@namedef{r@sec:varw-scaling}{{V\,C}{7}{}{Doc-Start}{}}
+\makeatother
+
+\title{Cluster algorithms and equivariant transport on group manifolds:\\
+notes supporting the XY stochastic-normalizing-flow study}
+
+\author{(working notes)}
+\affiliation{(internal)}
+\date{2026-08-13}
+
+\begin{abstract}
+Working notes collecting, in support of the XY stochastic-normalizing-flow
+manuscript: (i) a proof that a Wolff-type embedded-cluster update admits a
+Fortuin--Kasteleyn representation for a nonlinear sigma model precisely when
+the target manifold admits a codimension-one totally geodesic reflection
+hypersurface, so that it exists for $\Or{N}$ and for the $\SU2$ principal
+chiral model and fails for $\SU{N\ge3}$ and for gauge theories; (ii) the
+generalization of the manuscript's $\Or2$-equivariant deterministic transport
+to an $\SU2$-equivariant geodesic transport on $S^3$ with an analytic inverse
+and log-Jacobian; (iii) its extension to a general compact connected Lie
+group, including the exact determinant-phase resolution of the staple polar
+projection; and (iv) the closure of the six theory gaps left open after
+round two (general-$N$ branch minimality, degenerate strata, the $C^{1,1}$
+gate, Doeblin ergodicity, a self-contained $\mathbb{CP}^{N-1}$ proof, and the
+Hurwitz framing).
+\end{abstract}
+
+\maketitle
+
+% Unnumbered footnote declaring the cross-document reference convention
+% (wrapper-owned; see header item 4).  The \clearpage gives the note a
+% standalone title page, so the footnote insert stays on page 1 instead of
+% migrating into the dense appendix pages (where it produced an overfull
+% \vbox); an author \thanks was tried instead and revtex4-2 silently
+% dropped its text, so a real \footnotetext it is.
+{\let\thefootnote\relax\footnotetext{Cross-references to Eqs.~(6), (7),
+(10), (12) and to Appendix~B -- and only those -- point into the companion
+manuscript, ``$O(2)$-equivariant transport reduces nonequilibrium work
+fluctuations in the two-dimensional XY model'' (portable source package
+\texttt{xy\_snf\_portable\_20260811\_v1}); the numbers are frozen from that
+manuscript's build of 2026-08-13.  All lettered equation numbers, and all
+theorem/section references, are internal to this note.}}
+\clearpage
+
+\appendix
+
+% ---- (A) cluster obstruction; inline bibliography discarded (header item 3).
+\begingroup
+  \let\thebibliography\comment
+  \let\endthebibliography\endcomment
+  \IfFileExists{cluster_obstruction.tex}{\input{cluster_obstruction}}{%
+    \section{Cluster obstruction}\emph{Pending.}}
+\endgroup
+
+% ---- (B) SU(2) transport.
+\IfFileExists{transport_su2.tex}{\input{transport_su2}}{%
+  \section{SU(2)-equivariant transport}\emph{Pending.}}
+
+% ---- (C) general compact group transport.
+\IfFileExists{transport_sun.tex}{\input{transport_sun}}{%
+  \section{Transport on a general compact group}\emph{Pending.}}
+
+% ---- (D) gap closure (guards its own theorem environments; bibliography
+%          only in \GCstandalone mode, which the wrapper never defines).
+\IfFileExists{gap_closure.tex}{\input{gap_closure}}{%
+  \section{Gap closure}\emph{Pending.}}
+
+% ---- (E) origin of the super-extensive work variance (agent I).  The
+%          manuscript carries a condensed Sec. V D; the full derivation,
+%          including the provenance of every input number, lives here.
+\IfFileExists{varw_criticality.tex}{\input{varw_criticality}}{}
+
+% ---- (F) sector decomposition of the weight tail (agent J).  Note: this
+%          file's own \@namedef block freezes the companion's rare-weight
+%          subsection as {V\,D}; the fold of 2026-08-13 pushed it to V\,E,
+%          and it also freezes eq:population-identity as (5) where the
+%          companion has (4).  Both are the input file's to fix -- flagged
+%          in LOOP_LEDGER, not patched from the wrapper, since a wrapper-side
+%          \@namedef would be overridden by the file's own.
+%          Gated additionally on its two figures: agent J's analysis queue is
+%          still running and has not produced them, and a missing \includegraphics
+%          is a hard pdftex.def error.  The section attaches itself automatically
+%          once both PDFs land, with no further edit here.
+\IfFileExists{fig_sector_dependence.pdf}{%
+  \IfFileExists{fig_transport_crossing.pdf}{%
+    \IfFileExists{sector_tail.tex}{\input{sector_tail}}{}}{}}{}
+
+% ---- Wilson SU(2) center-orbit kernel and transported-involution gate.
+\IfFileExists{center_kernel.tex}{\input{center_kernel}}{}
+
+% ---- SU(3) Z3 center baseline and tree-transported finite-order embeddings.
+\IfFileExists{su3_tree_embedding.tex}{\input{su3_tree_embedding}}{}
+
+% ---- future numerics appendices land here when their tex exists.
+\IfFileExists{su2_numerics.tex}{\input{su2_numerics}}{}
+\IfFileExists{su3_numerics.tex}{\input{su3_numerics}}{}
+\IfFileExists{snf_sun_demo.tex}{\input{snf_sun_demo}}{}
+
+\bibliographystyle{apsrev4-2}
+\bibliography{su2_note}
+
+\end{document}

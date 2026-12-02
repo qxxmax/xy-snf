@@ -1,0 +1,144 @@
+% ======================================================================
+% appendixH_pending_fill.tex -- fill-in infrastructure for the two
+% \emph{[pending]} placeholders in Appendix H of main.tex
+% (C:\Users\mxq\Desktop\eft\output\transfer\xy_snf_portable_20260811_v1\
+%  main.tex, lines ~1548-1564 of the 2026-08-13 build; ledger row F10,
+%  fed by workstreams B (rows B8, B9) and D (rows D6-D8, D10)).
+%
+% This file is NOT \input by any build.  It is the staging ground so that
+% inserting the final numbers is one edited line per quantity plus one
+% copy-paste of the drafted paragraph.  main.tex itself is not edited by
+% this round.
+%
+% WORKFLOW WHEN THE NUMERICS LAND
+%   1. Edit the TODO macro lines below (one line per number).
+%   2. Copy the macro block into main.tex's preamble.
+%   3. Replace the passage in main.tex from "Two numerical certificates
+%      are in preparation..." through "...lengths \emph{[pending]}."
+%      (including the two PLACEHOLDER comment blocks) with the drafted
+%      paragraph below, choosing the hedged variant that matches what was
+%      actually measured (variants in comments).
+%   4. Add the EFGS1992 \bibitem (end of this file) to main.tex's
+%      thebibliography; keep the alphabetical-by-topic placement used
+%      there (next to the other sampler references is fine).
+%   5. Recompile main.tex three times; verify zero undefined citations.
+%
+% Encoding: pure ASCII.  Created 2026-08-13 (TeX integration round).
+% ======================================================================
+
+% ----------------------------------------------------------------------
+% Macro block.  Copy into main.tex's preamble.
+% ----------------------------------------------------------------------
+
+% ---- HARD-FILLED (measured; do not edit unless the runs are redone) --
+% Source: D:\thermohmcsnf2d\xy_snf\su2\out5\scan_summary.json (agent B).
+% Wolff z fit over five points (L,beta) = (32,1.62), (32,1.80), (64,2.00),
+% (64,2.10), (128,2.20): z = -0.0031548 +- 0.2774737, from
+% tau_int(chi) in sweep-equivalent units vs xi_2nd in [3.0692, 13.6206].
+% Literature set: 15 comparisons = 5 points x {chi, xi_2nd, E2} against
+% the EFGS reference values hard-coded in su2\run_su2_scan.py (their
+% Tables 5-6); worst pull is E2 at (L,beta)=(32,1.80): -2.254 sigma.
+\newcommand{\zWolffSUtwo}{-0.003\pm 0.277}   % SU(2) Wolff dynamic exponent
+\newcommand{\xiSUtwoMin}{3.07}               % smallest xi_2nd in the fit
+\newcommand{\xiSUtwoMax}{13.6}               % largest  xi_2nd in the fit
+\newcommand{\nEFGSCompare}{15}               % # equilibrium cross-checks
+\newcommand{\worstEFGSPull}{-2.25}           % worst pull among them, in sigma
+
+% ---- TODO: frustration-rate certificate (agent D, rows D6-D8) --------
+% One line each; keep error bars; do NOT round small fractions to zero.
+\newcommand{\frustFracSUtwoRefl}{\emph{[TODO-D6: exactly 0]}}      % positive control, must be exact zero
+\newcommand{\frustFracSUtwoWrongK}{\emph{[TODO-D7: nonzero]}}      % wrong-k SU(2) control, e.g. $0.31(1)$
+\newcommand{\frustFracSUthree}{\emph{[TODO-D8: fraction(err)]}}    % best SU(3) candidate, e.g. $0.083(4)$
+\newcommand{\betaFrustSUthree}{\emph{[TODO-D8: beta]}}             % coupling(s) at which it is quoted
+\newcommand{\frustFracSUthreeSub}{\emph{[TODO-D8: fraction(err)]}} % subgroup-embedding variant
+
+% ---- TODO: dynamic-exponent gap (agents B row B9 / D row D10) --------
+\newcommand{\zHBSUthree}{\emph{[TODO-D10: z(err)]}}     % SU(3) CM heat-bath z, e.g. $1.98\pm0.05$
+\newcommand{\zGapSUtwoSUthree}{\emph{[TODO-D10: gap]}}  % \zHBSUthree - \zWolffSUtwo with combined error
+% Context, NOT to be pasted (in-flight snapshots, 2026-08-13):
+%   * su3\out\zfit_hb_or.json currently fits z = 1.684 +- 0.026
+%     (chi2/dof = 6.84/3) -- but that series is heat bath PLUS one
+%     overrelaxation sweep (label "hb+or"), the scan is still running,
+%     and the pure heat-bath (n_or = 0) series has one point so far.
+%   * EFGS measured z_{int,M^2} = 2.0 +- 0.15 for the O(4) SINGLE-SITE
+%     heat bath (abstract of hep-lat/9112002, verified 2026-08-13):
+%     the natural prior for variant (a) below.
+
+% ----------------------------------------------------------------------
+% Drafted replacement paragraph (manuscript voice).  Replaces, in
+% main.tex, everything from "Two numerical certificates are in
+% preparation and will be reported here:" through "...at matched
+% correlation lengths \emph{[pending]}." including the two PLACEHOLDER
+% comments.
+% ----------------------------------------------------------------------
+
+Two numerical certificates make the classification directly measurable.
+(i)~The frustrated-plaquette fraction of the induced Ising couplings:
+for the true $SU(2)$ reflection the measured fraction is
+$\frustFracSUtwoRefl$, the exact zero demanded by the FK structure
+(positive control); a deliberately wrong-$k$ $SU(2)$ involution gives
+$\frustFracSUtwoWrongK$, and the best $SU(3)$ candidate involutions give
+$\frustFracSUthree$ at $\beta=\betaFrustSUthree$ (subgroup embedding:
+$\frustFracSUthreeSub$), so the obstruction is measured configuration by
+configuration.
+(ii)~The dynamic-exponent gap at matched second-moment correlation
+lengths $\xi_{\rm 2nd}$: $SU(2)$ Wolff sampling shows no critical
+slowing down, $z=\zWolffSUtwo$ from $\tau_{\rm int}(\chi)$ in
+sweep-equivalent units over
+$\xi_{\rm 2nd}\in[\xiSUtwoMin,\xiSUtwoMax]$ (five points up to $L=128$;
+the same runs reproduce the $O(4)$ reference data of Edwards, Ferreira,
+Goodman, and Sokal~\cite{EFGS1992} in \nEFGSCompare~equilibrium
+cross-checks with worst pull $\worstEFGSPull\sigma$), whereas the
+$SU(3)$ Cabibbo--Marinari heat bath gives $z=\zHBSUthree$, a gap of
+$\Delta z=\zGapSUtwoSUthree$.
+
+% ----------------------------------------------------------------------
+% Hedged variants.  Pick ONE per certificate when the numbers land and
+% splice it into the paragraph above.
+% ----------------------------------------------------------------------
+%
+% (i) variant (a) -- the SU(3) frustrated fraction is O(10%):
+%   "...and the best $SU(3)$ candidate involutions give
+%    $\frustFracSUthree$ at $\beta=\betaFrustSUthree$ (subgroup
+%    embedding: $\frustFracSUthreeSub$) -- an $\mathcal{O}(10\%)$ effect
+%    at the couplings studied, so frustration is generic on typical
+%    configurations..."
+%
+% (i) variant (b) -- the fraction is surprisingly small:
+%   "...and the best $SU(3)$ candidate involutions give
+%    $\frustFracSUthree$ at $\beta=\betaFrustSUthree$; the fraction is
+%    small yet resolved at high significance, and since FK positivity
+%    must hold for every configuration, a rare frustrated plaquette
+%    already forbids the representation -- the certificate quantifies
+%    the failure, it does not grade it..."
+%
+% (ii) variant (a) -- the SU(3) fit measures z and the gap is ~2:
+%   "...whereas the $SU(3)$ Cabibbo--Marinari heat bath gives
+%    $z=\zHBSUthree$, consistent with the local-update value
+%    $z\approx2$ known for the $O(4)$ single-site heat
+%    bath~\cite{EFGS1992}, a gap of $\Delta z=\zGapSUtwoSUthree$."
+%
+% (ii) variant (b) -- the SU(3) scan bounds z rather than measures it
+%     (short lever arm in xi_2nd, L <= 32 so far):
+%   "...whereas the $SU(3)$ Cabibbo--Marinari heat-bath scan, over its
+%    accessible window $\xi_{\rm 2nd}\lesssim7$, bounds the exponent
+%    from below, $z\ge\zHBSUthree$, already excluding Wolff-like
+%    dynamics; the gap is therefore bounded, $\Delta
+%    z\ge\zGapSUtwoSUthree$, pending larger lattices."
+%
+% ----------------------------------------------------------------------
+% Bibliography entry for the EFGS reference set.  Identification chain:
+% su2\pcm.py lines 25-30 and su2\run_su2_scan.py lines 53-61 name the
+% comparison set "EFGS" = Edwards, Ferreira, Goodman, Sokal, Nucl. Phys.
+% B380 (1992) 621 [hep-lat/9112002] (their Tables 5-6); record verified
+% against arXiv and the publisher DOI 10.1016/0550-3213(92)90262-A on
+% 2026-08-13.  \bibitem form for main.tex's inline thebibliography:
+%
+% \bibitem{EFGS1992}
+% R. G. Edwards, S. J. Ferreira, J. Goodman, and A. D. Sokal, ``Multi-grid
+% Monte Carlo (III). Two-dimensional O(4)-symmetric non-linear
+% $\sigma$-model,'' Nucl. Phys. B \textbf{380}, 621 (1992),
+% arXiv:hep-lat/9112002.
+%
+% BibTeX form (already present in theory/su2_note.bib as EFGS1992).
+% ======================================================================
