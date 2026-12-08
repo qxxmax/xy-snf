@@ -1,0 +1,64 @@
+\clearpage
+\appendix
+
+\section{Training diagnostics}\label{sec:training}
+Training diagnostics are collected in
+Figs.~\ref{fig:kerntrain}--\ref{fig:xy-train-trajectories}.
+Figure~\ref{fig:kerntrain} compares kernel strength and volume scaling through
+per-era ESS.
+Figure~\ref{fig:xy-ess-scaling} shows the late-volume ESS drop of the local
+kernel, with Wolff comparisons available through $L=64$;
+Fig.~\ref{fig:xy-train-trajectories} shows the corresponding work-variance and
+smearing-coupling traces.
+
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_kernel_training.pdf}
+  \caption{\label{fig:kerntrain}
+    SNF training curves at $L=16$, $\beta:0.85\to 1.25$, $n_{\rm step}=64$.
+    Faint dots are the per-batch ESS$_{\rm frac}$; solid lines are the
+    running best.  Single-cluster Wolff~\cite{Wolff1989} (red) gives the
+    highest ESS, followed by local Metropolis+overrelaxation (blue) and
+    weak local Metropolis without overrelaxation (green).  Stronger MC
+    kernels give smaller initial work variance and easier optimisation;
+    the cluster kernel gives the highest final ESS among the three.}
+\end{figure}
+
+\begin{figure}[!b]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_kernel_training_scaling.pdf}
+  \caption{\label{fig:kerntrain-scaling}
+    Training ESS$_{\rm frac}$ versus training era for two lattice sizes.
+    At fixed $n_{\rm step}=64$ the trained ESS drops from $0.35$ ($L=16$,
+    local kernel) to $0.09$ ($L=32$, local kernel), consistent with the
+    $n_{\rm step}\sim V$ scaling of non-equilibrium free-energy
+    estimators.  The Wolff kernel (red) keeps its advantage over the local
+    kernel at $L=16$ (best $0.43$ vs $0.35$).}
+\end{figure}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b112.pdf}\hfill
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b125.pdf}\hfill
+  \includegraphics[width=0.315\textwidth]{fig_xy_ess_b140.pdf}
+  \caption{\label{fig:xy-ess-scaling}
+    Inner-kernel effective sample fraction versus lattice size at
+    (left) $\beta_{\rm tar}=1.12$, (middle) $1.25$, and (right) $1.40$.
+    Circles denote the local Metropolis--overrelaxation kernel and squares the
+    Wolff single-cluster kernel.  Wolff comparisons are available through
+    $L=64$, while the local-kernel series also includes $L=128$.  The
+    strongest volume drop occurs in the local-kernel $L=128$ points.}
+\end{figure*}
+
+\begin{figure*}[tbp]
+  \centering
+  \includegraphics[width=0.46\textwidth]{fig_xy_train_varw.pdf}\hfill
+  \includegraphics[width=0.46\textwidth]{fig_xy_train_rho.pdf}
+  \caption{\label{fig:xy-train-trajectories}
+    SNF training trajectories for the $\beta_{\rm tar}=1.12$ cell.
+    Left: work variance $\mathrm{var}(W)$ versus training era, showing a rapid
+    early drop followed by volume-dependent plateaus, largest for $L=128$.
+    Right: nearest-neighbour smearing coupling $\rho_{\rm NN1}$ versus
+    training era; after the initial transient, the fitted coefficient remains
+    of order $10^{-4}$ and only weakly depends on $L$ in these runs.}
+\end{figure*}

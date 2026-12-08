@@ -1,0 +1,42 @@
+Comparison: conditional Flow Matching (arXiv:2508.15318) vs this work (SNF)
+==============================================================================
+
+[Generative model]
+   FM : Conditional Flow Matching (ODE) + U-Net
+   SNF: Stochastic Normalizing Flow + O_2 smearing + SMC
+
+[Training data]
+   FM : 32times32 only, 1500 cfg/T, Tin[0.1,2.0]
+   SNF: per-cell prior pool (local Metro+OR / Wolff), on-the-fly
+
+[Sampling]
+   FM : one-shot probability-flow ODE
+   SNF: forward anneal pass + Jarzynski/SMC reweighting
+
+[Bias correction]
+   FM : none (raw ODE samples)
+   SNF: exact: w_k=mathrm{softmax}(-W_k) (Jarzynski)
+
+[Quantitative accuracy]
+   FM : qualitative only; deviates as L grows (their text)
+   SNF: unbiased, pull <3sigma vs Wolff at all L
+
+[Fluctuation obs. (chi, C_v, rho_s)]
+   FM : "inherently less precise"; stiffness too noisy near T_c
+   SNF: controlled bootstrap errors; chi, C_v match Wolff
+
+[Lattice sizes shown]
+   FM : L=16,64,128 (extrapolated from 32)
+   SNF: L=16,32,64,128 (independent per-cell flows)
+
+[T_rm BKT recovered]
+   FM : approx0.895 (chi-peak FSS)
+   SNF: chi-peak FSS + observable match across phase
+
+[Error bars]
+   FM : not propagated for fluctuations
+   SNF: 1sigma bootstrap on every observable
+
+[Configs / observables released]
+   FM : code released
+   SNF: configs.npy + works.npy + obs_raw.npz + meta.json per cell

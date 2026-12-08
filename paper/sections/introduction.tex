@@ -1,0 +1,82 @@
+\section{Introduction}
+
+The two-dimensional XY model is a prototypical system exhibiting a
+Berezinskii--Kosterlitz--Thouless (BKT) transition
+\cite{Berezinskii1971,KosterlitzThouless1973}. Owing to the
+Mermin--Wagner theorem \cite{MerminWagner1966}, spontaneous breaking of the
+continuous $O(2)$ symmetry is forbidden in two dimensions, yet the system
+undergoes a topological phase transition driven by the unbinding of
+vortex--antivortex pairs. Its compact configuration space, critical
+long-range fluctuations, and topological defects make the XY model an ideal
+benchmark for learned samplers of lattice field theories. A successful
+algorithm should not only reproduce smooth thermodynamic observables, but
+also correctly capture fluctuation-sensitive quantities and defect
+statistics throughout the critical region.
+
+\begin{figure*}[t]
+  \includegraphics[width=\textwidth]{fig_vortex_gallery.pdf}
+  \caption{\label{fig:vortex}
+    Real configurations sampled from our trained $O(2)$-SNF (reweighted
+    draws, not a schematic) at $L=16$ across the five $\beta_{\rm tar}$
+    grid points used throughout this work. Arrows show the local spin
+    angle $\theta_x$ (colour-coded); filled circles mark vortices ($+1$,
+    red) and antivortices ($-1$, blue) located from the exact lattice
+    winding number. The number of vortex--antivortex pairs falls
+    monotonically from the disordered phase ($\beta=0.80$) to the
+    quasi-long-range-ordered phase ($\beta\ge1.25$), visualising the
+    vortex-unbinding mechanism that drives the BKT transition.}
+\end{figure*}
+
+Flow-based samplers have recently emerged as a promising approach for
+accelerating lattice Monte Carlo simulations. Since the target distribution
+is specified only through an unnormalised Boltzmann weight, normalizing
+flows can be trained without target configurations by minimizing the
+reverse Kullback--Leibler divergence, or equivalently the variational free
+energy. Combined with importance sampling or independent
+Metropolis--Hastings correction, such samplers remain asymptotically exact.
+In practice, however, reverse-KL optimisation is well known to favour
+mode-seeking solutions, which can reduce the overlap between the learned
+proposal and the target distribution. As the lattice volume increases, this
+overlap typically deteriorates further, leading to rapidly decreasing
+effective sample sizes and increasingly inefficient importance sampling.
+
+Stochastic normalizing flows (SNFs)
+\cite{WuKohlerNoe2020SNF,Caselle:2022,Caselle:2022Lattice}
+mitigate this overlap problem by interleaving invertible deterministic
+transports with stochastic sampling kernels along a non-equilibrium
+trajectory. As long as the forward and reverse path probabilities are
+properly accounted for, the accumulated work satisfies the
+Jarzynski--Crooks fluctuation relations
+\cite{Jarzynski1997,Crooks1999}, providing both exact importance weights
+for target expectation values and a variational objective for training.
+Moreover, the average dissipated work is equal to the
+Kullback--Leibler divergence between the forward path measure and the
+time-reversed reverse path measure. Training may therefore be interpreted
+as minimizing path-space irreversibility, while the final reweighting step
+guarantees asymptotically exact estimation even when the learned transport
+is imperfect.
+
+Alongside flow-based methods, diffusion-based samplers have recently been
+introduced for lattice field theories through their connection with
+stochastic quantization
+\cite{WangAartsZhou2024DiffusionSQ}. More recent approaches combine learned
+generative models with annealed Langevin dynamics or sequential importance
+sampling to improve overlap at larger lattice volumes. These developments
+demonstrate that combining learned transports with exact statistical
+corrections provides a promising direction for scalable lattice sampling.
+
+In this work we develop an analytic $O(2)$-equivariant stochastic
+normalizing flow for the two-dimensional XY model. Our deterministic
+transport consists of a checkerboard-masked angular smearing layer that
+preserves the full $O(2)$ symmetry by construction, possesses a diagonal
+analytic Jacobian and a closed-form inverse, and is interleaved with local
+Metropolis--overrelaxation updates to form a non-equilibrium sampling
+trajectory. We evaluate the method through the accumulated-work
+distribution and the end-to-end importance effective sample size, and
+validate reweighted estimates of the energy, magnetisation,
+susceptibility, specific heat and vortex density against independent Monte
+Carlo simulations up to lattice size $L=128$. The symmetry-preserving
+transport substantially reduces the work variance, improves sampling
+efficiency over conventional non-equilibrium Monte Carlo, and accurately
+reproduces the physical observables across the BKT crossover.
+

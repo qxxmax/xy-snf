@@ -1,0 +1,22 @@
+We study stochastic normalizing flows (SNF)
+for the two-dimensional XY
+model, using $O(2)$-equivariant multi-shell smearing layers as the
+deterministic transport and local Metropolis--overrelaxation updates as the
+stochastic kernel.  The importance-sampling estimates use single-shot
+Jarzynski reweighting of the accumulated work; sequential Monte Carlo
+resampling enters only in the phase-region span diagnostic.
+Single-cluster Wolff updates serve as the
+independent Monte Carlo reference.  Training was stable only when the smearing
+parameters were initialised away from saturation and the gradient was detached
+across the Monte Carlo kernel.  Using this setup we train one flow per cell of a
+$5\times3$ grid in the target coupling $\beta_{\rm tar}$ and the annealing
+window $\Delta\beta$, at lattice sizes $L=16,32,64,128$, and evaluate each
+on several hundred to a few thousand reweighted configurations.  The
+equivariant smearing reduces the
+work variance by factors of $1.8$ to $8.5$ and raises the effective sample
+size over plain non-equilibrium MCMC by factors ranging from unity, deep in
+the disordered phase at the largest volumes, to nearly $60$ where the bare
+estimator is weakest.  Reweighted estimates of the energy, magnetisation,
+susceptibility, specific heat and vortex density agree with independent
+Monte Carlo references across the evaluated grid, with the larger pulls
+concentrated at $L=128$ and in fluctuation-sensitive observables.

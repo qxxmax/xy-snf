@@ -1,0 +1,139 @@
+\section{\texorpdfstring{$O(2)$}{O(2)}-equivariant masked stout smearing}\label{sec:smearing}
+
+\subsection{Layer definition}
+Represent each spin by the phase $u_x=e^{i\theta_x}$ and split the lattice
+into two checkerboard sublattices.  A layer updates one sublattice while the
+other is held frozen; we combine the frozen neighbours over a set of shells
+$\{{\rm NN}_k\}$, each chosen so that every offset $(dr,dc)$ has $dr+dc$ odd
+and therefore lands on the frozen sublattice,
+\begin{equation}
+  Z_x = \sum_k \rho_k \sum_{y\in{\rm NN}_k(x)} e^{i\theta_y},
+  \qquad
+  \theta'_x=\arg\!\big(e^{i\theta_x}+Z_x\big).
+  \label{eq:smear}
+\end{equation}
+The deterministic layer is a masked stout-type smearing (equivalently
+$u'_x=(e^{i\theta_x}+Z_x)/|e^{i\theta_x}+Z_x|$): the update of $\theta_x$ uses
+its own value and the frozen field $Z_x$ only.  We use the shells ${\rm NN}_1$ and
+${\rm NN}_4$ (a multi-shell combination reaches beyond the nearest
+neighbours), each with its own coupling $\rho_k$, repeated over a few smearing
+sub-steps per layer.  Under a global rotation $\theta\to\theta+\varphi$ both
+$e^{i\theta_x}$ and $Z_x$ pick up $e^{i\varphi}$, so $\theta'_x\to\theta'_x+\varphi$;
+under reflection $\theta\to-\theta$ one has $Z_x\to Z_x^{*}$ and
+$\theta'_x\to-\theta'_x$.  The layer is thus equivariant under the full
+$O(2)$, not merely $SO(2)$.
+
+\subsection{Diagonal Jacobian and closed-form inverse}
+Because every updated site depends only on its own angle and on the frozen
+sublattice, the Jacobian restricted to the active sites is diagonal, and its
+determinant is an explicit product.  Writing $Z_x=R_x e^{i\alpha_x}$,
+\begin{equation}
+  \frac{\partial\theta'_x}{\partial\theta_x}
+  = \frac{1+R_x\cos(\theta_x-\alpha_x)}
+         {1+2R_x\cos(\theta_x-\alpha_x)+R_x^2},
+  \label{eq:jac}
+\end{equation}
+with $\log J=\sum_{x\,\in\,\rm active}\log(\partial\theta'_x/\partial\theta_x)$.
+The map is strictly invertible whenever $R_x<1$, since then
+$|e^{i\theta_x}+Z_x|\ge 1-R_x>0$; the inverse follows from the quadratic for
+$|e^{i\theta_x}+Z_x|$ and is available in closed form.  We enforce the bound
+by parameterising $\rho_k=\rho_k^{\max}\tanh(\text{raw}_k)$ with
+$\sum_k\rho_k^{\max}|{\rm NN}_k|=\rho_{\max}<1$, so that $R_x\le\rho_{\max}$
+over the whole batch.  Unlike a black-box network layer, the transport is
+therefore exactly invertible, has an analytic log-determinant entering
+Eq.~\eqref{eq:work}, and carries the model's $O(2)$ symmetry.
+
+\subsection{Training objective and detached MC kernel}\label{sec:train}
+The flow is trained by minimising the mean work $\langle W\rangle$, the
+reverse-KL/Jarzynski bound on $-\log(Z_{\beta_{\rm tar}}/Z_{\beta_0})$.  The
+Monte Carlo kernels use random accept/reject and overrelaxation moves whose
+gradients are ill-defined and, in practice, explode through the
+$O(n_{\rm step})$ stochastic steps.  We therefore treat each kernel as a pure
+sampler: the configuration is detached before the kernel runs, while the
+pre-kernel action is kept differentiable.  The smearing parameters then
+receive a well-behaved per-block signal --- each layer minimises the action
+at its intermediate coupling, corrected by its Jacobian, block by block ---
+and the gradient norm is finite (we additionally clip it).  In
+the present runs, stable training required initialising the couplings away
+from the $\tanh$ saturation ($\rho_k\sim10^{-3}$) and detaching the gradient
+across the kernel.
+
+\begin{figure*}[t]
+  \includegraphics{fig_span.pdf}
+  \caption{\label{fig:span}
+    Physical observables across the full BKT crossover obtained from a single
+    annealed \emph{local} sequential Monte Carlo (SMC) pass, for
+    $L=8,16,32,64,128$.  This is a target-family / phase-region diagnostic
+    (it checks that the sampled coupling range covers the expected physics);
+    it is \emph{not} an output of the trained $O(2)$ flow, whose algorithmic
+    gains are quantified by the work-variance and ESS grid below.  Lines and
+    shaded bands are the reweighted means $\pm1\sigma$.  Top row: energy density $E/V$,
+    magnetisation $\langle|m|\rangle$, vortex density $\rho_v$.  Bottom row:
+    susceptibility $\chi=\beta V(\langle m^2\rangle-\langle|m|\rangle^2)$,
+    specific heat $C_v$, and the SMC effective sample fraction.  The dotted
+    vertical line marks $\beta_{\rm BKT}\simeq1.12$~\cite{Hasenbusch2005XY,KomuraOkabe2012}.
+    The single pass shows
+    the BKT-driven growth of the $\chi$ peak with $L$ and the power-law
+    suppression of $\langle|m|\rangle\sim L^{-\eta/2}$ expected from the
+    Mermin--Wagner theorem~\cite{MerminWagner1966} (no true long-range order
+    in two dimensions);
+    the last panel shows the effective sample fraction staying between roughly
+    $0.5$ and $1$ over the entire range.}
+\end{figure*}
+
+\begin{figure}[t]
+  \includegraphics[width=\columnwidth]{fig_bkt_scaling.pdf}
+  \caption{\label{fig:bkt}
+    (a)~Peak susceptibility $\chi_{\rm peak}(L)$ from the SMC span data of
+    Fig.~\ref{fig:span}; the solid line is a weighted power-law fit, giving
+    $2-\eta=1.75$ and hence $\eta=0.250$, on top of the BKT prediction
+    $\eta=1/4$ (dashed reference)~\cite{Berezinskii1971,KosterlitzThouless1973}.
+    (b)~Pseudo-critical temperature $T^{*}(L)=1/\beta^{*}(L)$ at the
+    susceptibility maximum, plotted versus $1/(\ln L)^{2}$.  The linear
+    extrapolation $T^{*}(L)=T_{\rm BKT}+a/(\ln L)^{2}$ gives
+    $T_{\rm BKT}\approx0.84$; as is well known, the $\chi$-peak estimator
+    undershoots the established $T_{\rm BKT}=0.893$ (shown for reference)~\cite{Hasenbusch2005XY,KomuraOkabe2012}
+    because the omitted multiplicative logarithmic corrections curve the
+    data at the largest $L$.  The exponent $\eta$ is the more robust
+    BKT diagnostic here and is compatible with $1/4$.  We treat these as
+    finite-size BKT-region consistency checks from the local-SMC span, not as
+    a precision determination of $\beta_{\rm BKT}$.}
+\end{figure}
+
+\begin{figure*}[t]
+  \includegraphics{fig_crooks_evolution.pdf}
+  \caption{\label{fig:crooks}
+    Crooks reverse-overlap diagnostic $P_{F}(W)$ vs.\ $P_{R}(-W)$ for three
+    successive SNF training setups.  (a)~Smearing initialised at
+    $\rho=0.01$ with autograd through the Monte Carlo kernel: forward and
+    reverse work distributions are wholly disjoint, $|F-R|\approx 16$, and
+    the variance ratio $\sigma^{2}_{F}/\sigma^{2}_{R}\approx 1.6$ is
+    consistent with severe over-training.  (b)~Initialising at $\rho=10^{-3}$ and detaching
+    gradients across the MC kernel (local Metropolis+OR at $n_{\rm step}=64$,
+    $80$ training eras) reduces $|F-R|$ to $1.78$ with
+    $\sigma^{2}_{F}=2.49$, giving substantial forward--reverse overlap.
+    (c)~Same setup with Wolff single-cluster~\cite{Wolff1989} as the inner
+    MC kernel gives
+    the smallest variances ($\sigma^{2}_{F}=1.77$, $\sigma^{2}_{R}=1.25$)
+    and best reversibility among these tests, showing that cluster kernels can
+    be used when gradients are detached.}
+\end{figure*}
+
+\begin{figure*}[t]
+  \includegraphics{fig_physics_observables.pdf}
+  \caption{\label{fig:physics}
+    Reweighted physical observables (energy density $E/V$, magnetisation
+    $\langle|m|\rangle$, susceptibility $\chi$, specific heat $C_v$, vortex
+    density $\rho_v$) for the smallest-$\Delta\beta$ cell at each
+    $\beta_{\rm tar}$, plotted against the target coupling.  Solid lines are
+    the independent Monte Carlo reference (Wolff for $L\le32$, annealed local
+    Metropolis--overrelaxation for $L\ge64$); filled symbols are the trained
+    SNF ($n_{\rm step}=64$); open dotted symbols the non-equilibrium MCMC
+    baseline.  A larger black outline marks an SNF point whose pull against the
+    reference exceeds $3\sigma$.  Error bars are $1\sigma$ bootstrap over the
+    reweighted sample.  The
+    dotted vertical line marks the BKT coupling
+    $\beta_{\rm BKT}\simeq1.12$~\cite{Hasenbusch2005XY,KomuraOkabe2012}.
+    Tabulated values and pulls are in
+    Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128}.}
+\end{figure*}

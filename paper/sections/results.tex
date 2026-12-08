@@ -1,0 +1,147 @@
+\section{Results}\label{sec:results}
+
+\subsection{Work variance and ESS}
+We trained one flow for each combination of
+$\beta_{\rm tar}\in\{0.80,1.00,1.12,1.25,1.40\}$ and
+$\Delta\beta\in\{0.40,0.20,0.10\}$, at $L=16,32,64,128$, all with
+$n_{\rm step}=64$ and the same hyperparameters; not every combination was run
+at every size, leaving $25$ trained models.  All checkpoints, the raw grid
+output and the per-cell evaluation files are kept with the experiment outputs.
+Appendix Table~\ref{tab:perf} collects, for every cell, the trained effective sample
+fraction, the work variance, and the gain over plain non-equilibrium MCMC.
+
+The $O(2)$ smearing lowers $\mathrm{var}(W)$ in every cell, by between $1.8$
+and $8.5$ with a median of $3.4$.  The corresponding gain in effective sample
+size runs from unity --- at the disordered $L=64$, $\beta_{\rm tar}=1.00$ cell
+where the plain estimator already sits near its $1/N$ floor and there is
+little room for improvement --- up to $58\times$ at $L=32$, $\beta_{\rm tar}=1.00$,
+$\Delta\beta=0.20$, with a grid median of $6.6\times$.  The largest gains
+occur where the plain estimator is weakest, near the transition and on the
+broken side, where the plain estimator loses overlap.  The Crooks overlap of
+$P_F(W)$ and $P_R(-W)$ gives a separate reversibility check
+(Fig.~\ref{fig:crooks}): the non-saturated initialisation and the detached
+kernel bring $|F-R|$ from $\sim16$ down to below $2$.  The per-era
+training curves (Appendix~\ref{sec:training}, Fig.~\ref{fig:kerntrain}) show
+that the detached kernel optimises smoothly, and that a single-cluster Wolff
+inner kernel reaches a slightly higher trained ESS than the local kernel at
+$L=16$, showing that the stochastic inner kernel is part of the SNF path design.
+
+\subsection{Dependence on lattice size and annealing window}
+The trends are those expected of a non-equilibrium estimator.  Narrowing the
+annealing window helps: at fixed $L$ and $\beta_{\rm tar}$, going from
+$\Delta\beta=0.40$ to $0.10$ typically raises the effective sample size by an
+order of magnitude.  Increasing the volume lowers overlap: the work variance grows
+roughly in proportion to $V=L^2$, so at fixed
+$n_{\rm step}$ the effective sample size drops by a comparable factor, and the
+gain over the bare estimator declines towards unity at the largest volumes
+unless $n_{\rm step}$ is scaled with $V$
+(Appendix~\ref{sec:training}, Fig.~\ref{fig:kerntrain-scaling}).
+At $L=16$ the narrow-window cells reach $\mathrm{ESS}_{\rm frac}\simeq0.9$; at
+$L=128$ the best cell on the grid, $\beta_{\rm tar}=1.40$ with
+$\Delta\beta=0.10$, still sits at $\mathrm{ESS}_{\rm frac}\simeq0.33$.  A
+single SMC pass keeps the effective sample fraction between roughly $0.5$ and
+$1$ across the entire BKT crossover for $L=8$ to $128$
+(Fig.~\ref{fig:span}, last panel); from the susceptibility peaks of that pass
+the BKT exponent $\eta$ is compatible with the predicted value $1/4$
+(Fig.~\ref{fig:bkt}).  We stress that these are two distinct effective
+sample sizes: Fig.~\ref{fig:span} reports the \emph{post-resampling} SMC
+particle diversity at each step along the annealing span (resampling resets
+the incremental weights whenever it triggers, so this stays of order one),
+whereas the per-cell values in Table~\ref{tab:perf} and the discussion above
+are the \emph{end-to-end} one-shot importance ESS of the full accumulated work
+$W$ with no intermediate resampling.  The latter is the stricter measure and
+is the one used for all gain and observable estimates.
+
+\subsection{Physical observables}
+We follow the standard intensive conventions: the magnetisation is the
+per-site magnitude of the vector sum and the susceptibility carries the
+explicit volume factor,
+\begin{equation}
+  m = \frac{1}{V}\Big|\sum_x (\cos\theta_x,\sin\theta_x)\Big|,
+  \qquad
+  \chi = \beta V\big(\langle m^2\rangle - \langle |m|\rangle^2\big),
+  \label{eq:obs}
+\end{equation}
+so that near the BKT regime $m$ decreases with $L$ as $m\sim L^{-\eta/2}$
+(Mermin--Wagner: no true long-range order in two dimensions), while $\chi$
+grows with $L$ towards the transition.  Figure~\ref{fig:span} already shows both behaviours across the
+crossover from the single SMC pass; Fig.~\ref{fig:physics} and
+Tables~\ref{tab:physics-L16}--\ref{tab:physics-L128} compare the reweighted energy density,
+magnetisation, susceptibility, specific heat and vortex density,
+cell by cell, with an independent Monte Carlo reference.  For $L\le32$ the
+reference is a single-cluster Wolff chain.  For the large-volume reference
+($L=64,128$) the energy and magnetisation use an annealed local
+Metropolis--overrelaxation chain of $8192$ configurations; for the
+fluctuation-sensitive susceptibility $\chi$, where a single-temperature local
+chain over-estimates the variance at large volume, we instead quote the
+independent parallel-tempered GPU code of
+Ref.~\cite{ToelUlThermalMCGPU} (the ``their MC'' column of
+Table~\ref{tab:threeway}).  Errors on the SNF and non-equilibrium MCMC
+estimates are $1\sigma$ bootstrap over the reweighted sample.
+
+Across all $25$ cells the pull
+$|X_{\rm SNF}-X_{\rm ref}|/\sqrt{\sigma^2_{\rm SNF}+\sigma^2_{\rm ref}}$ has a
+median of $0.7$, and $96\%$ of the five-observable values lie within
+$3\sigma$ on the evaluated grid; this within-$3\sigma$ agreement is a property
+of the well-overlapped cells, with the residual outliers confined to the
+low-ESS, fluctuation-sensitive regime at $L=128$.  Keeping only cells with
+$\mathrm{ESS}_{\rm frac}\ge0.05$ raises
+this to $97\%$ within $3\sigma$ and $91\%$ within $2\sigma$.  The larger pulls
+are concentrated at $L=128$: most occur in very low-ESS cells, and the
+smallest-window $\beta_{\rm tar}=1.25$ cell also shows a visible discrepancy in
+the fluctuation-sensitive susceptibility.  These flagged points are marked in
+Fig.~\ref{fig:physics}; away from them, the SNF estimates track the reference
+within the measured uncertainties.
+
+\subsection{Validation at high effective sample size}\label{sec:validation}
+A useful diagnostic is to take, at each lattice size, the cell where the
+trained O$_2$ flow has the highest effective sample size and compare all five
+observables with the GPU Monte Carlo reference.  Table~\ref{tab:validation}
+shows that at $L=16$ and $32$ the flow reaches
+$\mathrm{ESS}_{\rm frac}\simeq0.89$ and all five observables sit within
+$1$--$2.4\sigma$ of the reference; at $L=64$ ($\mathrm{ESS}_{\rm frac}=0.64$)
+and $L=128$ ($\mathrm{ESS}_{\rm frac}=0.33$) every observable is still within
+$3\sigma$.  Once the flow is trained well enough to keep the effective sample
+size high, the reweighted O$_2$ SNF reproduces the energy, magnetisation,
+susceptibility, specific heat and vortex density of the direct Monte Carlo
+simulation to within their statistical errors.
+
+\begin{table*}[t]
+  \caption{\label{tab:validation}
+    Highest-ESS O$_2$-SNF cell at each $L$: all five observables (SNF
+    reweighted vs.\ GPU Monte Carlo reference, $1\sigma$ bootstrap errors on
+    the last digits) together with the pull in units of $\sigma$.}
+  \input{tables/table_validation.tex}
+\end{table*}
+
+\subsection{Independent GPU Monte Carlo cross-check}\label{sec:gpu-mc}
+As an external check, we ran the independent, publicly available GPU
+checkerboard-Metropolis sampler with parallel tempering of
+Ref.~\cite{ToelUlThermalMCGPU} at the same $(L,T)$ points and compared all
+five observables three ways: the GPU MC, our MC, and our reweighted O$_2$ SNF.
+At the highest-ESS
+cell for each
+$L$ the three agree to within a few percent
+(Table~\ref{tab:threeway}); the first-moment
+quantities $E/V$ and $\langle|m|\rangle$ match to better than $1\%$ at all
+sizes.  Reaching this agreement at $L=64,128$ required giving the
+checkerboard-Metropolis sampler its full $\sim\!15L^2$ thermalisation budget:
+with a shorter cold-start budget its low-temperature configurations
+under-sample the ordered regime, which inflates $\chi$ and depresses
+$\langle|m|\rangle$ -- the same equilibration difficulty at large volume that
+motivates the present approach.  At $L=128$ this is decisive for the
+fluctuation-sensitive $\chi$: the reweighted SNF agrees with the
+parallel-tempered independent code ($\chi=20.4$ vs $20.0$), whereas our own
+single-temperature local Metropolis--overrelaxation chain overestimates it
+($\chi=33.3$).  The independent sampler therefore confirms that the SNF, not
+the local chain, gives the reliable $\chi$ at this volume; accordingly we
+quote the third-party code as the large-volume $\chi$ reference.
+
+\begin{table*}[t]
+  \caption{\label{tab:threeway}
+    Three-way comparison at the highest-ESS cell per $L$: the GPU
+    checkerboard-Metropolis reference of Ref.~\cite{ToelUlThermalMCGPU}
+    (``their MC''), our Monte Carlo reference, and our
+    reweighted O$_2$ SNF.}
+  \input{tables/table_threeway.tex}
+\end{table*}

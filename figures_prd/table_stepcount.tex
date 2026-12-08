@@ -1,0 +1,16 @@
+\begin{tabular}{lcc}
+\hline\hline
+quantity (hardware-independent) & NE-MCMC & SNF \\
+\hline
+\multicolumn{3}{l}{\emph{Training (per grid cell)}}\\
+\quad optimizer (gradient) steps & --- & 150 \\
+\quad batch size & --- & 96 \\
+\quad MC-kernel updates (detached) & --- & $9.2\times10^{5}$ \\
+\hline
+\multicolumn{3}{l}{\emph{Sampling (per generated configuration)}}\\
+\quad annealing steps $n_{\rm step}$ & 64 & 64 \\
+\quad MC-kernel (NED) updates & 64 & 64 \\
+\quad full lattice sweeps ($1{+}n_{\rm or}$ each) & 192 & 192 \\
+\quad deterministic O(2) smearing layers & 0 & 128 \\
+\hline\hline
+\end{tabular}

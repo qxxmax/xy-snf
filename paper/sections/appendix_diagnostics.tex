@@ -1,0 +1,268 @@
+\clearpage
+\onecolumngrid
+\section{SNF versus local-MC diagnostics}\label{sec:diagnostics}
+This appendix collects the autocorrelation, cost, and error diagnostics that
+compare the reweighted SNF estimator against the non-equilibrium MCMC (NE)
+baseline and a genuine continuous local Monte Carlo chain, following the
+methodology established for flow-based samplers in
+Refs.~\cite{Albergo2019FlowMCMC,Kanwar2020Equivariant,Caselle:2022}.
+
+\subsection{Execution counts (hardware-independent cost)}
+Wall-clock timing on a shared GPU is contention-dependent and is therefore not a
+reliable cost measure here; we instead report hardware-independent execution
+counts (Table~\ref{tab:stepcount}).  Crucially, SNF sampling uses the
+\emph{same} number of stochastic Monte Carlo sweeps per configuration as the NE
+baseline ($n_{\rm step}=64$ NED kernel updates, each $1+n_{\rm or}=3$
+checkerboard sweeps, i.e.\ $192$ lattice sweeps per configuration); the only
+sampling-time overhead of the SNF is the $n_{\rm step}\times2=128$ deterministic,
+fully parallel O(2) smearing layers, plus a one-time training cost of
+$N_{\rm era}\times N_{\rm epoch}=150$ gradient steps per cell.  The efficiency
+gain therefore originates entirely from the larger effective sample size at equal
+Monte Carlo sweep count, not from cheaper updates.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:stepcount}
+    Hardware-independent execution counts for the NE baseline and the SNF at the
+    production settings ($n_{\rm step}=64$, $n_{\rm or}=2$, smearing steps $=2$,
+    batch $=96$, $N_{\rm era}\times N_{\rm epoch}=150$).  The counts are identical
+    across $L$; only the lattice volume differs.}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{tables/table_stepcount.tex}
+\end{table}
+
+\subsection{Integrated autocorrelation time and critical slowing down}
+To probe critical slowing down we run genuine \emph{continuous} Markov chains
+(state $t{+}1$ depends on state $t$) and estimate the integrated autocorrelation
+time $\tau_{\rm int}$ with the Wolff $\Gamma$-method~\cite{Wolff2004Gamma}, using
+$N_{\rm chains}=64$ parallel chains as independent replica.  The local-MC chain is
+checkerboard Metropolis$+$overrelaxation; the SNF is recast as an independence
+Metropolis (IMH) sampler whose proposals are drawn from the trained flow and
+accepted with probability $\min\{1,e^{-(W'-W)}\}$, so that the only residual
+autocorrelation arises from
+rejections~\cite{Albergo2019FlowMCMC,Kanwar2020Equivariant}.
+
+The autocorrelation functions $\rho_{|m|}(t)$ themselves (Fig.~\ref{fig:rhot})
+make the critical slowing down directly visible: the local-MC $\rho$ decays ever
+more slowly as $L$ grows ($\rho<0.1$ at lag $6,7,20,53$ for $L=16,32,64,128$),
+whereas the SNF-IMH $\rho$ decays fast with a much weaker $L$-dependence.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_autocorr_rho.pdf}
+  \caption{\label{fig:rhot}
+    Normalized autocorrelation function $\rho_{|m|}(t)$ versus Monte Carlo step
+    (lag $t$) from the continuous chains at $\beta=1.12$.  (a)~local MC: $\rho$
+    decays progressively slower as $L$ grows (critical slowing down).  (b)~SNF-IMH:
+    $\rho$ decays fast with a much weaker $L$-dependence (same axes as (a)).}
+\end{figure}
+
+Figure~\ref{fig:tauint}(a) and Table~\ref{tab:tauint} show that for $L\le64$ the
+local-MC $\tau_{\rm int}$ of the fluctuation-sensitive observables $|m|$ and
+$\chi$ grows as a power of $L$ (critical slowing down), whereas the SNF-IMH
+$\tau_{\rm int}$ stays close to the independent-sampler limit $1/2$, with
+acceptances $0.84$, $0.68$, $0.32$ at $L=16,32,64$.  At $L=128$ near the BKT
+point the IMH acceptance collapses to $3\%$ [Fig.~\ref{fig:tauint}(b)] because the
+work distribution develops heavy tails ($\mathrm{var}(W)\!\sim\!1$), so the
+IMH $\tau_{\rm int}$ becomes unreliable (daggered entries).  This is a known
+limitation of independence Metropolis, \emph{not} of reweighting: the one-shot
+Jarzynski reweighting estimator remains unbiased at $L=128$ --- the physical
+observables from the SNF-IMH chain still agree with the continuous local-MC chain
+(the $E/V$ and $\chi$ pulls are $<1\sigma$ and the $|m|$ deviation is $0.8\%$) ---
+so we quote the reweighting estimator there.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_tau_int.pdf}
+  \caption{\label{fig:tauint}
+    (a)~Integrated autocorrelation time $\tau_{\rm int}$ versus $L$ for $|m|$,
+    $\chi$ and $E$, from continuous local-MC chains (filled) and SNF
+    independence-Metropolis chains (open), restricted to $L\le64$ where the IMH
+    is valid; the dotted line is the local $|m|$ power-law fit, signalling
+    critical slowing down, and the grey line marks the IID limit $1/2$.
+    (b)~SNF-IMH acceptance versus $L$; at $L=128$ it collapses to $3\%$ (red
+    band), where the reweighting estimator is used instead.}
+\end{figure}
+
+\begin{table}[!htbp]
+  \caption{\label{tab:tauint}
+    Integrated autocorrelation time $\tau_{\rm int}$ (Wolff $\Gamma$-method,
+    $64$ parallel continuous chains $\times\,3000$ saved sweeps) for the local-MC
+    chain and the SNF-IMH chain, with the SNF-IMH acceptance, at $\beta=1.12$.
+    Daggered ($\dagger$) $L=128$ entries are unreliable because the IMH
+    acceptance has collapsed; the reweighting estimator is used there instead.}
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \input{tables/table_tau_int.tex}
+\end{table}
+
+\subsection{Observable errors, cost-normalized efficiency, and BKT scaling}
+Figures~\ref{fig:diagerr}--\ref{fig:diagbkt} collect the remaining diagnostics,
+all built from the reweighting estimator.  Figure~\ref{fig:diagerr} shows the
+reweighted observable errors $\sigma_O$ and the error ratio
+$R_O=\sigma_O^{\rm SNF}/\sigma_O^{\rm NE}$ versus $L$, together with the
+cost-normalized efficiency $(C\sigma^2)_{\rm SNF}/(C\sigma^2)_{\rm NE}$ and the
+block-jackknife error plateau.  Figure~\ref{fig:diagspan} overlays the local-SMC
+observable span across $\beta$ with the independent third-party Monte Carlo
+reference~\cite{ToelUlThermalMCGPU}, and Fig.~\ref{fig:diagbkt} gives the BKT
+susceptibility-peak scaling $\chi_{\rm peak}\sim L^{2-\eta}$, yielding
+$\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), consistent with the fixed-$\beta$
+determination and the BKT value $1/4$ (a fine $\beta$ grid with high statistics
+is essential: coarse, low-statistics spans underestimate $\chi_{\rm peak}$ at
+large $L$ and bias $\eta$ high).  Table~\ref{tab:diagerr} lists the
+best-cell reweighted observables with their $1\sigma$ bootstrap errors.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:diagerr}
+    Best-cell (highest $\mathrm{ESS}_{\rm frac}$) reweighted SNF observables per
+    $L$, with $1\sigma$ bootstrap errors on the last digit(s) in parentheses, and
+    the work variance $\mathrm{var}(W)$.}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \input{tables/table_diag_errors.tex}
+\end{table}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.6\textwidth]{fig_app_obs_errors_RO.pdf}\\[4pt]
+  \includegraphics[width=0.40\textwidth]{fig_app_cost_efficiency.pdf}\hfill
+  \includegraphics[width=0.40\textwidth]{fig_app_block_plateau.pdf}
+  \caption{\label{fig:diagerr}
+    Top: reweighted observable bootstrap errors $\sigma_O$ versus $L$ (solid SNF,
+    dashed NE) and the error ratio $R_O=\sigma_O^{\rm SNF}/\sigma_O^{\rm NE}$
+    ($R_O<1$ means the SNF has the smaller error).  Bottom left: cost-normalized
+    efficiency $(C\sigma^2)_{\rm SNF}/(C\sigma^2)_{\rm NE}$ ($<1$ means the SNF is
+    cheaper per unit variance).  Bottom right: block-jackknife error of $|m|$
+    versus the number of blocks, showing the plateau used for the quoted errors.}
+\end{figure*}
+
+The convergence of the reweighted estimate with the number of generated
+configurations $N$ is shown in Fig.~\ref{fig:conv}: at $L=64$ the SNF central
+value stabilises with far fewer samples and a $\sim6\times$ smaller error bar
+than the NE baseline, whose low ESS produces large fluctuations in the running
+estimate.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_convergence.pdf}
+  \caption{\label{fig:conv}
+    Reweighted estimate (central value with $1\sigma$ band) versus the number of
+    generated configurations $N$ at $L=64$, $\beta=1.12$: (a)~$\chi$,
+    (b)~$\langle|m|\rangle$.  The SNF (blue) converges and shrinks its error bar
+    far faster than the NE baseline (orange), whose low ESS causes large
+    fluctuations and a $\sim6\times$ larger final error.}
+\end{figure}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig_app_span_observables.pdf}
+  \caption{\label{fig:diagspan}
+    Local-SMC observable span across $\beta$ (lines) compared with the
+    independent third-party GPU Monte Carlo reference~\cite{ToelUlThermalMCGPU}
+    (open circles) at each $L$; the last panel shows the per-pass SMC effective
+    sample fraction, which stays of order unity across the BKT crossover.}
+\end{figure*}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\columnwidth]{fig_app_bkt_scaling.pdf}
+  \caption{\label{fig:diagbkt}
+    (a)~Susceptibility-peak scaling $\chi_{\rm peak}(L)\sim L^{2-\eta}$ from
+    high-statistics local-SMC spans at $L=16,32,64,128$, giving slope
+    $2-\eta=1.77$ and hence $\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), compatible
+    with the BKT value $1/4$ ($L^{7/4}$, dashed).
+    (b)~Pseudo-critical temperature $T^{*}(L)$ versus $1/(\ln L)^2$; the
+    $\chi$-peak extrapolation ($L\leq64$) gives $T_{\rm BKT}\approx0.90$,
+    consistent with the helicity value $0.885$ and the literature $0.8935$.}
+\end{figure}
+
+\subsection{Precise BKT exponent: high-statistics SNF vs NE-MCMC}
+\label{sec:precise-eta}
+To test how precisely the BKT exponent $\eta$ can be extracted, and to contrast
+the SNF and NE-MCMC estimators at a fixed configuration budget, we generate
+$N=10^5$ configurations per lattice with each sampler at the fixed coupling
+$\beta=1.12\simeq\beta_{\rm BKT}$ (where every $L$ has a trained flow), save all
+configurations, and fit the finite-size scaling $\chi\sim L^{2-\eta}$ and
+$\langle|m|\rangle\sim L^{-\eta/2}$ (Fig.~\ref{fig:eta}, Table~\ref{tab:eta}).
+
+The reweighting effective sample size of the NE baseline collapses with volume
+($\mathrm{ESS}_{\rm frac}=0.77,\,0.30,\,4\times10^{-3},\,\lesssim10^{-3}$ at
+$L=16,32,64,128$), so that at $L=128$ its susceptibility error ($\pm67\%$) exceeds
+the signal; the SNF retains a usable ESS ($0.93,\,0.73,\,0.21,\,3\times10^{-3}$)
+and a $5\%$ determination of $\chi$ at $L=128$ [Fig.~\ref{fig:eta}(c)].  This is
+the cleanest demonstration that, at fixed configuration budget, the SNF stays
+usable in the large-volume critical regime where the local NE baseline fails.
+
+For the exponent itself, a pure power law describes $\langle|m|\rangle(L)$ well
+($\chi^2/\mathrm{dof}=0.9$, $\eta=0.232$) but fails for $\chi(L)$
+($\chi^2/\mathrm{dof}=6.8$), reflecting the multiplicative BKT logarithmic
+corrections, which are strongest in $\chi$.  Including a log correction
+$\langle|m|\rangle\sim L^{-\eta/2}(\ln L)^{c}$ gives $\eta=0.236(10)$ from the SNF
+$\langle|m|\rangle$ data, and fixing $\eta=1/4$ yields $\chi^2/\mathrm{dof}=1.67$:
+the data are fully compatible with the BKT value $\eta=1/4$.  We stress that the
+sub-percent statistical errors do not capture the dominant systematics (log
+corrections, the precise location of $\beta_{\rm BKT}$, and only four volumes);
+the $\chi$ channel in particular is too degenerate at four volumes to fix $\eta$
+on its own.  We therefore quote $\eta$ as compatible with $1/4$ rather than as a
+precision determination, whereas the ESS contrast is free of these systematics.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:eta}
+    High-statistics ($N=10^5$) reweighted susceptibility $\chi$, magnetization
+    $\langle|m|\rangle$ and reweighting ESS fraction at $\beta=1.12$ for the SNF
+    and the NE-MCMC baseline; $1\sigma$ block-bootstrap errors on the last
+    digit(s) in parentheses.}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/table_eta.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.99\textwidth]{fig_app_eta_precise.pdf}
+  \caption{\label{fig:eta}
+    High-statistics finite-size scaling at $\beta=1.12$ ($N=10^5$ per point).
+    (a)~$\chi(L)$: a pure power law is unreliable ($\chi^2/\mathrm{dof}=6.8$)
+    because of BKT log corrections.  (b)~$\langle|m|\rangle(L)$ with a
+    log-corrected fit giving $\eta=0.236(10)$; fixing $\eta=1/4$ (dashed) gives
+    $\chi^2/\mathrm{dof}=1.67$, compatible with BKT.  (c)~reweighting ESS versus
+    $L$: the NE baseline collapses ($\lesssim10^{-3}$ at $L=128$) while the SNF
+    stays usable.}
+\end{figure}
+
+\subsection{Helicity modulus and the BKT universal jump}
+\label{sec:helicity}
+The most robust BKT diagnostic is the helicity modulus (spin stiffness)
+$\Upsilon$, which at the transition obeys the Kosterlitz--Nelson universal jump
+$\Upsilon(T_{\rm BKT}^-)=2T_{\rm BKT}/\pi$.  We evaluate $\Upsilon(L)$ on the same
+$N=10^5$ reweighted SNF configurations at $\beta=1.12$ (Table~\ref{tab:helicity},
+Fig.~\ref{fig:helicity}).  $\Upsilon(L)$ decreases monotonically towards the
+universal value $2T/\pi=0.568$, and a Weber--Minnhagen logarithmic fit
+$\Upsilon(L)=\frac{2T_{\rm BKT}}{\pi}\big(1+\frac{1}{2(\ln L+C)}\big)$ gives
+$T_{\rm BKT}=0.885(2)$ ($\chi^2/\mathrm{dof}=0.6$), within $1\%$ of the
+high-precision Monte Carlo value $T_{\rm BKT}=0.8935$~\cite{Hasenbusch2005XY}.  A
+high-statistics susceptibility-peak scaling on independent local-SMC spans gives a
+consistent exponent $\eta=0.232$ ($\chi^2/\mathrm{dof}=0.3$), matching the
+fixed-$\beta$ determination of Sec.~\ref{sec:precise-eta}.  As for every other
+observable, the SNF helicity is clean up to $L=128$, whereas the NE baseline
+collapses there.
+
+\begin{table}[!htbp]
+  \caption{\label{tab:helicity}
+    Reweighted helicity modulus $\Upsilon(L)$ at $\beta=1.12$ for the SNF and the
+    NE baseline ($1\sigma$ jackknife errors on the last digit(s)).  The NE value
+    at $L=128$ is unreliable (ESS collapse).}
+  \small
+  \input{tables/table_helicity.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{fig_app_helicity.pdf}
+  \caption{\label{fig:helicity}
+    Helicity modulus $\Upsilon(L)$ at $\beta=1.12$ (SNF open circles, NE squares).
+    $\Upsilon$ approaches the Kosterlitz--Nelson universal value $2T/\pi=0.568$
+    (dashed) from above; the Weber--Minnhagen logarithmic fit (solid) gives
+    $T_{\rm BKT}=0.885(2)$, consistent with the literature value.  The NE point at
+    $L=128$ has collapsed (ESS$\,\approx\,$0).}
+\end{figure}
