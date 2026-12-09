@@ -1,7 +1,7 @@
 """
 Prior distribution for the XY SNF.
 
-Mirrors snf_su3/snf_code/distributions.py (PriorSUN), but the equilibrium base
+The equilibrium base
 distribution q0 at beta0 is sampled with the Wolff cluster algorithm, which has
 no critical slowing down for the XY model. This removes autocorrelation bias on
 the prior side of the non-equilibrium evolution.

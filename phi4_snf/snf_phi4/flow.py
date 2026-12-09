@@ -1,4 +1,4 @@
-"""SNF flow for phi^4.  Mirrors xy_snf/snf_xy/flow.py but with kappa as the
+"""SNF flow for phi^4 with kappa as the
 coupling to anneal (instead of beta).
 """
 import torch

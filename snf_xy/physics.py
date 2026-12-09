@@ -1,7 +1,7 @@
 """
 2D XY model: action and observables.
 
-Mirrors the role of snf_su3/snf_code/distributions.py (S_SUN), but for the
+Action of the
 site-based XY field theta in [0, 2*pi). Configuration shape: (bs, L, L).
 """
 

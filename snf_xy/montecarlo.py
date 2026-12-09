@@ -1,7 +1,7 @@
 """
 Monte Carlo updates for the 2D XY model and the stochastic NE layer.
 
-Mirrors snf_su3/snf_code/montecarlo.py:
+Monte Carlo kernels:
   - heatbath / overrelaxation link updates  ->  XY site updates
   - init_hb(...) returns an `update(cfgs, beta, device)` closure
   - NED_update(torch.nn.Module): a stochastic layer that performs MC updates
@@ -87,8 +87,7 @@ class NED_update(torch.nn.Module):
     S_new on the result.  s_old (BEFORE MC) is computed WITH gradients so
     that the smearing layers preceding this NED step still receive a signal.
 
-    This is the standard recipe in the SNF/Jarzynski literature and matches
-    snf_su3.  Without it, the gradient norm explodes (we measured ~1e+45)
+    This is the standard recipe in the SNF/Jarzynski literature.  Without it, the gradient norm explodes (we measured ~1e+45)
     because backprop chains through O(n_step) stochastic accept/reject ops,
     each of which has effectively infinite Lipschitz constant near the
     Metropolis decision boundary.

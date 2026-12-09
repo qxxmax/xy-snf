@@ -1,5 +1,5 @@
 """
-SNF flow container for the XY model. Mirrors snf_su3/snf_code/flow.py.
+SNF flow container for the XY model.
 
 A flow is a sequence of layers alternating deterministic smearing layers
 (XYStoutSmearing, with log-Jacobian logJ) and stochastic NE-MCMC layers

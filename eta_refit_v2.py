@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Six-volume eta refit (2026-07-30), CPU-only.
+"""Six-volume eta refit, CPU-only.
 
 Combines the statistics-boost data (configs_eta_v2: L=16,32,48,96, unified
 g=0.10 protocol, new seeds) with the two existing same-protocol datasets

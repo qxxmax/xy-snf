@@ -1,6 +1,6 @@
 """
 Masked "XY stout" smearing layer: the deterministic, learnable coupling layer
-of the SNF. Mirrors snf_su3/snf_code/smearing.py (Smearing) for angle variables.
+of the SNF.
 
 For a checkerboard-masked sublattice (neighbors frozen on the other sublattice),
 each site is transformed by an invertible circle map with analytic Jacobian:

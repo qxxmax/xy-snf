@@ -1,5 +1,5 @@
 """
-Training and evaluation runners. Mirrors snf_su3/snf_code/runners.py.
+Training and evaluation runners.
 
 train: minimize <W> (reverse-KL / Jarzynski dissipated work).
 eval : draw samples, reweight with e^{-W} to estimate physical observables of

@@ -659,7 +659,7 @@ def _pkg_stage_reps() -> list[tuple[str, str]]:
 
 
 def figure_reliability() -> None:
-    script = PATHS["XY"] / "scripts" / "build_main_reliability_20260802.py"
+    script = PATHS["XY"] / "scripts" / "build_main_reliability.py"
     if not script.is_file():
         record("fig:fig_reliability", "SKIP", "no script")
         return
@@ -776,7 +776,7 @@ def figure_transport() -> None:
 
 
 def figure_errors() -> None:
-    script = PATHS["XY"] / "scripts" / "plot_xy_error_diagnostics_20260809.py"
+    script = PATHS["XY"] / "scripts" / "plot_xy_error_diagnostics.py"
     if not script.is_file():
         record("fig:fig_app_errors", "SKIP", "no script")
         return
@@ -896,11 +896,11 @@ def figures() -> list[Path]:
         written.append(v)
 
     jobs = [
-        ("plot_free_energy_closure_20260811.py", "fig_app_free_energy"),
-        ("plot_exactness_raw_reweighted_20260811.py", "fig_app_reweight"),
-        ("plot_tau_int_notitle_20260811.py", "fig_app_tauint"),
-        ("plot_training_varw_optimizer_steps_20260811.py", "fig_app_train"),
-        ("build_main_bkt_payoff_20260802.py", "fig_stiffness"),
+        ("plot_free_energy_closure.py", "fig_app_free_energy"),
+        ("plot_exactness_raw_reweighted.py", "fig_app_reweight"),
+        ("plot_tau_int_notitle.py", "fig_app_tauint"),
+        ("plot_training_varw_optimizer_steps.py", "fig_app_train"),
+        ("build_main_bkt_payoff.py", "fig_stiffness"),
     ]
     scripts = PATHS["XY"] / "scripts"
     for name, tag in jobs:

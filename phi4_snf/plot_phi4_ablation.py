@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
-"""Plot the 2x2x2 phi^4 component ablation as a grouped bar chart (mirrors
-xy_snf/plot_ablation.py)."""
+"""Plot the 2x2x2 phi^4 component ablation as a grouped bar chart."""
 import argparse, json
 import numpy as np
 import matplotlib

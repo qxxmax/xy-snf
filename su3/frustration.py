@@ -252,8 +252,8 @@ def main():
 
     # ---------------- SU(2) ---------------- #
     # Config sources: (a) local su2_min heat bath (self-contained); (b) the
-    # parallel su2/ package's Wolff cluster sampler, if importable (it landed
-    # mid-run; fall back silently to (a)-only if it is in flux).
+    # parallel su2/ package's Wolff cluster sampler, if importable (fall back to
+    # (a) if it is not importable).
     su2_sources = [("hb", None)]
     try:
         import os

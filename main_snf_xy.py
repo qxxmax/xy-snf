@@ -88,7 +88,7 @@ def main():
     bs = args.batch_size
 
     print("=" * 64)
-    print("SNF for 2D XY model (snf_su3-style, Wolff prior)")
+    print("SNF for 2D XY model (Wolff prior)")
     print(f"  D={D}  L={L}  beta0={b0} -> beta_tar={bf}  steps={args.beta_steps}")
     print(f"  kernel={'NE-MCMC' if args.stochastic else 'SNF'}  "
           f"orsteps={args.orsteps}  smearing_steps={args.smearing_steps}")
