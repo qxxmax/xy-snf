@@ -659,7 +659,7 @@ def _pkg_stage_reps() -> list[tuple[str, str]]:
 
 
 def figure_reliability() -> None:
-    script = PATHS["PKG"] / "scripts" / "build_main_reliability_20260802.py"
+    script = PATHS["XY"] / "scripts" / "build_main_reliability_20260802.py"
     if not script.is_file():
         record("fig:fig_reliability", "SKIP", "no script")
         return
@@ -681,8 +681,8 @@ def figure_main_usetex() -> None:
     if not shutil.which("latex"):
         record("fig:usetex", "SKIP", "latex not on PATH; published PDFs used")
         return
-    unified = PATHS["PKG"] / "scripts" / "make_main_figures_unified.py"
-    main = PATHS["PKG"] / "scripts" / "make_main_figures.py"
+    unified = PATHS["XY"] / "scripts" / "make_main_figures_unified.py"
+    main = PATHS["XY"] / "scripts" / "make_main_figures.py"
     if not unified.is_file() or not main.is_file():
         record("fig:usetex", "SKIP", "missing make_main_figures scripts")
         return
@@ -741,7 +741,7 @@ def figure_main_usetex() -> None:
 
 def figure_transport() -> None:
     import hashlib
-    script = PATHS["PKG"] / "scripts" / "plot_xy_transport_coefficients.py"
+    script = PATHS["XY"] / "scripts" / "plot_xy_transport_coefficients.py"
     tjson = PATHS["MULTI"] / "transport_coefficients_L64_20260809.json"
     if not script.is_file() or not tjson.is_file():
         record("fig:fig_app_transport", "SKIP", "missing script or json")
@@ -776,7 +776,7 @@ def figure_transport() -> None:
 
 
 def figure_errors() -> None:
-    script = PATHS["PKG"] / "scripts" / "plot_xy_error_diagnostics_20260809.py"
+    script = PATHS["XY"] / "scripts" / "plot_xy_error_diagnostics_20260809.py"
     if not script.is_file():
         record("fig:fig_app_errors", "SKIP", "no script")
         return
@@ -801,7 +801,7 @@ def figure_errors() -> None:
 
 
 def figure_tail() -> None:
-    script = PATHS["PKG"] / "scripts" / "audit_xy_weight_tail_prefix.py"
+    script = PATHS["XY"] / "scripts" / "audit_xy_weight_tail_prefix.py"
     if not script.is_file() or "tail" not in DATA:
         record("fig:fig_app_tail", "SKIP", "no script or tail json")
         return
@@ -902,7 +902,7 @@ def figures() -> list[Path]:
         ("plot_training_varw_optimizer_steps_20260811.py", "fig_app_train"),
         ("build_main_bkt_payoff_20260802.py", "fig_stiffness"),
     ]
-    scripts = PATHS["PKG"] / "scripts"
+    scripts = PATHS["XY"] / "scripts"
     for name, tag in jobs:
         script = scripts / name
         if not script.is_file():

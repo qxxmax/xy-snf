@@ -1,7 +1,6 @@
 """2D phi^4 lattice action and observables.
 
-Action (Hasenbusch / hopping parametrization, identical to
-gram_lattice/phi4.py):
+Action (Hasenbusch / hopping parametrization):
 
     S(phi) = sum_x [ (1-2*lam)*phi_x^2 + lam*phi_x^4
                      - 2*kappa * phi_x * sum_{mu>0} phi_{x+mu}

@@ -8,6 +8,7 @@ Code, theory and paper source only. Checkpoints, configurations, saved samples a
 - `snf_xy/`: core package (flow, O(2) smearing, local/Wolff kernels, physics observables, Γ-method `uwerr`)
 - top-level `*.py`: training, evaluation, scans, analysis and figure scripts (`main_snf_xy.py`, `run_eval_all.py`, `span_smc.py`, `make_prd_figures.py`, ...)
 - `reproduce/`: reproduction notebooks and `paper_runall.py`
+- `scripts/`: figure scripts called by `paper_runall.py` (data paths from `XY_SNF_ROOT`, default `.`)
 - `su2/`, `su3/`, `sun_demo/`: SU(N) extensions
 - `phi4_snf/`: phi^4 appendix code
 - `paper/`: PRD manuscript source + compiled `main.pdf`

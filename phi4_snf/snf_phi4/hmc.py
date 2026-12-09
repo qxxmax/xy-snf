@@ -1,4 +1,4 @@
-"""HMC kernel for 2D phi^4 (matches gram_lattice/phi4.py.hmc_step).
+"""HMC kernel for 2D phi^4.
 
 Used both as the stochastic NED kernel inside the SNF and as a reference
 sampler.  Each call performs one leapfrog HMC update; returns updated phi.

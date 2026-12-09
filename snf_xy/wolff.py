@@ -5,7 +5,7 @@ Vectorized over the batch dimension via wave-front BFS: each configuration in
 the batch grows its own single cluster in parallel. Used as the equilibrium
 prior q0 of the SNF (Wolff has no critical slowing down for XY).
 
-Bond / flip convention matches lattlib/xy_cluster.py:
+Bond / flip convention:
   p_add = 1 - exp(min(0, -2*beta*J*sin(th_x-th_r)*sin(th_y-th_r)))
   flip:  th -> 2*th_r - th    (reflection about the axis at angle th_r)
 Cluster growth uses ORIGINAL angles; the cluster is reflected once at the end

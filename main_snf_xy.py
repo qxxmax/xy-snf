@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SNF for the 2D XY model -- entry point. Structured after snf_su3/main_snf.py.
+SNF for the 2D XY model -- entry point.
 
 Flow in beta: a Wolff-sampled prior at beta0 is driven out of equilibrium to a
 target beta_tar through `beta_steps` blocks. Each block is a learnable masked
